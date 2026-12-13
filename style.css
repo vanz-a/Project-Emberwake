@@ -83,3 +83,14 @@
 .era-badge.pirate{color:#f4e3c2;background:#344e64;border-color:#cb9d63}
 
 .shop-grid .giant-card{grid-column:1 / -1}.shop-grid .shop-card.giant-card{border-color:#b99a59;background:linear-gradient(120deg,#364438,#263d39);padding:9px 12px}.shop-grid .shop-card.giant-card strong{color:#f2da9d;font-size:15px}
+
+/* Independent five-level facility training: compact cards with full touch targets. */
+.training-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:13px 0 7px;font-size:13px}.training-summary span{font-size:11px;color:var(--muted)}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.training-card{min-width:0;background:#192e2d;border:1px solid #42645b;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px}
+.training-title{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--ink)}.training-title b{font-size:13px}.training-title span{color:var(--gold);font-size:11px;white-space:nowrap}
+.training-meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.training-meter i{height:5px;background:#344944;border-radius:2px}.training-meter i.filled{background:var(--green)}
+.training-desc{font-size:10px;color:var(--muted)}
+.training-stat{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:28px;font-size:12px;font-variant-numeric:tabular-nums}.training-stat span{color:var(--muted)}.training-stat strong{color:var(--green)}
+.training-buy{width:100%;min-height:44px;padding:7px 3px;font-size:11px;line-height:1.3;margin-top:auto}
+@media(max-width:360px){.training-card{padding:7px}.training-title{font-size:11px}.training-title b{font-size:12px}}

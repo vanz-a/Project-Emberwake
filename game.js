@@ -40,7 +40,7 @@ function shopCard(type,p){
  // A blank, inert grid cell reserves the purchased card's exact coordinates.
  if(E.hasBuilding(p,type))return '<div class="shop-gap'+(type==='giant'?' giant-card':'')+'" aria-hidden="true"></div>';
  const disabled=p.supply<d.cost||E.nextBuildPlot(s,0)<0||!E.canBuildType(s,0,type);const stats=role==='worker'?E.gatherStats(s,0,1):E.unitStats(s,0,role,1);
- const detail=role==='giant'?'Giant siege unit · one active at a time':role==='worker'?'Resource gatherer · +2 workers':role==='guard'?'Light melee · Frontline':role==='ranged'?'Light ranged · Anti-air':role==='heavy'?'Heavy unit · Siege':role==='runner'?'Specialist melee · +'+(p.era===0?'80':'65')+'% vs ranged':role==='lancer'?'Anti-heavy · +'+(p.era===1||p.era===3?'90':'75')+'% vs heavy':role==='glider'?(p.era===3?'Light flying · +35% vs aircraft':p.era===2?'Light flying · +25% vs aircraft':'Light flying · Interceptor'):role==='bomber'?'Heavy flying · +'+[30,35,45,50][p.era]+'% vs HQ':d.description;
+ const detail=role==='giant'?'Giant siege unit · one active at a time':role==='worker'?'Resource gatherer · +2 workers':role==='guard'?'Light melee · Frontline':role==='ranged'?'Light ranged · Anti-air':role==='heavy'?'Heavy unit · 2× damage vs turrets':role==='runner'?'Specialist melee · +'+(p.era===0?'80':'65')+'% vs ranged':role==='lancer'?'Anti-heavy · +'+(p.era===1||p.era===3?'90':'75')+'% vs heavy':role==='glider'?(p.era===3?'Light flying · +35% vs aircraft':p.era===2?'Light flying · +25% vs aircraft':'Light flying · Interceptor'):role==='bomber'?'Heavy flying · 2× vs turrets':d.description;
  return '<button class="action-card shop-card'+(type==='giant'?' giant-card':'')+'" data-action="construct:'+type+'" '+(disabled?'disabled':'')+'>'+
   '<strong>'+d.icon+' '+escapeHTML(unitName||name)+'</strong>'+
   '<span class="shop-role">'+escapeHTML(detail)+'</span>'+
@@ -48,23 +48,32 @@ function shopCard(type,p){
   '<em>'+d.cost.toLocaleString('en-US')+' supplies</em></button>';
 }
 function buildingLevelTable(b,p){
- const role=E.getBuildingData(b.type,p.era).role,levels=[1,2,3],n=v=>Number.isInteger(v)?String(v):v.toFixed(1);
- const stats=levels.map(l=>role?E.unitStats(s,0,role,l):E.gatherStats(s,0,l));
- const rows=role?[['Troop health',...stats.map(d=>statText(d.hp))],['Troop damage',...stats.map(d=>statText(d.damage))],['Spawn cycle',...levels.map(l=>n(E.productionPeriod(s,0,b,l))+'s')],['Move speed',...stats.map(d=>n(d.speed))]]:[['Workers',...levels.map(l=>Math.min(8,1+l*2))],['Worker health',...stats.map(d=>statText(d.hp))],['Carry yield',...stats.map(d=>Math.round(d.yieldMultiplier*100)+'%')],['Move speed',...stats.map(d=>n(d.speed))]];
- return '<div class="level-comparison"><div class="level-row level-head"><span>Building level</span>'+levels.map(l=>'<b class="'+(l===b.level?'current':'')+'">'+l+(l===b.level?' ✓':'')+'</b>').join('')+'</div>'+rows.map(([label,...values])=>'<div class="level-row"><span>'+label+'</span>'+values.map((v,j)=>'<b class="'+(j+1===b.level?'current':'')+'">'+v+'</b>').join('')+'</div>').join('')+'</div>';
+ const d=E.getBuildingData(b.type,p.era),tr=E.trainingOf(b),worker=b.type==='gather';
+ const format=(k,lv)=>{
+  const next={...tr,[k]:lv},stats=worker?E.gatherStats(s,0,next):E.unitStats(s,0,d.role,next);
+  if(k==='power')return worker?Math.round(stats.yieldMultiplier*100)+'% yield':statText(stats.damage)+' dmg';
+  if(k==='health')return statText(stats.hp)+' HP';
+  if(k==='speed')return statText(stats.speed)+' speed';
+  return worker?Math.min(8,1+2*lv)+' workers · '+stats.respawn.toFixed(1)+'s':E.productionPeriod(s,0,b,next).toFixed(1)+'s / unit';
+ };
+ const descriptions={power:worker?'Carry yield':'Damage per hit',health:'Maximum health',speed:'Movement speed',respawn:worker?'Worker limit & replacement':b.type==='giant'?'Training cycle':'Training cycle · +1 army slot at Lv 3'};
+ return '<div class="training-summary"><strong>Unit training</strong><span>'+E.trainingCount(tr)+' / 16 upgrades</span></div><div class="training-grid">'+E.UPGRADE_TRACKS.map(k=>{
+  const lv=tr[k],max=lv>=E.BUILDING_MAX_LEVEL,cost=E.getBuildingUpgradeCost(b,p.era,k);
+  return '<section class="training-card"><div class="training-title"><b>'+E.UPGRADE_LABELS[k]+'</b><span>Lv '+lv+' / 5</span></div><div class="training-meter" aria-label="Level '+lv+' of 5">'+Array.from({length:5},(_,j)=>'<i class="'+(j<lv?'filled':'')+'"></i>').join('')+'</div><span class="training-desc">'+descriptions[k]+'</span><div class="training-stat"><b>'+format(k,lv)+'</b>'+(!max?'<span>→</span><strong>'+format(k,lv+1)+'</strong>':'')+'</div>'+btn(max?'MAX LEVEL':'UPGRADE · '+cost.toLocaleString('en-US'),'upgradeBuilding:'+k,max||p.supply<cost,'class="primary training-buy" aria-label="'+(max?E.UPGRADE_LABELS[k]+' maximum level':'Upgrade '+E.UPGRADE_LABELS[k]+' to level '+(lv+1)+' for '+cost+' supplies')+'"')+'</section>';
+ }).join('')+'</div><p class="sale-note">Each track upgrades independently. Already deployed troops from this facility receive the improvements.</p>';
 }
 function availableSlot(){return E.nextBuildPlot(s,0);}
 function progress(n,total){return '<div class="progress"><i style="width:'+pct(n,total)+'%"></i></div>'}
 function panelContent(){const p=s.sides[0];let html='',t='';
  if(openPanel==='build'){t='Army';const used=E.occupied(p);
   if(selectedSlot>=0&&!p.buildings[selectedSlot])selectedSlot=-1;
-  html='<div class="objective"><span>Settlement plots</span><b>'+used+' / '+E.PLOTS+'</b></div><p>Buildings automatically occupy the first available plot. Select an owned building to manage it.</p><div class="slots">'+p.buildings.map((b,i)=>b?'<button class="slot '+(i===selectedSlot?'selected':'')+'" data-action="slot:'+i+'">'+escapeHTML(E.getBuildingName(b.type,p.era))+'<small>Lv '+b.level+'</small></button>':'<div class="slot empty-plot" aria-label="Empty location '+(i+1)+'">Empty<small>Plot '+(i+1)+'</small></div>').join('')+'</div>';
+  html='<div class="objective"><span>Settlement plots</span><b>'+used+' / '+E.PLOTS+'</b></div><p>Buildings automatically occupy the first available plot. Select an owned building to manage it.</p><div class="slots">'+p.buildings.map((b,i)=>b?'<button class="slot '+(i===selectedSlot?'selected':'')+'" data-action="slot:'+i+'">'+escapeHTML(E.getBuildingName(b.type,p.era))+'<small>Lv '+b.level+' · '+E.trainingCount(E.trainingOf(b))+'/16</small></button>':'<div class="slot empty-plot" aria-label="Empty location '+(i+1)+'">Empty<small>Plot '+(i+1)+'</small></div>').join('')+'</div>';
   let b=selectedSlot>=0?p.buildings[selectedSlot]:null;
   if(!b){const options=E.BUILD_TIER[buildTier];html+=tierTabs(buildTier,['tier1','tier2'],'buildTier')+
     '<p class="tier-note">'+(buildTier==='tier1'?'Core troops and resource gathering.':E.ERA_NAMES[p.era]+' specialists · higher-cost, specialized units.')+'</p>'+
     '<div class="cards shop-grid">'+options.map(type=>shopCard(type,p)).join('')+'</div>'+
     (options.every(type=>E.hasBuilding(p,type))?'<p class="tier-empty">All buildings in this tier are owned. Sell one to purchase it again.</p>':'');}
-  else{let d=E.getBuildingData(b.type,p.era),cost=E.getBuildingUpgradeCost(b,p.era);html+=btn('BACK TO BUILDINGS','buildingShop',false,'class="wide"')+'<div class="detail"><h3>'+escapeHTML(E.getBuildingName(b.type,p.era))+' · Level '+b.level+'</h3><p>'+d.description+'</p><div class="objective"><span>Integrity</span><b>'+Math.ceil(b.hp)+' / '+b.maxHp+'</b></div>'+progress(b.hp,b.maxHp)+(d.role?'<div class="objective"><span>Production</span><b>'+(p.transition>0?'Retooling '+Math.ceil(p.transition)+'s':b.enabled?E.productionPeriod(s,0,b).toFixed(1)+'s / unit':'Paused')+'</b></div>':'')+((b.type==='giant')?'<div class="objective"><span>Giant</span><b>'+(E.active(s,0).some(u=>u.type==='giant')?'On the battlefield':b.enabled?'Training '+Math.round(Math.min(1,b.progress/E.productionPeriod(s,0,b))*100)+'%':'Training paused')+'</b></div>':'')+buildingLevelTable(b,p)+btn(b.level>=3?'MAX LEVEL':'UPGRADE TO LV '+(b.level+1)+' · '+cost+' supplies','upgradeBuilding',b.level>=3||p.supply<cost,'class="primary"')+(d.role?btn(b.enabled?'PAUSE PRODUCTION':'RESUME PRODUCTION','toggle'): '')+btn('SELL · '+E.sellValue(b)+' supplies','sellBuilding',b.hp<=0,'class="wide danger"')+'<p class="sale-note">Resale returns up to 60% of the supplies invested, adjusted for damage. Existing troops remain.</p></div>';}
+  else{let d=E.getBuildingData(b.type,p.era);html+=btn('BACK TO BUILDINGS','buildingShop',false,'class="wide"')+'<div class="detail"><h3>'+escapeHTML(E.getBuildingName(b.type,p.era))+' · Level '+b.level+'</h3><p>'+d.description+'</p><div class="objective"><span>Integrity</span><b>'+Math.ceil(b.hp)+' / '+b.maxHp+'</b></div>'+progress(b.hp,b.maxHp)+(d.role?'<div class="objective"><span>Production</span><b>'+(p.transition>0?'Retooling '+Math.ceil(p.transition)+'s':b.enabled?E.productionPeriod(s,0,b).toFixed(1)+'s / unit':'Paused')+'</b></div>':'')+((b.type==='giant')?'<div class="objective"><span>Giant</span><b>'+(E.active(s,0).some(u=>u.type==='giant')?'On the battlefield':b.enabled?'Training '+Math.round(Math.min(1,b.progress/E.productionPeriod(s,0,b))*100)+'%':'Training paused')+'</b></div>':'')+buildingLevelTable(b,p)+(d.role?btn(b.enabled?'PAUSE PRODUCTION':'RESUME PRODUCTION','toggle'): '')+btn('SELL · '+E.sellValue(b)+' supplies','sellBuilding',b.hp<=0,'class="wide danger"')+'<p class="sale-note">Resale returns up to 60% of the supplies invested, adjusted for damage. Existing troops remain.</p></div>';}
  }
  if(openPanel==='defense'){
   t='Turrets';const count=E.turretCount(p),scaledDamage=E.TURRET_DAMAGE;
@@ -81,7 +90,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
    return '<div class="detail special-card"><div class="objective"><h3>'+escapeHTML(a.name)+'</h3><span class="special-era">'+name+'</span></div><p>'+escapeHTML(a.description)+'</p>'+btn(p.specialCooldowns[e]>0?'READY IN '+Math.ceil(p.specialCooldowns[e])+'s':'ACTIVATE · '+a.cost+' research','special:'+e,!E.canSpecial(s,0,e),'class="primary"')+'</div>';
   }).join('');
  }
- if(openPanel==='gather'){t='Army';const g=E.gatherStats(s,0);html='<p>Foragers carry supplies to your headquarters. Longer routes pay more but expose workers to attack. Upgrade the resource building to improve worker count, health, movement and carry yield.</p><div class="detail"><div class="objective"><span>Workers</span><b>'+s.workers.filter(w=>w.side===0).length+' / '+E.workerGoal(s,0)+'</b></div><div class="objective"><span>Supplies delivered</span><b>'+Math.floor(p.gathered)+'</b></div><div class="objective"><span>Gathering level</span><b>'+g.level+' / 3</b></div><div class="objective"><span>Carry yield</span><b>'+Math.round(g.yieldMultiplier*100)+'%</b></div></div><div class="cards">'+E.NODES.map((n,i)=>card(n.name,['Safe route','Exposed route','Contested route'][i],Math.round(n.yield*g.yieldMultiplier)+' supplies / trip','route:'+i,false,p.target===i)).join('')+'</div>';}
+ if(openPanel==='gather'){t='Army';const g=E.gatherStats(s,0);html='<p>Foragers carry supplies to your headquarters. Longer routes pay more but expose workers to attack. Upgrade the resource building to improve worker count, health, movement and carry yield.</p><div class="detail"><div class="objective"><span>Workers</span><b>'+s.workers.filter(w=>w.side===0).length+' / '+E.workerGoal(s,0)+'</b></div><div class="objective"><span>Supplies delivered</span><b>'+Math.floor(p.gathered)+'</b></div><div class="objective"><span>Gathering level</span><b>'+g.level+' / 5</b></div><div class="objective"><span>Carry yield</span><b>'+Math.round(g.yieldMultiplier*100)+'%</b></div></div><div class="cards">'+E.NODES.map((n,i)=>card(n.name,['Safe route','Exposed route','Contested route'][i],Math.round(n.yield*g.yieldMultiplier)+' supplies / trip','route:'+i,false,p.target===i)).join('')+'</div>';}
  if(openPanel==='era'){
   t='Evolution';html='<p>Advance with supplies, research and enemy defeats. All troop-producing buildings are sold and all your troops and foragers leave the field. Field turrets remain active. Rebuild your army for the new era. Thornveil earns 17 progression points for every 20 research you earn and never resets its army. Your troops start 10% stronger than equivalent rival troops; each era compounds health and damage by 20%.</p><div class="detail"><h3>Lifetime progression</h3><div class="objective"><span>Current era troop strength</span><b>'+statText(E.playerStrengthMultiplier(p.era)*100)+'% of rival baseline</b></div><div class="objective"><span>You</span><b>'+E.playerProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Thornveil · 85%</span><b>'+E.rivalProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Rival growth</span><b>'+Math.floor(E.rivalGrowth(s)*100)+'%</b></div>'+progress(E.rivalGrowth(s),1)+'<div class="objective"><span>Permanent rival defenses</span><b>'+E.turretCount(s.sides[1])+' / 3 left</b></div></div><div class="timeline">'+E.ERA_NAMES.map((name,i)=>'<div class="'+(i===p.era?'current':i>=E.PLAYABLE_ERAS?'future':'')+'"><small>'+rom[i]+'</small>'+name+(i>=E.PLAYABLE_ERAS?' · soon':'')+'</div>').join('')+'</div>';
   if(p.lastEvolution&&p.lastEvolution.era===p.era){const e=p.lastEvolution;html+='<div class="defense-note"><strong>Last evolution</strong><div>'+e.sold+' buildings sold · +'+e.refund.toLocaleString('en-US')+' supplies credited</div><div>'+e.troops+' troops and '+e.workers+' foragers retired.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s.':'')+'</div></div>';}
@@ -89,7 +98,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Renaissance and later eras will arrive in future versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.4.2 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.4.3 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  return '<div class="panel-header"><h2>'+t+'</h2><button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'')+html;
 }
 function isArmyPanel(name){return ['build','gather'].includes(name);}
@@ -117,7 +126,7 @@ $('panel').addEventListener('click',e=>{let a=e.target.closest('[data-action]')?
  if(cmd==='sellTurret'){const m=s.sides[0].mounts[selectedMount];if(m){showDialog('<h2>Sell '+escapeHTML(E.mountName(m.type,s.sides[0].era))+'?</h2><p>Refund: '+E.turretSellValue(m)+' supplies. The field position becomes available.</p><button data-dialog="sellTurret:'+selectedMount+':'+m.id+'" class="danger">CONFIRM SALE</button><button data-dialog="close">KEEP TURRET</button>');}return;}
  if(cmd==='construct'&&openPanel==='build'&&selectedSlot<0){result=E.buildNext(s,0,arg);}
  if(cmd==='sellBuilding'){const b=s.sides[0].buildings[selectedSlot];if(b){showDialog('<h2>Sell '+escapeHTML(E.getBuildingName(b.type,s.sides[0].era))+'?</h2><p>Free this plot for a different building. Current refund: '+E.sellValue(b)+' supplies (adjusted for damage). Existing troops remain, but production stops.</p><button class="danger" data-dialog="sell:'+selectedSlot+':'+b.id+'">CONFIRM SALE</button><button data-dialog="close">KEEP FACILITY</button>');}return;}
- if(cmd==='upgradeBuilding')result=E.upgradeBuilding(s,0,selectedSlot);
+ if(cmd==='upgradeBuilding'&&E.UPGRADE_TRACKS.includes(arg))result=E.upgradeBuilding(s,0,selectedSlot,arg);
  if(cmd==='toggle')result=E.toggle(s,0,selectedSlot);
  if(cmd==='route')result=E.setTarget(s,0,+arg);
  if(cmd==='evolve'){result=E.evolve(s,0);if(result){selectedSlot=-1;armyPage='build';buildTier='tier1';}}
@@ -410,15 +419,15 @@ function facilityReinforcement(i,era,level){
  if(level<2)return;
  const c=clans[i];
  if(i===1){
-  for(const x of [-36,36]){colonyCrystal(x,0,35+(level-2)*16,8+(level-2)*4,colonyPalette[2]);line(x,0,x*.7,-21,colonyPalette[1].dark,5);}
-  if(level===3){for(const x of [-22,22])colonyCrystal(x,-47,26,6,colonyPalette[2]);ellipse(0,-15,8,7,'#f6b4ec','#4d405e');}return;
+  for(const x of [-36,36]){colonyCrystal(x,0,35+(Math.min(3,level)-2)*16,8+(Math.min(3,level)-2)*4,colonyPalette[2]);line(x,0,x*.7,-21,colonyPalette[1].dark,5);}
+  if(level>=3){for(const x of [-22,22])colonyCrystal(x,-47,26,6,colonyPalette[2]);ellipse(0,-15,8,7,'#f6b4ec','#4d405e');}return;
  }
- if(era===2){for(const x of [-41,33])masonry(x,-32-(level-2)*11,9,32+(level-2)*11,'#c0bbae','#414942',2);poly([[-12,-30],[0,-43],[12,-30],[0,-17]],'#72cbbb','#465654',2);if(level===3){masonry(-39,-9,78,9,'#bfbca9','#414942',1);for(const x of [-36,36])poly([[x-6,-42],[x,-56],[x+6,-42]],'#83dbc6','#4d5d55',1.7);}return;}
+ if(era===2){for(const x of [-41,33])masonry(x,-32-(Math.min(3,level)-2)*11,9,32+(Math.min(3,level)-2)*11,'#c0bbae','#414942',2);poly([[-12,-30],[0,-43],[12,-30],[0,-17]],'#72cbbb','#465654',2);if(level>=3){masonry(-39,-9,78,9,'#bfbca9','#414942',1);for(const x of [-36,36])poly([[x-6,-42],[x,-56],[x+6,-42]],'#83dbc6','#4d5d55',1.7);}return;}
  const plank=era===3?pirateOak:era===1?'#94613e':'#84613e',ed=era===3?pirateInk:'#4b4231',trim=era===3?pirateGold:'#d8bf82';
- for(const x of [-37,37]){line(x,0,x,-41-(level-2)*15,ed,8);line(x,0,x,-41-(level-2)*15,plank,5);line(x-4,-16,x+4,-16,trim,3);}
+ for(const x of [-37,37]){line(x,0,x,-41-(Math.min(3,level)-2)*15,ed,8);line(x,0,x,-41-(Math.min(3,level)-2)*15,plank,5);line(x-4,-16,x+4,-16,trim,3);}
  round(-38,-10,76,10,2,plank,ed);line(-35,-8,35,-8,trim,2);
  poly([[-10,-30],[0,-42],[10,-30],[0,-19]],c.main,ed,1.2);
- if(level===3){for(const x of [-35,35]){line(x,-38,x,-64,trim,2.8);poly([[x,-64],[x+15*(x<0?-1:1),-59],[x+12*(x<0?-1:1),-50],[x,-54]],c.main,ed,1.2);}line(-40,-33,40,-33,trim,3);}
+ if(level>=3){for(const x of [-35,35]){line(x,-38,x,-64,trim,2.8);poly([[x,-64],[x+15*(x<0?-1:1),-59],[x+12*(x<0?-1:1),-50],[x,-54]],c.main,ed,1.2);}line(-40,-33,40,-33,trim,3);}
 }
 function troopUpgradeGear(u,worker,v,level){
  if(level<2)return;
@@ -429,7 +438,7 @@ function troopUpgradeGear(u,worker,v,level){
  if(v.air){
   const alt=t==='bomber'?(era===3&&u.side===0?114:126):(era===3&&u.side===0?89:93),span=t==='bomber'?34:29;
   ctx.translate(0,-alt);
-  for(const k of [-1,1]){poly([[k*span,-13],[k*(span+10+5*(level-2)),-20],[k*(span+9),-3],[k*(span-1),5]],color,edge,1.5);line(k*span,-12,k*(span+10),-17,accent,2);if(level===3)ellipse(k*(span+12),-9,5,9,accent,edge);}
+  for(const k of [-1,1]){poly([[k*span,-13],[k*(span+10+5*(Math.min(3,level)-2)),-20],[k*(span+9),-3],[k*(span-1),5]],color,edge,1.5);line(k*span,-12,k*(span+10),-17,accent,2);if(level>=3)ellipse(k*(span+12),-9,5,9,accent,edge);}
  }else if(worker){
   for(let q=0;q<level-1;q++){round(-wide-9,-31-8*q,17,12,3,color,edge);line(-wide-8,-25-8*q,-wide+6,-25-8*q,accent,2);}
  }else{
@@ -437,7 +446,7 @@ function troopUpgradeGear(u,worker,v,level){
   // The upgraded shoulder/back armor sticks out beyond the original silhouette.
   poly([[-wide-8,-h-8],[-wide+5,-h-14],[-wide+12,-h],[-wide+6,-h+11],[-wide-9,-h+6]],color,edge,1.8);
   line(-wide-6,-h-5,-wide+6,-h-3,accent,2.4);
-  if(level===3){
+  if(level>=3){
    poly([[-wide-5,-h-10],[-wide-14,-h-24],[-wide+2,-h-17],[-wide+7,-h]],accent,edge,1.6);
    poly([[wide-4,-h-8],[wide+12,-h-12],[wide+16,-h+2],[wide+4,-h+12]],color,edge,1.8);
    line(wide+1,-h-4,wide+11,-h-4,accent,2);
@@ -446,6 +455,28 @@ function troopUpgradeGear(u,worker,v,level){
  ctx.restore();
 }
 
+const trainingColors={power:'#e8b86c',health:'#7dd4b4',speed:'#a9d9ee',respawn:'#d3b0dd'};
+function facilityTrainingMarks(b){
+ if(!b.upgrades)return;const tr=E.trainingOf(b);
+ for(const [j,k] of E.UPGRADE_TRACKS.entries()){
+  const n=tr[k]-1;if(n<=0)continue;const x=-32+j*19;
+  for(let v=0;v<n;v++)round(x,-12-v*4,12,3,1,trainingColors[k],'#253b36');
+ }
+ if(b.level>=4){line(-31,-28,31,-28,'#e5d09a',3);if(b.level>=5){poly([[-9,-59],[0,-69],[9,-59],[0,-51]],'#ffdf9a','#395e54',1.5);}}
+}
+function troopTrainingMarks(u,worker,v){
+ if(u.side!==0)return;
+ const tr=worker?E.gatherTraining(s.sides[0]):u.upgrades;if(!tr)return;
+ const giant=u.type==='giant',h=v.air?(u.type==='bomber'?114:89):giant?64:u.type==='heavy'?38:worker?29:26;
+ const wide=giant?45:u.type==='heavy'?26:worker?16:19;
+ ctx.save();ctx.translate(v.x,v.y);
+ for(const [j,k] of E.UPGRADE_TRACKS.entries()){
+  const n=tr[k]-1;if(n<=0)continue;
+  const x=(j<2?-wide-11:wide+4)+(j%2)*5,y=-h-2+(j%2)*7;
+  for(let n0=0;n0<n;n0++)round(x,y-n0*3.5,4.5,3,1,trainingColors[k],'#253b36');
+ }
+ ctx.restore();
+}
 function drawBuilding(i,slot,b){const p=s.sides[i],x=E.slotX(i,slot,b?.type),y=E.slotRow(slot)?312:254,c=clans[i];if(x<camera-80||x>camera+view+80)return;ctx.save();ctx.translate(x,y);
  if(!b){ellipse(0,0,43,13,'#d9cc8d26','#b4c99e99');ctx.strokeStyle='#d8e0a8a0';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,40,12,0,0,6.28);ctx.stroke();ctx.setLineDash([]);if(i===0){nameplate('PLOT '+(slot+1),0,-15,'#e4f5d4','#33543eab',8);}ctx.restore();return;}
  ellipse(0,4,45,8,'#1a33284a');const drawType=E.getBuildingData(b.type,p.era).visualType||b.type,tribal=p.era===1,wood=tribal?'#94613e':'#7c6540',roof=tribal?'#c6a565':'#639166',edge='#42372b';
@@ -466,7 +497,7 @@ function drawBuilding(i,slot,b){const p=s.sides[i],x=E.slotX(i,slot,b?.type),y=E
  }else{poly([[-36,0],[-30,-41],[0,-71],[31,-42],[37,0]],wood,edge,2);poly([[-43,-39],[0,-79],[44,-39],[31,-29],[0,-57],[-31,-29]],roof,edge,2);round(-12,-25,24,25,3,'#423626');if(tribal){for(let j=-23;j<=23;j+=10)line(j,-40,j,-7,'#d2ac73',1.6);}else{for(let j=0;j<5;j++)line(-32+j*13,-34,-28+j*12,-42,'#a3bc72',2);}}
  line(26,-45,26,-79,'#493c30',2);poly([[26,-79],[47,-75],[42,-65],[26,-68]],c.main,edge);
  if(i===0&&selectedSlot===slot&&openPanel==='build'){ctx.strokeStyle='#ffe1a2';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,1,42,11,0,0,6.28);ctx.stroke();}
- facilityReinforcement(i,p.era,b.level);ctx.restore();if(b.hp<b.maxHp)bar(0,-92,42,b.hp/b.maxHp,c.main);nameplate(E.getBuildingName(b.type,p.era)+' '+b.level,0,13,c.light,'#1f382fd4',9);ctx.restore();
+ facilityReinforcement(i,p.era,b.level);facilityTrainingMarks(b);ctx.restore();if(b.hp<b.maxHp)bar(0,-92,42,b.hp/b.maxHp,c.main);nameplate(E.getBuildingName(b.type,p.era)+' '+b.level,0,13,c.light,'#1f382fd4',9);ctx.restore();
 }
 /* Every era uses separate original silhouettes. Combat roles share mechanics, never a sprite.
  * Ground fighters are drawn in local world coordinates; animations are driven by battle time.
@@ -648,13 +679,13 @@ function drawCrystalUnit(u,worker=false){
  function finishUnitAfter(top=32,w=37){ctx.restore();finishUnit(u,worker,v,y-top,w);}
 }
 function drawBattleUnit(u,worker=false){
- const e=worker?s.sides[u.side].era:u.era,v=unitPose(u,worker),lv=worker?E.gatherLevel(s.sides[u.side]):Math.max(1,Math.min(3,u.level||1)),size=1+.10*(lv-1);
+ const e=worker?s.sides[u.side].era:u.era,v=unitPose(u,worker),lv=worker?E.gatherLevel(s.sides[u.side]):Math.max(1,Math.min(u.side===0?5:3,u.level||1)),size=1+.10*(lv-1);
  ctx.save();ctx.translate(v.x,v.y);ctx.scale(size,size);ctx.translate(-v.x,-v.y);
  troopUpgradeGear(u,worker,v,lv);
  if(u.side===0&&u.type==='giant')drawGiantUnit(u);
  else if(u.side===0){[drawCanopyUnit,drawClanUnit,drawStoneUnit,drawPirateUnit][e]?.(u,worker);}
  else{const paint=worker?drawColonyUnit:({guard:drawColonyUnit,ranged:drawColonyUnit,heavy:drawBriarUnit,runner:drawBriarUnit,lancer:drawCrystalUnit,glider:drawBriarUnit,bomber:drawCrystalUnit})[u.type];paint?.(u,worker);}
- ctx.restore();
+ troopTrainingMarks(u,worker,v);ctx.restore();
 }
 function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
  // Layered terrain: original painterly jungle edge, distant terraces and winding trail.

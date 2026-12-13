@@ -1,7 +1,7 @@
-/* Project Emberwake V0.4.2 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.4.3 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=13, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=14, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
 const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const GIANT_COSTS=[2500,5000,10000,15000,20000,30000,50000,80000];
@@ -16,7 +16,7 @@ const GIANT_CATALOG=[
  {name:'Nova Titan',building:'Nova Assembly',speed:30,range:144,rate:1.44}
 ].map((d,e)=>({...d,cost:GIANT_COSTS[e]}));
 const BUILDINGS={
- gather:{name:['Forager Den','Supply Hall','Granary Court','Cargo Wharf'],icon:'🍃',cost:115,description:'Adds two automatic foragers per building level.'},
+ gather:{name:['Forager Den','Supply Hall','Granary Court','Cargo Wharf'],icon:'🍃',cost:115,description:'Train resource gatherers. Power improves carry yield; Respawn Speed increases worker count and replacement speed.'},
  camp:{name:['Branch Lodge','Shield Lodge','Flint Barracks','Cutlass Quarters'],icon:'🏕',cost:95,role:'guard',period:12,localCap:4,description:'Automatically fields light melee fighters.'},
  perch:{name:['Seed Perch','Bow Pavilion','Sling Terrace','Gun Deck'],icon:'🏹',cost:135,role:'ranged',period:16,localCap:3,description:'Automatically fields light ranged fighters.'},
  works:{name:['Log Den','Siege Workshop','Boulder Foundry','Cannon Carriage Yard'],icon:'🪵',cost:190,role:'heavy',period:23,localCap:3,description:'Automatically fields heavy attackers.'},
@@ -47,7 +47,7 @@ function buildingUnitName(type,era){return type==='giant'?GIANT_CATALOG[era]?.na
 const LEGACY_BUILD_COST={trail:120,pike:155,glide:220,turret:145,study:135,quarters:110};
 const REMOVED_SUPPORT=['turret','study','quarters'];
 const TRACKS=['health','damage','speed','production'], ECO_TRACKS=['yield','speed','health'], MAX_LEVEL=5;
-const ROLES={guard:'Reliable frontline',ranged:'Long range · anti-air',heavy:'Siege · durable',runner:'Fast · anti-ranged',lancer:'Anti-heavy',glider:'Airborne interceptor · ignores ground melee',bomber:'Heavy airborne siege · ground targets only',giant:'Giant siege unit · one active at a time · +50% vs fortifications'};
+const ROLES={guard:'Reliable frontline',ranged:'Long range · anti-air',heavy:'Siege · durable · double damage vs turrets',runner:'Fast · anti-ranged',lancer:'Anti-heavy',glider:'Airborne interceptor · ignores ground melee',bomber:'Heavy airborne siege · double damage vs turrets',giant:'Giant siege unit · one active at a time · +50% vs fortifications'};
 const TACTICS=[
  {name:'Canopy Surge',description:'Seeds rain down near the closest enemy formation (40 damage). 12s: +35% troop speed and +20% damage.',cost:40,strike:40,radius:170,air:true,duration:12,cooldown:75,movement:1.35,damage:1.2,color:'#b9ed6a'},
  {name:'Clan Standard',description:'A ground shockwave (80 damage) near the closest enemy formation. Heal troops 18%; 12s: +30% damage, 20% resistance.',cost:65,strike:80,radius:220,air:false,duration:12,cooldown:75,heal:.18,damage:1.3,resist:.8,color:'#f4bc6a'},
@@ -89,9 +89,19 @@ const TROOPS=[
 ];
 // Premium specialist training: compare with the closest standard Tier 1 role.
 for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost=Math.round(t.heavy.cost*1.30);t.glider.cost=Math.round(t.ranged.cost*1.45);t.bomber.cost=Math.round(t.heavy.cost*1.4);}
-// Training remains three levels; the player's era multipliers now take precedence over the old stat caps.
-const BUILDING_MAX_LEVEL=3, HEALTH_PER_LEVEL=75,DAMAGE_PER_LEVEL=7;
-const PRODUCTION_FACTOR=[1,.72,.52], SPEED_FACTOR=[1,1.05,1.10];
+// Player facilities have four independent training tracks. The rival retains three legacy tiers.
+const BUILDING_MAX_LEVEL=5, RIVAL_MAX_LEVEL=3, HEALTH_PER_LEVEL=75,DAMAGE_PER_LEVEL=7;
+const UPGRADE_TRACKS=['power','health','speed','respawn'];
+const UPGRADE_LABELS={power:'Power',health:'Health',speed:'Speed',respawn:'Respawn Speed'};
+const PRODUCTION_FACTOR=[1,.76,.56,.40,.30], SPEED_FACTOR=[1,1.12,1.24,1.36,1.48];
+const RIVAL_PRODUCTION_FACTOR=[1,.72,.52], RIVAL_SPEED_FACTOR=[1,1.05,1.10];
+const uniformTraining=(l=1)=>Object.fromEntries(UPGRADE_TRACKS.map(k=>[k,clamp(l,1,BUILDING_MAX_LEVEL)]));
+const validTraining=v=>!!v&&UPGRADE_TRACKS.every(k=>Number.isInteger(v[k])&&v[k]>=1&&v[k]<=BUILDING_MAX_LEVEL);
+const trainingOf=b=>validTraining(b?.upgrades)?b.upgrades:uniformTraining(b?.level??1);
+const trainingLevel=v=>Math.max(...UPGRADE_TRACKS.map(k=>v[k]));
+const trainingCount=v=>UPGRADE_TRACKS.reduce((sum,k)=>sum+v[k]-1,0);
+function trainValue(v,track){return validTraining(v)?v[track]:clamp(v??1,1,BUILDING_MAX_LEVEL);}
+function playerTraining(p,type){const b=p.buildings.find(b=>b&&b.hp>0&&getBuildingData(b.type,p.era)?.role===type);return trainingOf(b);}
 const PLAYER_BASE_ADVANTAGE=1.10, ERA_STRENGTH_FACTOR=1.20;
 function playerStrengthMultiplier(era){return PLAYER_BASE_ADVANTAGE*Math.pow(ERA_STRENGTH_FACTOR,era);}
 // Fixed, asymmetric species. Basic guards arrive first; specialist plants and crystals
@@ -181,14 +191,25 @@ function slotX(side,slot,type){return worldX(side,type==='turret'?105+Math.floor
 function slotRow(slot){return slot%2;}
 function getBuildingName(type,era){return BUILDINGS[type].name[era]||BUILDINGS[type].name[0];}
 function active(s,i){return s.units.filter(u=>u.side===i&&u.hp>0);}
-function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*6):13+p.era*3;}
-function workerGoal(s,i){return Math.min(8,1+s.sides[i].buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).reduce((a,b)=>a+b.level*2,0));}
+function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*6):13+p.era*3+p.buildings.reduce((n,b)=>n+(b&&b.hp>0&&b.type!=='gather'&&b.type!=='giant'?(trainingOf(b).respawn>=3?1:0):0),0);}
+function gatherTraining(p){const bs=p.buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).map(trainingOf);return Object.fromEntries(UPGRADE_TRACKS.map(k=>[k,Math.max(1,...bs.map(tr=>tr[k]))]));}
+function workerGoal(s,i){return Math.min(8,1+s.sides[i].buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).reduce((n,b)=>n+2*(i===0?trainingOf(b).respawn:b.level),0));}
 function gatherLevel(p){return Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&b.type==='gather').map(b=>b.level));}
-function gatherStats(s,i,level=gatherLevel(s.sides[i])){const l=clamp(level,1,3),hp=Math.round(280+40*rivalGrowth(s)+75*(l-1));return{level:l,hp:hp*(i===0?playerStrengthMultiplier(s.sides[0].era):1),speed:68*(1+.12*(l-1)),yieldMultiplier:1+.20*(l-1)};}
+function gatherStats(s,i,level=i===0?gatherTraining(s.sides[i]):gatherLevel(s.sides[i])){
+ const base=Math.round(280+40*rivalGrowth(s));
+ if(i===1){const l=clamp(level,1,3);return{level:l,hp:base+75*(l-1),speed:68*(1+.12*(l-1)),yieldMultiplier:1+.20*(l-1),respawn:7};}
+ const tr=validTraining(level)?level:uniformTraining(level);return{level:trainingLevel(tr),hp:base*(1+.35*(tr.health-1))*playerStrengthMultiplier(s.sides[0].era),speed:68*SPEED_FACTOR[tr.speed-1],yieldMultiplier:1+.25*(tr.power-1),respawn:7*PRODUCTION_FACTOR[tr.respawn-1]};
+}
 function applyWorkerStats(s,i){const d=gatherStats(s,i);for(const w of s.workers.filter(w=>w.side===i&&w.hp>0)){const ratio=clamp(w.hp/w.maxHp,0,1);w.maxHp=d.hp;w.hp=d.hp*ratio;}}
 function addWorker(s,i,delay=0){const d=gatherStats(s,i);s.workers.push({id:s.nextId++,side:i,x:baseX(i),hp:d.hp,maxHp:d.hp,target:s.sides[i].target,mode:'out',wait:delay,phase:rand(s)*6.28});}
 function getBuildCost(type,era=0){return getBuildingData(type,era)?.cost??Infinity;}
-function getBuildingUpgradeCost(b,era=0){return Math.round(getBuildCost(b.type,era)*(.75+b.level*.35));}
+function getBuildingUpgradeCost(b,era=0,track){
+ if(!b)return Infinity;
+ if(track===undefined)return Math.round(getBuildCost(b.type,era)*(.75+b.level*.35));
+ if(!UPGRADE_TRACKS.includes(track))return Infinity;
+ const l=trainingOf(b)[track];if(l>=BUILDING_MAX_LEVEL)return Infinity;
+ return Math.max(1,Math.round(getBuildCost(b.type,era)*(.32+.13*(l-1))));
+}
 function investmentAtLevel(type,level,legacy=false,era=0){const base=legacy?(LEGACY_BUILD_COST[type]??getBuildCost(type,era)):getBuildCost(type,era);let total=base;for(let l=1;l<level;l++)total+=Math.round(base*(.75+l*.35));return total;}
 function hasBuilding(p,type){return p.buildings.some(b=>b&&b.type===type&&b.hp>0);}
 function canBuildType(s,i,type){if(type==='giant'&&(i!==0||s.sides[0].era>=PLAYABLE_ERAS))return false;return !s.result&&!!getBuildingData(type,s.sides[i].era)&&!hasBuilding(s.sides[i],type)&&(i===0||rivalUnlocked(s,type));}
@@ -197,29 +218,43 @@ function canBuildPlot(s,i,slot){const p=s.sides[i];return !s.result&&Number.isIn
 function compactPlots(s,i){const p=s.sides[i];if(p.buildings.length<=PLOTS||p.buildings.filter(Boolean).length>PLOTS)return;const next=p.buildings.slice(0,PLOTS);for(const b of p.buildings.slice(PLOTS)){if(!b)continue;const j=next.findIndex(v=>!v);next[j]=b;b.x=slotX(i,j,b.type);}p.buildings=next;}
 function sellValue(b){if(!b||b.hp<=0)return 0;const total=Number.isFinite(b.invested)?b.invested:investmentAtLevel(b.type,b.level,false,b.era??0);return Math.floor(total*.6*clamp(b.hp/b.maxHp,0,1));}
 function sellBuilding(s,i,slot,expectedId){const p=s.sides[i],b=p.buildings[slot];if(s.result||!b||b.hp<=0||(expectedId!==undefined&&b.id!==expectedId))return false;const refund=sellValue(b);p.supply+=refund;p.buildings[slot]=null;if(b.type==='gather')applyWorkerStats(s,i);compactPlots(s,i);if(i===0){s.stats.sold=(s.stats.sold||0)+1;event(s,getBuildingName(b.type,p.era)+' sold for '+refund+' supplies.');}return true;}
-function build(s,i,slot,type){let p=s.sides[i],d=getBuildingData(type,p.era);if(!d||!canBuildType(s,i,type)||!canBuildPlot(s,i,slot)||p.supply<d.cost)return false;p.supply-=d.cost;p.buildings[slot]={id:s.nextId++,x:slotX(i,slot,type),type,level:1,invested:d.cost,progress:d.period?d.period*.45:0,enabled:true,hp:360+70*p.era,maxHp:360+70*p.era,shot:0};if(i===0){s.stats.built++;event(s,getBuildingName(type,p.era)+' constructed.');}return true;}
+function build(s,i,slot,type){let p=s.sides[i],d=getBuildingData(type,p.era);if(!d||!canBuildType(s,i,type)||!canBuildPlot(s,i,slot)||p.supply<d.cost)return false;p.supply-=d.cost;p.buildings[slot]={id:s.nextId++,x:slotX(i,slot,type),type,level:1,invested:d.cost,progress:d.period?d.period*.45:0,enabled:true,hp:360+70*p.era,maxHp:360+70*p.era,shot:0};if(i===0)p.buildings[slot].upgrades=uniformTraining();if(i===0){s.stats.built++;event(s,getBuildingName(type,p.era)+' constructed.');}return true;}
 function nextBuildPlot(s,i){return s.sides[i].buildings.findIndex((b,j)=>canBuildPlot(s,i,j));}
 function buildNext(s,i,type){const slot=nextBuildPlot(s,i);return slot>=0&&build(s,i,slot,type);}
 function unitStats(s,i,type,level,era=s.sides[i].era){
- const p=s.sides[i];if(type==='giant'){if(i!==0||!GIANT_CATALOG[era])return null;const d=GIANT_CATALOG[era],l=clamp(level??Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&b.type==='giant').map(b=>b.level)),1,3),g=rivalGrowth(s),mult=playerStrengthMultiplier(era)*(1+.25*(l-1));return {...d,level:l,hp:3000*(Math.round(410+g*20)/410)*mult,damage:180*(Math.round(31+g*5)/31)*mult,speed:d.speed*SPEED_FACTOR[l-1]};}
- const d=i===1?RIVAL_TROOPS[type]:TROOPS[era]?.[type];if(!d)return null;
+ const p=s.sides[i],growth=rivalGrowth(s);
+ if(i===0){
+  const tr=level===undefined?playerTraining(p,type):validTraining(level)?level:uniformTraining(level),l=trainingLevel(tr),mult=playerStrengthMultiplier(era);
+  const power=1+.30*(tr.power-1),health=1+.35*(tr.health-1),speed=SPEED_FACTOR[tr.speed-1];
+  if(type==='giant'){const d=GIANT_CATALOG[era];if(!d)return null;return {...d,level:l,upgrades:{...tr},hp:3000*(Math.round(410+growth*20)/410)*mult*health,damage:180*(Math.round(31+growth*5)/31)*mult*power,speed:d.speed*speed};}
+  const d=TROOPS[era]?.[type],ref=RIVAL_TROOPS[type];if(!d||!ref)return null;
+  return {...d,level:l,upgrades:{...tr},hp:Math.round(ref.hp+growth*20)*mult*health,damage:Math.round(ref.damage+growth*5)*mult*power,speed:d.speed*speed};
+ }
+ const d=RIVAL_TROOPS[type];if(!d)return null;
  const l=clamp(level??Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&getBuildingData(b.type,p.era)?.role===type).map(b=>b.level)),1,3);
- const growth=rivalGrowth(s),g=i===1?growth:0,ref=RIVAL_TROOPS[type],mult=i===0?playerStrengthMultiplier(era):1;
- return {...d,level:l,hp:Math.round(ref.hp+HEALTH_PER_LEVEL*(l-1)+growth*20)*mult,damage:Math.round(ref.damage+DAMAGE_PER_LEVEL*(l-1)+growth*5)*mult,speed:d.speed*SPEED_FACTOR[l-1]*(1+g*.08),range:d.range*(1+g*.18),rate:d.rate*(1-g*.08)};
+ return {...d,level:l,hp:Math.round(d.hp+HEALTH_PER_LEVEL*(l-1)+growth*20),damage:Math.round(d.damage+DAMAGE_PER_LEVEL*(l-1)+growth*5),speed:d.speed*RIVAL_SPEED_FACTOR[l-1]*(1+growth*.08),range:d.range*(1+growth*.18),rate:d.rate*(1-growth*.08)};
 }
-function applyUnitStats(s,u,level){const d=unitStats(s,u.side,u.type,level,u.era);if(!d)return false;const ratio=clamp(u.hp/u.maxHp,0,1);u.level=d.level;u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;u.speed=d.speed;u.range=d.range;u.rate=d.rate;return true;}
-// Change HP and attack only when the rival's rounded strength growth changes, for troops already deployed.
+function applyUnitStats(s,u,level){const d=unitStats(s,u.side,u.type,level,u.era);if(!d)return false;const ratio=clamp(u.hp/u.maxHp,0,1);u.level=d.level;if(u.side===0)u.upgrades=d.upgrades;u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;u.speed=d.speed;u.range=d.range;u.rate=d.rate;return true;}
 function refreshCombatStrength(s){
- for(const u of s.units){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)continue;const d=unitStats(s,u.side,u.type,u.level??1,u.era);if(!d)continue;const ratio=clamp(u.hp/u.maxHp,0,1);u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;}
+ for(const u of s.units){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)continue;const d=unitStats(s,u.side,u.type,u.side===0?trainingOf(u):(u.level??1),u.era);if(!d)continue;const ratio=clamp(u.hp/u.maxHp,0,1);u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;}
  for(let i=0;i<2;i++)applyWorkerStats(s,i);
 }
-function upgradeBuilding(s,i,slot){const p=s.sides[i],b=p.buildings[slot];if(s.result||!b||b.hp<=0||b.level>=BUILDING_MAX_LEVEL||(i===1&&!rivalUpgradeAllowed(s,b)))return false;const cost=getBuildingUpgradeCost(b,p.era);if(p.supply<cost)return false;p.supply-=cost;b.invested=(Number.isFinite(b.invested)?b.invested:investmentAtLevel(b.type,b.level,false,p.era))+cost;const prevPeriod=b.type==='gather'?0:productionPeriod(s,i,b);b.level++;b.maxHp+=170;b.hp=Math.min(b.maxHp,b.hp+170);
- if(b.type==='gather')applyWorkerStats(s,i);else{b.progress=Math.min(productionPeriod(s,i,b),b.progress*productionPeriod(s,i,b)/prevPeriod);for(const u of active(s,i).filter(u=>u.origin===b.id))applyUnitStats(s,u,b.level);}
- if(i===0){s.stats.upgraded++;event(s,getBuildingName(b.type,p.era)+' upgraded to Lv '+b.level+'.');}return true;}
-function productionPeriod(s,i,b,level=b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*PRODUCTION_FACTOR[clamp(level,1,3)-1]*(i===1?DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.10):1):0;}
+function upgradeBuilding(s,i,slot,track){
+ const p=s.sides[i],b=p.buildings[slot];if(s.result||!b||b.hp<=0)return false;
+ const tr=i===0?trainingOf(b):null;
+ if(i===0?(!UPGRADE_TRACKS.includes(track)||tr[track]>=BUILDING_MAX_LEVEL):(b.level>=RIVAL_MAX_LEVEL||!rivalUpgradeAllowed(s,b)))return false;
+ const cost=getBuildingUpgradeCost(b,p.era,i===0?track:undefined);if(p.supply<cost)return false;
+ const prevPeriod=b.type==='gather'?0:productionPeriod(s,i,b),priorWorker=b.type==='gather'?gatherStats(s,i).respawn:0,oldLevel=b.level;
+ p.supply-=cost;b.invested=(Number.isFinite(b.invested)?b.invested:investmentAtLevel(b.type,b.level,false,p.era))+cost;
+ if(i===0){b.upgrades={...tr,[track]:tr[track]+1};b.level=trainingLevel(b.upgrades);}else b.level++;
+ const added=170*(b.level-oldLevel);b.maxHp+=added;b.hp=Math.min(b.maxHp,b.hp+added);
+ if(b.type==='gather'){applyWorkerStats(s,i);p.nextWorker=Math.min(gatherStats(s,i).respawn,Math.max(0,p.nextWorker)*gatherStats(s,i).respawn/priorWorker);}else{const period=productionPeriod(s,i,b);b.progress=Math.min(period,b.progress*period/prevPeriod);for(const u of active(s,i).filter(u=>u.origin===b.id))applyUnitStats(s,u,i===0?b.upgrades:b.level);}
+ if(i===0){s.stats.upgraded++;event(s,getBuildingName(b.type,p.era)+' · '+UPGRADE_LABELS[track]+' Lv '+b.upgrades[track]+'.');}return true;
+}
+function productionPeriod(s,i,b,level=i===0?trainingOf(b):b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*(i===0?PRODUCTION_FACTOR[trainValue(level,'respawn')-1]:RIVAL_PRODUCTION_FACTOR[clamp(level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.10)):0;}
 function canTarget(a,b){return !isAir(b.type)||a.type==='ranged'||a.type==='glider';}
 function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&(b==='heavy'||b==='giant'))return era===1||era===3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era===3?1.35:1.25;return 1;}
-function attackMultiplier(u,target,isHQ=false){return (u.type==='giant'&&(isHQ||target.fixed||target.invested!==undefined&&target.side!==undefined)?1.5:1)*counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50][u.era]??1.30):1);}
+function attackMultiplier(u,target,isHQ=false){const turret=target.invested!==undefined&&target.side!==undefined;return (u.side===0&&turret&&(u.type==='heavy'||u.type==='bomber')?2:1)*(u.type==='giant'&&(isHQ||target.fixed||target.invested!==undefined&&target.side!==undefined)?1.5:1)*counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50][u.era]??1.30):1);}
 function targetScore(u,v,d){return d/u.range-(counterMultiplier(u.type,v.type,u.era)>1?.56:0);}
 function setTarget(s,i,target){if(s.result||!Number.isInteger(target)||target<0||target>=NODES.length)return false;s.sides[i].target=target;if(i===0)event(s,'Foragers routed to '+NODES[target].name+'.');return true;}
 function canEvolve(s,i){const p=s.sides[i],r=eraRequirement(p.era);return !!(i===0&&!s.result&&r&&p.transition<=0&&p.supply>=r.supply&&p.research>=r.research&&p.kills>=r.kills);}
@@ -251,7 +286,7 @@ function evolve(s,i){
 function useSignal(s,i){return useSpecial(s,i,s.sides[i].era);}
 function mountName(type,era){return turretData(type,era)?.name||'Empty position';}
 function toggle(s,i,slot){let b=s.sides[i].buildings[slot];if(!b||!getBuildingData(b.type,s.sides[i].era)?.role||s.result)return false;b.enabled=!b.enabled;return true;}
-function spawn(s,i,b){const p=s.sides[i],t=getBuildingData(b.type,p.era).role,d=unitStats(s,i,t,b.level);s.units.push({id:s.nextId++,origin:b.id,side:i,era:p.era,type:t,level:b.level,x:Number.isFinite(b.x)?b.x:worldX(i,-115),hp:d.hp,maxHp:d.hp,damage:d.damage,range:d.range,rate:d.rate,speed:d.speed,shot:rand(s)*.25,phase:rand(s)*6.28,lane:Math.floor(rand(s)*3),attacking:false});}
+function spawn(s,i,b){const p=s.sides[i],t=getBuildingData(b.type,p.era).role,d=unitStats(s,i,t,i===0?trainingOf(b):b.level);s.units.push({id:s.nextId++,origin:b.id,side:i,era:p.era,type:t,level:b.level,...(i===0?{upgrades:d.upgrades}:{}),x:Number.isFinite(b.x)?b.x:worldX(i,-115),hp:d.hp,maxHp:d.hp,damage:d.damage,range:d.range,rate:d.rate,speed:d.speed,shot:rand(s)*.25,phase:rand(s)*6.28,lane:Math.floor(rand(s)*3),attacking:false});}
 function hit(s,attacker,target,amount,kind='strike'){if(target.hp<=0)return;if(PLAYER_TYPES.includes(target.type))amount*=tacticModifier(s.sides[target.side],'resist');else if(target===s.sides[target.id])amount*=tacticModifier(target,'hqResist');target.hp-=amount;if(kind!=='worker'&&kind!=='special'&&s.effects.length<90){const life=kind==='strike'?.22:.42;s.effects.push({x:target.x??baseX(target.id),fromX:attacker.x??baseX(attacker.side),side:attacker.side,life,total:life,kind,targetAir:isAir(target.type),sourceAir:isAir(attacker.type),sourceHeavyAir:attacker.type==='bomber',targetHeavyAir:target.type==='bomber',targetTower:target.invested!==undefined&&target.side!==undefined,sourceTower:!!attacker.tower});}if(target.hp<=0){target.hp=0;if(target.type&&PLAYER_TYPES.includes(target.type)){s.sides[attacker.side].kills++;awardResearch(s,attacker.side,3.5);s.sides[attacker.side].supply+=7;}}}
 function ai(s){
  const p=s.sides[1];if(s.result)return;
@@ -292,7 +327,7 @@ function step(s,dt){
   p.supply+=dt*.42*factor*(i===1?1+rivalGrowth(s)*.15:1);
   p.transition=Math.max(0,p.transition-dt);p.signal=Math.max(0,p.signal-dt);if(!p.signal)p.activeSpecial=null;p.specialCooldowns=p.specialCooldowns.map(v=>Math.max(0,v-dt));
   const alive=s.workers.filter(w=>w.side===i&&w.hp>0).length;
-  p.nextWorker-=dt;if(p.transition<=0&&alive<workerGoal(s,i)&&p.nextWorker<=0){addWorker(s,i);p.nextWorker=7;}
+  p.nextWorker-=dt;if(p.transition<=0&&alive<workerGoal(s,i)&&p.nextWorker<=0){addWorker(s,i);p.nextWorker=gatherStats(s,i).respawn;}
   for(let j=0;j<p.buildings.length;j++){
    const b=p.buildings[j];if(!b)continue;
    if(b.hp<=0){p.buildings[j]=null;if(b.type==='gather')applyWorkerStats(s,i);if(i===0)event(s,'A structure has fallen. Rebuild at the empty plot.');continue;}
@@ -304,7 +339,7 @@ function step(s,dt){
     if(b.progress>=period){
      const army=active(s,i),giantAlive=i===0&&army.some(u=>u.type==='giant');
      const waitingForGiant=i===0&&!giantAlive&&p.buildings.some(v=>v&&v.hp>0&&v.type==='giant'&&v.enabled);
-     const allowed=d.role==='giant'?!giantAlive&&army.length<cap(s,i):army.length<cap(s,i)-(waitingForGiant?1:0)&&from<d.localCap+b.level-1;
+     const allowed=d.role==='giant'?!giantAlive&&army.length<cap(s,i):army.length<cap(s,i)-(waitingForGiant?1:0)&&from<d.localCap+(i===0?trainingOf(b).respawn:b.level)-1;
      if(allowed){
       spawn(s,i,b);b.progress=0;
       if(d.role==='giant')event(s,GIANT_CATALOG[p.era].name+' has entered the battlefield.');
@@ -334,7 +369,7 @@ function step(s,dt){
  for(const u of s.units){if(u.hp<=0)continue;let p=s.sides[u.side],enemy=s.sides[1-u.side],dir=u.side===0?1:-1;u.shot=Math.max(0,u.shot-dt);u.attacking=false;let near=null,dist=Infinity;
   for(const v of alive[1-u.side])if(v.hp>0&&canTarget(u,v)){let d=Math.abs(v.x-u.x);if(d<dist){dist=d;near=v;}}
   let target=null,best=Infinity;for(const v of alive[1-u.side])if(v.hp>0&&canTarget(u,v)){const d=Math.abs(v.x-u.x);if(d<=u.range){const score=targetScore(u,v,d);if(score<best){best=score;target=v;}}}
-  if(!target){const turret=enemy.mounts.filter(m=>m&&m.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(turret&&Math.abs(turret.x-u.x)<=u.range+28)target=turret;}
+  if(!target||(u.side===0&&(u.type==='heavy'||u.type==='bomber'||u.type==='giant'))){const turret=enemy.mounts.filter(m=>m&&m.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];if(turret&&Math.abs(turret.x-u.x)<=u.range+28)target=turret;}
   if(!target&&dist>u.range+25){for(const w of s.workers)if(w.side!==u.side&&w.hp>0&&Math.abs(w.x-u.x)<u.range*.9){target=w;break;}}
   const baseDistance=Math.abs(baseX(1-u.side)-u.x);
   if(!target&&baseDistance<=u.range+28&&dist>u.range+20)target=enemy;
@@ -353,7 +388,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
- if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -434,13 +469,23 @@ function restore(raw){try{
  if(s.version<11){for(const p of s.sides){if(!Array.isArray(p.specialCooldowns)||![3,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);}}
  if(s.version<12)refreshCombatStrength(s);
  if(s.sides[1].buildings.some(b=>b?.type==='giant')||s.units.some(u=>u.type==='giant'&&(u.side!==0||u.era!==s.sides[0].era))||s.sides[0].buildings.filter(b=>b?.type==='giant').length>1||s.units.filter(u=>u.type==='giant'&&u.hp>0).length>1)return null;
+ if(s.version<14){
+  const p=s.sides[0];
+  for(const b of p.buildings){if(!b)continue;const oldLevel=clamp(b.level,1,3);b.upgrades=uniformTraining(oldLevel);b.level=oldLevel;
+   if(b.type!=='gather'){const d=getBuildingData(b.type,p.era);const prev=d.period*RIVAL_PRODUCTION_FACTOR[oldLevel-1];const next=productionPeriod(s,0,b);b.progress=Math.min(next,b.progress*next/prev);}
+  }
+  for(const u of s.units.filter(u=>u.side===0)){const b=p.buildings.find(b=>b?.id===u.origin);applyUnitStats(s,u,b?trainingOf(b):uniformTraining(clamp(u.level??1,1,3)));}
+  applyWorkerStats(s,0);p.nextWorker=Math.min(p.nextWorker,gatherStats(s,0).respawn);
+  event(s,'Existing training converted to matching levels in all four upgrade tracks.');
+ }
  s.version=VERSION;
  if(s.sides[1].era!==0||!s.sides.every(p=>Number.isFinite(p.progression)&&p.progression>=0)||Math.abs(s.sides[1].progression-rivalProgression(s))>1e-6)return null;
  if(s.sides[1].mounts.some(m=>m&&(!m.fixed||m.level!==1||m.maxHp!==rivalTurretStats(s,m.type)?.hp)))return null;
  if(!s.sides.every(p=>Number.isFinite(p.lastSwap)))return null;
- if(!s.sides.every(p=>Number.isFinite(p.transition)&&p.buildings.every(b=>!b||(Number.isInteger(b.level)&&b.level>=1&&b.level<=BUILDING_MAX_LEVEL&&Number.isFinite(b.hp)&&Number.isFinite(b.maxHp)))))return null;
+ if(!s.sides.every((p,i)=>Number.isFinite(p.transition)&&p.buildings.every(b=>!b||(Number.isInteger(b.level)&&b.level>=1&&b.level<=(i===0?BUILDING_MAX_LEVEL:RIVAL_MAX_LEVEL)&&Number.isFinite(b.hp)&&Number.isFinite(b.maxHp)&&(i===1||(validTraining(b.upgrades)&&b.level===trainingLevel(b.upgrades)))))))return null;
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
+ if(s.units.some(u=>u.side===0&&(!validTraining(u.upgrades)||u.level!==trainingLevel(u.upgrades))))return null;
  s.effects=[];return s;
  }catch{return null;}}
-return{W,PLOTS,isAir,GIANT_CATALOG,GIANT_COSTS,PLAYER_TYPES,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,PLAYER_BASE_ADVANTAGE,ERA_STRENGTH_FACTOR,playerStrengthMultiplier,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRET_DAMAGE,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,rivalHeavyHealth,playerTurretDamage,playerTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
+return{W,PLOTS,isAir,UPGRADE_TRACKS,UPGRADE_LABELS,trainingOf,trainingLevel,trainingCount,gatherTraining,GIANT_CATALOG,GIANT_COSTS,PLAYER_TYPES,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,PLAYER_BASE_ADVANTAGE,ERA_STRENGTH_FACTOR,playerStrengthMultiplier,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRET_DAMAGE,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,rivalHeavyHealth,playerTurretDamage,playerTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
 });
