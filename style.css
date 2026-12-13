@@ -66,7 +66,7 @@
 .evolution-preview p{font-size:11px;margin:8px 0 0}
 .credit-value{color:#9eecc4}
 
-/* V0.4.1 — camera and placement bars occupy their own space above the canvas. */
+/* V0.4.2 — camera and placement bars occupy their own space above the canvas. */
 .camera-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#162a25;border-bottom:1px solid #405c50;z-index:2}
 .camera-bar .view-tools{position:static;display:flex;gap:5px;flex:none}
 .camera-bar .view-tools button{min-height:38px;min-width:40px;white-space:nowrap}
@@ -81,3 +81,5 @@
 @media(max-height:420px) and (orientation:landscape){.camera-bar{padding:2px 8px;gap:8px}.camera-bar .view-tools button{min-height:36px}.camera-bar .map-wrap canvas{height:23px}.camera-bar .map-caption{font-size:8px;line-height:10px}#placement{padding:2px 8px}#placement button{min-height:34px}}
 
 .era-badge.pirate{color:#f4e3c2;background:#344e64;border-color:#cb9d63}
+
+.shop-grid .giant-card{grid-column:1 / -1}.shop-grid .shop-card.giant-card{border-color:#b99a59;background:linear-gradient(120deg,#364438,#263d39);padding:9px 12px}.shop-grid .shop-card.giant-card strong{color:#f2da9d;font-size:15px}
