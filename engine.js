@@ -1,7 +1,7 @@
-/* Project Emberwake V0.4.0 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.4.1 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=11, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=12, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
 const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const BUILDINGS={
@@ -38,7 +38,7 @@ const ROLES={guard:'Reliable frontline',ranged:'Long range · anti-air',heavy:'S
 const TACTICS=[
  {name:'Canopy Surge',description:'Seeds rain down near the closest enemy formation (40 damage). 12s: +35% troop speed and +20% damage.',cost:40,strike:40,radius:170,air:true,duration:12,cooldown:75,movement:1.35,damage:1.2,color:'#b9ed6a'},
  {name:'Clan Standard',description:'A ground shockwave (80 damage) near the closest enemy formation. Heal troops 18%; 12s: +30% damage, 20% resistance.',cost:65,strike:80,radius:220,air:false,duration:12,cooldown:75,heal:.18,damage:1.3,resist:.8,color:'#f4bc6a'},
- {name:'Stoneguard',description:'Boulderfall (130 ground damage) near the closest enemy formation. 14s: troops and HQ take 30% less damage; turrets deal +25%.',cost:85,strike:130,radius:260,air:false,duration:14,cooldown:85,resist:.7,hqResist:.7,mountDamage:1.25,color:'#c5c9df'},
+ {name:'Stoneguard',description:'Boulderfall (130 ground damage) near the closest enemy formation. 14s: troops and HQ take 30% less damage.',cost:85,strike:130,radius:260,air:false,duration:14,cooldown:85,resist:.7,hqResist:.7,color:'#c5c9df'},
  {name:'Tempest Broadside',description:'A sweeping cannon barrage (170 ground damage) near the closest enemy formation. 15s: troops move 20% faster and deal 35% more damage.',cost:120,strike:170,radius:305,air:false,duration:15,cooldown:95,movement:1.2,damage:1.35,color:'#ffba72'}
 ];
 // Shared progression is lifetime research earned; spending cannot rewind either side.
@@ -56,12 +56,14 @@ function playerProgression(s){return s.sides[0].progression||0;}
 function rivalProgression(s){return playerProgression(s)*RIVAL_PROGRESSION_RATIO;}
 function awardResearch(s,i,amount){
  if(i!==0||!Number.isFinite(amount)||amount<=0)return;
- const p=s.sides[0],q=s.sides[1];p.research+=amount;
+ const before=strengthGrowthKey(s),p=s.sides[0],q=s.sides[1];p.research+=amount;
  p.progression=playerProgression(s)+amount;
  q.research+=amount*RIVAL_PROGRESSION_RATIO;
  q.progression=rivalProgression(s);
+ if(before!==strengthGrowthKey(s))refreshCombatStrength(s);
 }
 function rivalGrowth(s){return clamp(rivalProgression(s)/RIVAL_MATURITY_POINTS,0,1);}
+function strengthGrowthKey(s){const g=rivalGrowth(s);return Math.round(g*20)*1000+Math.round(g*5)*100+Math.round(g*40);}
 function rivalUnlocked(s,type){return Object.hasOwn(RIVAL_UNLOCK,type)&&rivalProgression(s)+1e-9>=RIVAL_UNLOCK[type];}
 function rivalUpgradeAllowed(s,b){return rivalProgression(s)+1e-9>=Math.max(b.level===1?150:450,(RIVAL_UNLOCK[b.type]||0)+(b.level===1?60:150));}
 const levels=()=>Object.fromEntries(TYPES.map(t=>[t,Object.fromEntries(TRACKS.map(k=>[k,1]))]));
@@ -74,17 +76,11 @@ const TROOPS=[
 ];
 // Premium specialist training: compare with the closest standard Tier 1 role.
 for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost=Math.round(t.heavy.cost*1.30);t.glider.cost=Math.round(t.ranged.cost*1.45);t.bomber.cost=Math.round(t.heavy.cost*1.4);}
-// Standard troop stats: each building has three levels only. Roles and eras
-// retain differences while every ordinary fighting unit stays inside the target bands.
-const ROLE_BALANCE=[
- {guard:[335,24],ranged:[280,20],heavy:[390,32],runner:[290,22],lancer:[350,27],glider:[300,23],bomber:[365,30]},
- {guard:[355,26],ranged:[300,22],heavy:[410,34],runner:[310,24],lancer:[370,29],glider:[320,25],bomber:[385,32]},
- {guard:[375,28],ranged:[320,24],heavy:[430,36],runner:[330,26],lancer:[390,31],glider:[340,27],bomber:[405,34]},
- {guard:[395,30],ranged:[340,26],heavy:[430,36],runner:[350,28],lancer:[410,33],glider:[360,29],bomber:[425,36]}
-];
+// Training remains three levels; the player's era multipliers now take precedence over the old stat caps.
 const BUILDING_MAX_LEVEL=3, HEALTH_PER_LEVEL=75,DAMAGE_PER_LEVEL=7;
 const PRODUCTION_FACTOR=[1,.72,.52], SPEED_FACTOR=[1,1.05,1.10];
-for(let era=0;era<TROOPS.length;era++)for(const t of TYPES){const [hp,damage]=ROLE_BALANCE[era][t];TROOPS[era][t].hp=hp;TROOPS[era][t].damage=damage;}
+const PLAYER_BASE_ADVANTAGE=1.10, ERA_STRENGTH_FACTOR=1.20;
+function playerStrengthMultiplier(era){return PLAYER_BASE_ADVANTAGE*Math.pow(ERA_STRENGTH_FACTOR,era);}
 // Fixed, asymmetric species. Basic guards arrive first; specialist plants and crystals
 // join the same army later. Every species grows gradually without changing its identity.
 const RIVAL_TROOPS={
@@ -96,6 +92,8 @@ const RIVAL_TROOPS={
  glider:{name:'Gloom Moth',hp:310,damage:22,range:118,rate:1.25,speed:55},
  bomber:{name:'Crystal Float',hp:380,damage:29,range:135,rate:2.05,speed:30}
 };
+// The static player catalog shows level-one starting stats; unitStats includes current rival growth.
+for(let e=0;e<TROOPS.length;e++)for(const t of TYPES){TROOPS[e][t].hp=RIVAL_TROOPS[t].hp*playerStrengthMultiplier(e);TROOPS[e][t].damage=RIVAL_TROOPS[t].damage*playerStrengthMultiplier(e);}
 const RIVAL_WORKER='Nectar Skitter';
 const RIVAL_PRODUCTION={guard:.96,ranged:.92,heavy:1.14,runner:.78,lancer:1.05,glider:.92,bomber:1.08};
 const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:360,research:150,kills:3},{supply:610,research:280,kills:12},{supply:920,research:460,kills:24}];
@@ -119,17 +117,16 @@ const TURRETS=[
  {repeater:{name:'Flint Repeater',icon:'🎯',cost:250,damage:26,range:320,rate:.66,hp:650,air:true,desc:'Rapid flint shards · ground and air'},ballista:{name:'Obsidian Bolt',icon:'🏹',cost:345,damage:78,range:480,rate:1.85,hp:750,desc:'Heavy long-range ground bolts'},lobber:{name:'Basalt Mortar',icon:'🪨',cost:390,damage:54,range:400,rate:2.25,hp:710,splash:92,desc:'Basalt bursts · broad ground splash'}},
  {repeater:{name:'Swivel Gun',icon:'⚙',cost:295,damage:10,range:345,rate:.60,hp:3900,air:true,desc:'Rapid swivel shot · ground and air'},ballista:{name:'Long Nine',icon:'⚓',cost:405,damage:10,range:515,rate:1.06,hp:4000,desc:'Long-range cannon · ground targets'},lobber:{name:'Deck Mortar',icon:'💣',cost:455,damage:10,range:430,rate:1.35,hp:4000,splash:105,desc:'Arcing shell · broad ground splash'}}
 ];
-const TURRET_HP_STEP=500;
+const TURRET_HP_STEP=500, TURRET_DAMAGE=150;
 const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800],[3900,4000,4000]];
 const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45],[.60,1.06,1.35]];
-for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=RIVAL_TROOPS.heavy.hp*45/100;d.rate=TURRET_RATE[e][j];}
+for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=TURRET_DAMAGE;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
-const RIVAL_TURRET_STRENGTH=1.5, RIVAL_TURRET_DAMAGE=500;
-// All player turret types scale from the current maximum heavy-unit health,
- // including surviving veterans if their producing facility has been sold.
+const RIVAL_TURRET_STRENGTH=1.5, RIVAL_TURRET_DAMAGE=TURRET_DAMAGE;
+// Fortification health stays asymmetric; all direct turret shots have the same fixed damage.
 function rivalHeavyHealth(s){return Math.max(unitStats(s,1,'heavy').hp,...active(s,1).filter(u=>u.type==='heavy').map(u=>u.maxHp));}
-function playerTurretDamage(s){return rivalHeavyHealth(s)*45/100;}
+function playerTurretDamage(s){return TURRET_DAMAGE;}
 function playerTurretStats(s,type,level=1){const d=turretStats(type,s.sides[0].era,level);return d?{...d,damage:playerTurretDamage(s)}:null;}
 function rivalTurretStats(s,type){const d=turretStats(type,s.sides[0].era,1);return d?{...d,hp:Math.round(d.hp*RIVAL_TURRET_STRENGTH),damage:RIVAL_TURRET_DAMAGE}:null;}
 function installStartingRivalTurrets(s){
@@ -174,7 +171,7 @@ function active(s,i){return s.units.filter(u=>u.side===i&&u.hp>0);}
 function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*6):13+p.era*3;}
 function workerGoal(s,i){return Math.min(8,1+s.sides[i].buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).reduce((a,b)=>a+b.level*2,0));}
 function gatherLevel(p){return Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&b.type==='gather').map(b=>b.level));}
-function gatherStats(s,i,level=gatherLevel(s.sides[i])){const e=i===1?2*rivalGrowth(s):s.sides[i].era,l=clamp(level,1,3);return{level:l,hp:Math.round(280+e*20+75*(l-1)),speed:68*(1+.12*(l-1)),yieldMultiplier:1+.20*(l-1)};}
+function gatherStats(s,i,level=gatherLevel(s.sides[i])){const l=clamp(level,1,3),hp=Math.round(280+40*rivalGrowth(s)+75*(l-1));return{level:l,hp:hp*(i===0?playerStrengthMultiplier(s.sides[0].era):1),speed:68*(1+.12*(l-1)),yieldMultiplier:1+.20*(l-1)};}
 function applyWorkerStats(s,i){const d=gatherStats(s,i);for(const w of s.workers.filter(w=>w.side===i&&w.hp>0)){const ratio=clamp(w.hp/w.maxHp,0,1);w.maxHp=d.hp;w.hp=d.hp*ratio;}}
 function addWorker(s,i,delay=0){const d=gatherStats(s,i);s.workers.push({id:s.nextId++,side:i,x:baseX(i),hp:d.hp,maxHp:d.hp,target:s.sides[i].target,mode:'out',wait:delay,phase:rand(s)*6.28});}
 function getBuildCost(type,era=0){return getBuildingData(type,era)?.cost??Infinity;}
@@ -193,10 +190,15 @@ function buildNext(s,i,type){const slot=nextBuildPlot(s,i);return slot>=0&&build
 function unitStats(s,i,type,level,era=s.sides[i].era){
  const p=s.sides[i],d=i===1?RIVAL_TROOPS[type]:TROOPS[era]?.[type];if(!d)return null;
  const l=clamp(level??Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&getBuildingData(b.type,p.era)?.role===type).map(b=>b.level)),1,3);
- const g=i===1?rivalGrowth(s):0;
- return {...d,level:l,hp:Math.round(d.hp+HEALTH_PER_LEVEL*(l-1)+g*20),damage:Math.round(d.damage+DAMAGE_PER_LEVEL*(l-1)+g*5),speed:d.speed*SPEED_FACTOR[l-1]*(1+g*.08),range:d.range*(1+g*.18),rate:d.rate*(1-g*.08)};
+ const growth=rivalGrowth(s),g=i===1?growth:0,ref=RIVAL_TROOPS[type],mult=i===0?playerStrengthMultiplier(era):1;
+ return {...d,level:l,hp:Math.round(ref.hp+HEALTH_PER_LEVEL*(l-1)+growth*20)*mult,damage:Math.round(ref.damage+DAMAGE_PER_LEVEL*(l-1)+growth*5)*mult,speed:d.speed*SPEED_FACTOR[l-1]*(1+g*.08),range:d.range*(1+g*.18),rate:d.rate*(1-g*.08)};
 }
 function applyUnitStats(s,u,level){const d=unitStats(s,u.side,u.type,level,u.era);if(!d)return false;const ratio=clamp(u.hp/u.maxHp,0,1);u.level=d.level;u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;u.speed=d.speed;u.range=d.range;u.rate=d.rate;return true;}
+// Change HP and attack only when the rival's rounded strength growth changes, for troops already deployed.
+function refreshCombatStrength(s){
+ for(const u of s.units){if(u.hp<=0||!Number.isFinite(u.maxHp)||u.maxHp<=0)continue;const d=unitStats(s,u.side,u.type,u.level??1,u.era);if(!d)continue;const ratio=clamp(u.hp/u.maxHp,0,1);u.maxHp=d.hp;u.hp=d.hp*ratio;u.damage=d.damage;}
+ for(let i=0;i<2;i++)applyWorkerStats(s,i);
+}
 function upgradeBuilding(s,i,slot){const p=s.sides[i],b=p.buildings[slot];if(s.result||!b||b.hp<=0||b.level>=BUILDING_MAX_LEVEL||(i===1&&!rivalUpgradeAllowed(s,b)))return false;const cost=getBuildingUpgradeCost(b,p.era);if(p.supply<cost)return false;p.supply-=cost;b.invested=(Number.isFinite(b.invested)?b.invested:investmentAtLevel(b.type,b.level,false,p.era))+cost;const prevPeriod=b.type==='gather'?0:productionPeriod(s,i,b);b.level++;b.maxHp+=170;b.hp=Math.min(b.maxHp,b.hp+170);
  if(b.type==='gather')applyWorkerStats(s,i);else{b.progress=Math.min(productionPeriod(s,i,b),b.progress*productionPeriod(s,i,b)/prevPeriod);for(const u of active(s,i).filter(u=>u.origin===b.id))applyUnitStats(s,u,b.level);}
  if(i===0){s.stats.upgraded++;event(s,getBuildingName(b.type,p.era)+' upgraded to Lv '+b.level+'.');}return true;}
@@ -295,7 +297,7 @@ function step(s,dt){
    const d=i===1?rivalTurretStats(s,m.type):playerTurretStats(s,m.type,m.level),x=m.x;
    const nearby=active(s,1-i).filter(u=>(d.air||!isAir(u.type))&&Math.abs(u.x-x)<=d.range).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
    const u=nearby[0];if(!u)continue;
-   const amount=d.damage*tacticModifier(p,'mountDamage');
+   const amount=TURRET_DAMAGE;
    hit(s,{side:i,x,tower:true},u,amount,m.type==='lobber'?'blast':'bolt');
    if(d.splash)for(const v of nearby.slice(1))if(Math.abs(v.x-u.x)<=d.splash)hit(s,{side:i,x,tower:true},v,amount*.58,'blast');
    m.shot=d.rate;
@@ -328,7 +330,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
- if(!s||![1,2,3,4,5,6,7,8,9,10,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,11,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -407,6 +409,7 @@ function restore(raw){try{
   applyWorkerStats(s,1);
  }
  if(s.version<11){for(const p of s.sides){if(!Array.isArray(p.specialCooldowns)||![3,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);}}
+ if(s.version<12)refreshCombatStrength(s);
  s.version=VERSION;
  if(s.sides[1].era!==0||!s.sides.every(p=>Number.isFinite(p.progression)&&p.progression>=0)||Math.abs(s.sides[1].progression-rivalProgression(s))>1e-6)return null;
  if(s.sides[1].mounts.some(m=>m&&(!m.fixed||m.level!==1||m.maxHp!==rivalTurretStats(s,m.type)?.hp)))return null;
@@ -415,5 +418,5 @@ function restore(raw){try{
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  s.effects=[];return s;
  }catch{return null;}}
-return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,rivalHeavyHealth,playerTurretDamage,playerTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
+return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,PLAYER_BASE_ADVANTAGE,ERA_STRENGTH_FACTOR,playerStrengthMultiplier,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRET_DAMAGE,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,rivalHeavyHealth,playerTurretDamage,playerTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
 });
