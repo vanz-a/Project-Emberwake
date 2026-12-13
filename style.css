@@ -66,7 +66,7 @@
 .evolution-preview p{font-size:11px;margin:8px 0 0}
 .credit-value{color:#9eecc4}
 
-/* V0.3.5 — camera and placement bars occupy their own space above the canvas. */
+/* V0.3.6 — camera and placement bars occupy their own space above the canvas. */
 .camera-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#162a25;border-bottom:1px solid #405c50;z-index:2}
 .camera-bar .view-tools{position:static;display:flex;gap:5px;flex:none}
 .camera-bar .view-tools button{min-height:38px;min-width:40px;white-space:nowrap}
