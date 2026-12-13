@@ -1,7 +1,7 @@
-/* Project Emberwake V0.3.6 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.3.7 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=9, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=10, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
 const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const BUILDINGS={
@@ -39,10 +39,10 @@ const TACTICS=[
  {name:'Clan Standard',description:'A ground shockwave (80 damage) near the closest enemy formation. Heal troops 18%; 12s: +30% damage, 20% resistance.',cost:65,strike:80,radius:220,air:false,duration:12,cooldown:75,heal:.18,damage:1.3,resist:.8,color:'#f4bc6a'},
  {name:'Stoneguard',description:'Boulderfall (130 ground damage) near the closest enemy formation. 14s: troops and HQ take 30% less damage; turrets deal +25%.',cost:85,strike:130,radius:260,air:false,duration:14,cooldown:85,resist:.7,hqResist:.7,mountDamage:1.25,color:'#c5c9df'}
 ];
-// Rival is a single persistent ecosystem, not an evolving civilization. Time is its only
-// maturation clock; discovering a new creature never removes an existing one.
-const RIVAL_MATURITY_SECONDS=24*60;
-const RIVAL_UNLOCK={gather:0,camp:0,perch:45,trail:90,works:150,pike:240,glide:360,aerie:540};
+// Shared progression is lifetime research earned; spending cannot rewind either side.
+// The rival's points always equal 17/20 of the player's earned total.
+const RIVAL_PROGRESSION_RATIO=17/20, RIVAL_MATURITY_POINTS=1600;
+const RIVAL_UNLOCK={gather:0,camp:0,perch:30,trail:70,works:125,pike:200,glide:325,aerie:500};
 const RIVAL_BUILDINGS={gather:'Nectar Pod',camp:'Hatch Pod',perch:'Spore Funnel',works:'Bark Warren',trail:'Thorn Nest',pike:'Prism Spire',glide:'Moth Crown',aerie:'Crystal Float'};
 const RIVAL_TURRET_NAMES={repeater:'Spore Eye',ballista:'Briar Bastion',lobber:'Crystal Burst Pod'};
 const RIVAL_TACTICS=[{name:'Sporeburst',description:'A burst of spores damages nearby enemies and speeds the colony.',cost:40,strike:35,radius:210,air:true,duration:11,cooldown:76,movement:1.25,damage:1.12,color:'#d997e7'}];
@@ -50,9 +50,18 @@ function stageName(i,era){return i===1?'Thornveil Colony':ERA_NAMES[era];}
 function factionBuildingName(i,type,era){return i===1?(RIVAL_BUILDINGS[type]||'Colony pod'):getBuildingName(type,era);}
 function factionTurretName(i,type,era){return i===1?(RIVAL_TURRET_NAMES[type]||'Colony turret'):mountName(type,era);}
 function specialData(i,era){return i===1?RIVAL_TACTICS[era]:TACTICS[era];}
-function rivalGrowth(s){return clamp(s.time/RIVAL_MATURITY_SECONDS,0,1);}
-function rivalUnlocked(s,type){return Object.hasOwn(RIVAL_UNLOCK,type)&&s.time>=RIVAL_UNLOCK[type];}
-function rivalUpgradeAllowed(s,b){return s.time>=Math.max(b.level===1?180:540,(RIVAL_UNLOCK[b.type]||0)+(b.level===1?90:240));}
+function playerProgression(s){return s.sides[0].progression||0;}
+function rivalProgression(s){return playerProgression(s)*RIVAL_PROGRESSION_RATIO;}
+function awardResearch(s,i,amount){
+ if(i!==0||!Number.isFinite(amount)||amount<=0)return;
+ const p=s.sides[0],q=s.sides[1];p.research+=amount;
+ p.progression=playerProgression(s)+amount;
+ q.research+=amount*RIVAL_PROGRESSION_RATIO;
+ q.progression=rivalProgression(s);
+}
+function rivalGrowth(s){return clamp(rivalProgression(s)/RIVAL_MATURITY_POINTS,0,1);}
+function rivalUnlocked(s,type){return Object.hasOwn(RIVAL_UNLOCK,type)&&rivalProgression(s)+1e-9>=RIVAL_UNLOCK[type];}
+function rivalUpgradeAllowed(s,b){return rivalProgression(s)+1e-9>=Math.max(b.level===1?150:450,(RIVAL_UNLOCK[b.type]||0)+(b.level===1?60:150));}
 const levels=()=>Object.fromEntries(TYPES.map(t=>[t,Object.fromEntries(TRACKS.map(k=>[k,1]))]));
 const economy=()=>({yield:1,speed:1,health:1});
 const TROOPS=[
@@ -111,23 +120,36 @@ const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45]];
 for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=10;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
+const RIVAL_TURRET_STRENGTH=1.5;
+function rivalTurretStats(s,type){const d=turretStats(type,s.sides[0].era,1);return d?{...d,hp:Math.round(d.hp*RIVAL_TURRET_STRENGTH),damage:d.damage*RIVAL_TURRET_STRENGTH}:null;}
+function installStartingRivalTurrets(s){
+ const p=s.sides[1];p.mounts=['repeater','ballista','lobber'].map((type,j)=>{
+  const d=rivalTurretStats(s,type);
+  return{id:s.nextId++,type,x:worldX(1,[160,380,620][j]),side:1,level:1,shot:0,hp:d.hp,maxHp:d.hp,invested:0,fixed:true};
+ });
+}
+function syncRivalTurrets(s){for(const m of s.sides[1].mounts){if(!m||m.hp<=0)continue;
+ const ratio=clamp(m.hp/m.maxHp,0,1),d=rivalTurretStats(s,m.type);
+ m.level=1;m.fixed=true;m.maxHp=d.hp;m.hp=d.hp*ratio;
+}}
 function turretBounds(i){const span=Math.abs(baseX(1-i)-baseX(i))*TURRET_FRACTION,near=worldX(i,TURRET_START),far=worldX(i,span);return{min:Math.min(near,far),max:Math.max(near,far),near,far};}
 function turretCount(p){return p.mounts.filter(m=>m&&m.hp>0).length;}
-function turretPlacement(s,i,type,x){const p=s.sides[i],d=turretData(type,p.era),b=turretBounds(i);if(s.result||!d)return 'Weapon unavailable.';if(turretCount(p)>=TURRET_LIMIT)return 'All three turret positions are occupied.';if(p.supply<d.cost)return 'Not enough supplies.';if(!Number.isFinite(x)||x<b.min||x>b.max)return 'Place inside your closest 35% of the battlefield.';if(p.mounts.some(m=>m&&m.hp>0&&Math.abs(m.x-x)<TURRET_GAP))return 'Too close to another turret.';return '';}
+function turretPlacement(s,i,type,x){if(i===1)return 'Rival fortifications cannot be placed or replaced.';const p=s.sides[i],d=turretData(type,p.era),b=turretBounds(i);if(s.result||!d)return 'Weapon unavailable.';if(turretCount(p)>=TURRET_LIMIT)return 'All three turret positions are occupied.';if(p.supply<d.cost)return 'Not enough supplies.';if(!Number.isFinite(x)||x<b.min||x>b.max)return 'Place inside your closest 35% of the battlefield.';if(p.mounts.some(m=>m&&m.hp>0&&Math.abs(m.x-x)<TURRET_GAP))return 'Too close to another turret.';return '';}
 function placeTurret(s,i,type,x){if(turretPlacement(s,i,type,x))return false;const p=s.sides[i],d=turretData(type,p.era),slot=p.mounts.findIndex(m=>!m||m.hp<=0);if(slot<0)return false;p.supply-=d.cost;p.mounts[slot]={id:s.nextId++,type,x,side:i,level:1,shot:0,hp:d.hp,maxHp:d.hp,invested:d.cost};if(i===0){s.stats.mounts=(s.stats.mounts||0)+1;event(s,d.name+' deployed.');}return true;}
 function turretUpgradeCost(m,era){const d=m&&turretData(m.type,era);return d?Math.round(d.cost*(.7+.45*m.level)):Infinity;}
-function upgradeTurret(s,i,slot){const p=s.sides[i],m=p.mounts[slot],cost=turretUpgradeCost(m,p.era);if(s.result||!m||m.hp<=0||m.level>=3||p.supply<cost)return false;p.supply-=cost;m.invested+=cost;m.level++;m.maxHp+=TURRET_HP_STEP;m.hp=Math.min(m.maxHp,m.hp+TURRET_HP_STEP);if(i===0){s.stats.upgraded++;event(s,turretData(m.type,p.era).name+' upgraded.');}return true;}
+function upgradeTurret(s,i,slot){if(i===1)return false;const p=s.sides[i],m=p.mounts[slot],cost=turretUpgradeCost(m,p.era);if(s.result||!m||m.hp<=0||m.level>=3||p.supply<cost)return false;p.supply-=cost;m.invested+=cost;m.level++;m.maxHp+=TURRET_HP_STEP;m.hp=Math.min(m.maxHp,m.hp+TURRET_HP_STEP);if(i===0){s.stats.upgraded++;event(s,turretData(m.type,p.era).name+' upgraded.');}return true;}
 function turretSellValue(m){return m&&m.hp>0?Math.floor(m.invested*.6*clamp(m.hp/m.maxHp,0,1)):0;}
-function sellTurret(s,i,slot,id){const p=s.sides[i],m=p.mounts[slot];if(s.result||!m||m.hp<=0||(id!==undefined&&id!==m.id))return false;const refund=turretSellValue(m);p.supply+=refund;p.mounts[slot]=null;if(i===0)event(s,turretData(m.type,p.era).name+' sold for '+refund+' supplies.');return true;}
+function sellTurret(s,i,slot,id){if(i===1)return false;const p=s.sides[i],m=p.mounts[slot];if(s.result||!m||m.hp<=0||(id!==undefined&&id!==m.id))return false;const refund=turretSellValue(m);p.supply+=refund;p.mounts[slot]=null;if(i===0)event(s,turretData(m.type,p.era).name+' sold for '+refund+' supplies.');return true;}
 function canSpecial(s,i,era){const p=s.sides[i],a=specialData(i,era);return !!(!s.result&&Number.isInteger(era)&&era>=0&&era<=(i===1?0:p.era)&&a&&p.specialCooldowns[era]<=0&&p.research>=a.cost);}
 function useSpecial(s,i,era){if(!canSpecial(s,i,era))return false;const p=s.sides[i],a=specialData(i,era);p.research-=a.cost;p.specialCooldowns[era]=a.cooldown;p.activeSpecial=era;p.signal=a.duration;if(a.heal)for(const u of active(s,i))u.hp=Math.min(u.maxHp,u.hp+u.maxHp*a.heal);
  const victims=active(s,1-i).filter(u=>a.air||!isAir(u.type)).sort((u,v)=>Math.abs(u.x-baseX(i))-Math.abs(v.x-baseX(i)));const target=victims[0];
  if(target){const x=target.x;for(const u of victims)if(Math.abs(u.x-x)<=a.radius)hit(s,{side:i,x},u,a.strike,'special');s.effects.push({kind:'specialZone',x,fromX:x,radius:a.radius,era,life:1.3,total:1.3,side:i});}
  event(s,(i===0?'':'Rival ')+a.name+' activated!'+(!target?' No enemy formation in range; troop bonuses active.':''),i);return true;}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function side(id,initial){return{id,era:0,supply:initial,research:0,hp:BASE_HP,buildings:Array(PLOTS).fill(null),mounts:Array(3).fill(null),transition:0,target:0,kills:0,gathered:0,signal:0,activeSpecial:null,specialCooldowns:Array(PLAYABLE_ERAS).fill(0),nextWorker:0,unitCounter:0,aiTimer:1,lastSwap:0};}
+function side(id,initial){return{id,era:0,supply:initial,research:0,progression:0,hp:BASE_HP,buildings:Array(PLOTS).fill(null),mounts:Array(3).fill(null),transition:0,target:0,kills:0,gathered:0,signal:0,activeSpecial:null,specialCooldowns:Array(PLAYABLE_ERAS).fill(0),nextWorker:0,unitCounter:0,aiTimer:1,lastSwap:0};}
 function create(difficulty='Normal',seed=1234567){
  const s={version:VERSION,battleId:seed>>>0,seed:seed>>>0,time:0,result:null,difficulty:DIFFICULTY[difficulty]?difficulty:'Normal',sides:[side(0,250),side(1,225)],units:[],workers:[],nextId:1,events:[],effects:[],stats:{built:0,upgraded:0,advances:0,mounts:0,sold:0}};
+ installStartingRivalTurrets(s);
  for(let i=0;i<2;i++)addWorker(s,i);
  event(s,'Build a Forager Den for more income, then select your army carefully.',0);return s;
 }
@@ -194,6 +216,7 @@ function evolve(s,i){
  p.lastEvolution={era:p.era,refund:sale.refund,sold:sale.sold,troops:sale.troops,workers:sale.workers,time:s.time};
  // Field turrets remain active in their positions, independent of the production settlement.
  for(const m of p.mounts){if(!m||m.hp<=0)continue;const next=turretData(m.type,p.era);const delta=Math.max(0,next.hp+TURRET_HP_STEP*(m.level-1)-m.maxHp);m.maxHp+=delta;m.hp=Math.min(m.maxHp,m.hp+delta);}
+ syncRivalTurrets(s);
  p.hp=Math.min(BASE_HP,p.hp+340);
  if(i===0){s.stats.advances++;s.stats.sold=(s.stats.sold||0)+sale.sold;event(s,ERA_NAMES[p.era].toUpperCase()+' ERA — '+sale.sold+' buildings sold for '+sale.refund+' supplies. Army reset; rebuild!');}
  
@@ -203,7 +226,7 @@ function useSignal(s,i){return useSpecial(s,i,s.sides[i].era);}
 function mountName(type,era){return turretData(type,era)?.name||'Empty position';}
 function toggle(s,i,slot){let b=s.sides[i].buildings[slot];if(!b||!getBuildingData(b.type,s.sides[i].era)?.role||s.result)return false;b.enabled=!b.enabled;return true;}
 function spawn(s,i,b){const p=s.sides[i],t=getBuildingData(b.type,p.era).role,d=unitStats(s,i,t,b.level);s.units.push({id:s.nextId++,origin:b.id,side:i,era:p.era,type:t,level:b.level,x:Number.isFinite(b.x)?b.x:worldX(i,-115),hp:d.hp,maxHp:d.hp,damage:d.damage,range:d.range,rate:d.rate,speed:d.speed,shot:rand(s)*.25,phase:rand(s)*6.28,lane:Math.floor(rand(s)*3),attacking:false});}
-function hit(s,attacker,target,amount,kind='strike'){if(target.hp<=0)return;if(TYPES.includes(target.type))amount*=tacticModifier(s.sides[target.side],'resist');else if(target===s.sides[target.id])amount*=tacticModifier(target,'hqResist');target.hp-=amount;if(kind!=='worker'&&kind!=='special'&&s.effects.length<90){const life=kind==='strike'?.22:.42;s.effects.push({x:target.x??baseX(target.id),fromX:attacker.x??baseX(attacker.side),side:attacker.side,life,total:life,kind,targetAir:isAir(target.type),sourceAir:isAir(attacker.type),sourceHeavyAir:attacker.type==='bomber',targetHeavyAir:target.type==='bomber',targetTower:target.invested!==undefined&&target.side!==undefined,sourceTower:!!attacker.tower});}if(target.hp<=0){target.hp=0;if(target.type&&TYPES.includes(target.type)){s.sides[attacker.side].kills++;s.sides[attacker.side].research+=3.5;s.sides[attacker.side].supply+=7;}}}
+function hit(s,attacker,target,amount,kind='strike'){if(target.hp<=0)return;if(TYPES.includes(target.type))amount*=tacticModifier(s.sides[target.side],'resist');else if(target===s.sides[target.id])amount*=tacticModifier(target,'hqResist');target.hp-=amount;if(kind!=='worker'&&kind!=='special'&&s.effects.length<90){const life=kind==='strike'?.22:.42;s.effects.push({x:target.x??baseX(target.id),fromX:attacker.x??baseX(attacker.side),side:attacker.side,life,total:life,kind,targetAir:isAir(target.type),sourceAir:isAir(attacker.type),sourceHeavyAir:attacker.type==='bomber',targetHeavyAir:target.type==='bomber',targetTower:target.invested!==undefined&&target.side!==undefined,sourceTower:!!attacker.tower});}if(target.hp<=0){target.hp=0;if(target.type&&TYPES.includes(target.type)){s.sides[attacker.side].kills++;awardResearch(s,attacker.side,3.5);s.sides[attacker.side].supply+=7;}}}
 function ai(s){
  const p=s.sides[1];if(s.result)return;
  const threat=s.units.some(u=>u.side===0&&Math.abs(u.x-baseX(1))<430);
@@ -228,22 +251,18 @@ function ai(s){
    if(replace>=0&&p.supply+sellValue(p.buildings[replace])>=getBuildCost(newcomer,p.era)&&sellBuilding(s,1,replace)){if(build(s,1,replace,newcomer)){p.lastSwap=s.time;return;}}
   }
  }
- if(threat&&s.time>=120&&p.buildings.filter(Boolean).length>=3&&turretCount(p)<Math.min(TURRET_LIMIT,1+Math.floor((s.time-120)/240))){
-   const type=airThreat>0?'repeater':(enemyMix.heavy>1?'ballista':(turretCount(p)===0?'repeater':'lobber'));
-   for(const distance of [160,380,620])if(placeTurret(s,1,type,worldX(1,distance)))return;
- }
- if(threat&&active(s,1).length>3&&s.time>=180&&canSpecial(s,1,0))useSpecial(s,1,0);
+ if(threat&&active(s,1).length>3&&rivalProgression(s)>=150&&canSpecial(s,1,0))useSpecial(s,1,0);
  if(p.supply>185&&!threat){const g=p.buildings.findIndex(b=>b&&b.type==='gather'&&b.level<3);if(g>=0&&upgradeBuilding(s,1,g))return;}
  if(p.supply>145){const roles=[...(airThreat>0?['ranged','glider']:[]),...(enemyMix.heavy>1?['lancer']:[]),...(enemyMix.ranged>1?['runner']:[]),...TYPES];for(const t of roles){const j=p.buildings.findIndex(b=>b&&b.level<3&&getBuildingData(b.type,p.era)?.role===t);if(j>=0&&upgradeBuilding(s,1,j))return;}}
 
 }
 function step(s,dt){
  if(!Number.isFinite(dt)||dt<=0||s.result)return;
- dt=Math.min(dt,.2);s.time+=dt;
+ dt=Math.min(dt,.2);s.time+=dt;awardResearch(s,0,dt*.50);
  const dd=DIFFICULTY[s.difficulty];
  for(let i=0;i<2;i++){
   const p=s.sides[i],factor=i===1?dd.income:1;
-  p.supply+=dt*.42*factor*(i===1?1+rivalGrowth(s)*.15:1);p.research+=dt*.50;
+  p.supply+=dt*.42*factor*(i===1?1+rivalGrowth(s)*.15:1);
   p.transition=Math.max(0,p.transition-dt);p.signal=Math.max(0,p.signal-dt);if(!p.signal)p.activeSpecial=null;p.specialCooldowns=p.specialCooldowns.map(v=>Math.max(0,v-dt));
   const alive=s.workers.filter(w=>w.side===i&&w.hp>0).length;
   p.nextWorker-=dt;if(p.transition<=0&&alive<workerGoal(s,i)&&p.nextWorker<=0){addWorker(s,i);p.nextWorker=7;}
@@ -263,18 +282,18 @@ function step(s,dt){
   // Field turrets operate independently of troop production.
   for(const m of p.mounts){
    if(!m||m.hp<=0)continue;m.shot-=dt;if(m.shot>0)continue;
-   const d=turretData(m.type,p.era),x=m.x;
-   const nearby=active(s,1-i).filter(u=>(d.air||!isAir(u.type))&&Math.abs(u.x-x)<=d.range+14*(m.level-1)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
+   const d=i===1?rivalTurretStats(s,m.type):turretStats(m.type,p.era,m.level),x=m.x;
+   const nearby=active(s,1-i).filter(u=>(d.air||!isAir(u.type))&&Math.abs(u.x-x)<=d.range).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
    const u=nearby[0];if(!u)continue;
-   const amount=d.damage*tacticModifier(p,'mountDamage')*(i===1?dd.damage:1);
+   const amount=d.damage*tacticModifier(p,'mountDamage');
    hit(s,{side:i,x,tower:true},u,amount,m.type==='lobber'?'blast':'bolt');
    if(d.splash)for(const v of nearby.slice(1))if(Math.abs(v.x-u.x)<=d.splash)hit(s,{side:i,x,tower:true},v,amount*.58,'blast');
-   m.shot=d.rate/Math.pow(1.09,m.level-1);
+   m.shot=d.rate;
   }
  }
  for(const w of s.workers){if(w.hp<=0)continue;const p=s.sides[w.side],g=gatherStats(s,w.side),dir=w.side===0?1:-1;w.wait=Math.max(0,w.wait-dt);if(w.wait>0)continue;
   if(w.mode==='out'){let x=worldX(w.side,NODES[w.target].distance);w.x+=dir*g.speed*dt;if((w.x-x)*dir>=0){w.x=x;w.mode='back';w.wait=1.1;}}
-  else {let x=baseX(w.side);w.x-=dir*g.speed*dt;if((w.x-x)*dir<=0){w.x=x;let reward=NODES[w.target].yield*g.yieldMultiplier*(w.side===1?dd.income:1);p.supply+=reward;p.gathered+=reward;p.research+=.55;if(s.workers.filter(v=>v.side===w.side&&v.hp>0).length>workerGoal(s,w.side)){w.hp=0;continue;}w.mode='out';w.target=p.target;w.wait=.75;}}
+  else {let x=baseX(w.side);w.x-=dir*g.speed*dt;if((w.x-x)*dir<=0){w.x=x;let reward=NODES[w.target].yield*g.yieldMultiplier*(w.side===1?dd.income:1);p.supply+=reward;p.gathered+=reward;awardResearch(s,w.side,.55);if(s.workers.filter(v=>v.side===w.side&&v.hp>0).length>workerGoal(s,w.side)){w.hp=0;continue;}w.mode='out';w.target=p.target;w.wait=.75;}}
  }
  const alive=[active(s,0),active(s,1)];
  for(const u of s.units){if(u.hp<=0)continue;let p=s.sides[u.side],enemy=s.sides[1-u.side],dir=u.side===0?1:-1;u.shot=Math.max(0,u.shot-dt);u.attacking=false;let near=null,dist=Infinity;
@@ -290,7 +309,7 @@ function step(s,dt){
    if(!stop){u.x=clamp(u.x+dir*u.speed*tacticModifier(p,'movement')*dt,18,W-18);}
   }
  }
- for(const p of s.sides)for(let j=0;j<p.mounts.length;j++)if(p.mounts[j]&&p.mounts[j].hp<=0){if(p.id===0)event(s,'A turret has been destroyed. Its position is available.');p.mounts[j]=null;}
+ for(const p of s.sides)for(let j=0;j<p.mounts.length;j++)if(p.mounts[j]&&p.mounts[j].hp<=0){if(p.id===0)event(s,'A turret has been destroyed. Its position is available.');else event(s,'Rival fortification destroyed permanently ('+(3-turretCount(p))+'/3).');p.mounts[j]=null;}
  s.units=s.units.filter(u=>u.hp>0);s.workers=s.workers.filter(w=>w.hp>0);
  for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0);
  if(s.sides[0].hp<=0||s.sides[1].hp<=0){s.result=s.sides[0].hp<=0?'defeat':'victory';event(s,s.result==='victory'?'VICTORY — the rival headquarters has fallen.':'DEFEAT — your headquarters has fallen.');}
@@ -299,7 +318,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
- if(!s||![1,2,3,4,5,6,7,8,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -365,12 +384,25 @@ function restore(raw){try{
   for(const u of s.units.filter(u=>u.side===1)){u.era=0;applyUnitStats(s,u,u.level??1);}
   applyWorkerStats(s,1);
  }
+ if(s.version<10){
+  const p=s.sides[0],q=s.sides[1];
+  const paid=ERA_REQUIREMENTS.slice(0,p.era).reduce((sum,r)=>sum+r.research,0);
+  p.progression=Math.max(0,p.research+paid,s.time*.5+p.kills*3.5);
+  q.progression=rivalProgression(s);
+  // Existing battles cannot distinguish a destroyed turret from an unpurchased one.
+  // Never fill an old empty slot mid-battle; seed all three only on fresh starts.
+  if(s.time===0&&q.mounts.every(m=>!m))installStartingRivalTurrets(s);
+  else syncRivalTurrets(s);
+  for(const u of s.units.filter(u=>u.side===1))applyUnitStats(s,u,u.level??1);
+  applyWorkerStats(s,1);
+ }
  s.version=VERSION;
- if(s.sides[1].era!==0)return null;
+ if(s.sides[1].era!==0||!s.sides.every(p=>Number.isFinite(p.progression)&&p.progression>=0)||Math.abs(s.sides[1].progression-rivalProgression(s))>1e-6)return null;
+ if(s.sides[1].mounts.some(m=>m&&(!m.fixed||m.level!==1||m.maxHp!==rivalTurretStats(s,m.type)?.hp)))return null;
  if(!s.sides.every(p=>Number.isFinite(p.lastSwap)))return null;
  if(!s.sides.every(p=>Number.isFinite(p.transition)&&p.buildings.every(b=>!b||(Number.isInteger(b.level)&&b.level>=1&&b.level<=BUILDING_MAX_LEVEL&&Number.isFinite(b.hp)&&Number.isFinite(b.maxHp)))))return null;
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  s.effects=[];return s;
  }catch{return null;}}
-return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_MATURITY_SECONDS,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
+return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
 });
