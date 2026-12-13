@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17242e"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Project Emberwake – V0.5.0</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.5.0">
+<title>Project Emberwake – V0.5.1</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.5.1">
 <!-- EMBERWAKE_STYLES -->
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=050" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=051" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
 <main id="game">
   <header class="hud">
-    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.5.0</small></div></div>
+    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.5.1</small></div></div>
     <div class="metrics">
       <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
       <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
@@ -26,10 +26,12 @@
   </div>
     <div id="placement" class="placement" role="status" hidden><span id="placementText"></span><button id="cancelPlacement" aria-label="Cancel turret placement">Cancel</button></div>
   <section id="field" aria-label="Battlefield">
+    <div class="battle-viewport">
     <canvas id="battle" aria-label="Animated battlefield. Drag to move the camera; pinch or use zoom buttons."></canvas>
     <div class="era-chip"><span id="eraNumber">ERA I</span><strong id="eraName">MONKEYS</strong><small id="rivalEra">You 0.0 · Thornveil 0.0 pts</small></div>
     <div id="status" class="toast" role="status"></div>
     <div id="tip" class="tip"><span class="tip-title">FIELD NOTES</span><span id="tipText">Build a Branch Lodge to start automatic troop production.</span><button id="dismissTip" aria-label="Dismiss field notes">×</button></div>
+    </div>
     <section id="panel" class="panel" hidden aria-label="Command panel"></section>
   </section>
   <nav class="dock" aria-label="Game actions">
