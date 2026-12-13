@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='emberwake-v045-shell-1';
+const CACHE='emberwake-v050-shell-1';
 const ROOT=new URL('./',self.location.href),SHELL=new URL('index.html',ROOT).href;
-const RELEASE='name="emberwake-release" content="0.4.5"';
+const RELEASE='name="emberwake-release" content="0.5.0"';
 const validShell=async r=>{
  if(!r||!r.ok)return false;
  const html=await r.clone().text();
