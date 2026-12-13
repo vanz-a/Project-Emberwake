@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#182a28"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Project Emberwake – V0.4.4</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.4.4">
+<title>Project Emberwake – V0.4.5</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.4.5">
 <style id="emberwake-styles">
 :root{color-scheme:dark;--ink:#f4ead9;--muted:#b8c9bf;--green:#71dcc2;--gold:#ffce85;--red:#ee8776;--panel:#152827;--line:#36504b;--bg:#0c1918;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);overscroll-behavior:none}button,select{font:inherit}button{color:var(--ink);cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#233932;border-radius:9px;font-weight:700;min-height:44px}button:active{filter:brightness(1.22);transform:translateY(1px)}button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed;transform:none}#game{display:flex;flex-direction:column;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);position:relative;background:#142522}.hud{flex:none;display:flex;align-items:stretch;gap:12px;padding:7px 12px 8px;background:#10201f;border-bottom:1px solid #40514a;box-shadow:0 4px 13px #06121080;z-index:2}.brand{display:flex;align-items:center;gap:8px;min-width:140px}.brand strong,.brand small{display:block}.brand strong{letter-spacing:1px;font-size:14px}.brand small{font-size:10px;letter-spacing:1px;color:#91aa9d}.mark{font-weight:1000;letter-spacing:-4px;font-style:italic;font-size:28px;color:#d9e9e1;border:1px solid #668079;border-radius:8px;padding:2px 8px 2px 3px;line-height:36px}.mark span{color:#cb594e}.metrics{display:flex;flex:1;align-items:stretch;gap:7px;justify-content:center}.metric{min-width:65px;flex:1;max-width:130px;padding:2px 7px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #314640}.metric>span{font-size:10px;letter-spacing:.75px;font-weight:750;color:var(--muted);white-space:nowrap}.metric strong{font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.supply strong{color:var(--gold)}.research strong{color:#95d8e6}.health strong{color:#72ddbd}.enemy strong{color:#f18a78}.micro{margin-top:3px;height:4px;width:100%;background:#38413c;border-radius:5px;overflow:hidden}.micro i{display:block;width:100%;height:100%;background:#65d0ac}.enemy .micro i{background:#eb806d}.timebox{display:flex;gap:5px;align-items:center}.timebox strong{font-size:14px;font-variant-numeric:tabular-nums}.compact{min-height:35px;min-width:38px;padding:0 7px;white-space:nowrap}#field{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#5c8581}#battle{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#battle:active{cursor:grabbing}.era-chip{position:absolute;top:9px;left:10px;display:flex;flex-direction:column;gap:0;background:#10201ee0;border:1px solid #b4c8a56b;border-radius:7px;padding:6px 10px;pointer-events:none;box-shadow:0 4px 15px #07110c40}.era-chip span{font-size:10px;font-weight:800;letter-spacing:1.1px;color:var(--gold)}.era-chip strong{font-size:15px;letter-spacing:1.4px}.era-chip small{font-size:11px;color:#d4bcb0}.map-wrap{position:absolute;top:9px;right:10px;width:min(30%,225px);pointer-events:auto;text-align:center}.map-wrap canvas{width:100%;height:29px;display:block;background:#10201ee9;border:1px solid #b4c8a56b;border-radius:6px;touch-action:none;cursor:pointer}.map-caption{font-size:9px;font-weight:800;letter-spacing:.9px;color:white;text-shadow:0 1px 2px #132d28}.view-tools{position:absolute;bottom:9px;left:10px;display:flex;gap:5px}.view-tools button{min-width:39px;min-height:38px;background:#142724de;font-size:12px;padding:3px 7px;border-color:#7a96877a;box-shadow:0 2px 6px #14272480}.view-tools button[data-zoom]{font-size:20px}.tip{position:absolute;bottom:9px;right:10px;max-width:min(48%,360px);background:#10221ce8;border:1px solid #b8d1a771;border-radius:9px;padding:7px 34px 7px 10px;color:#f1ede0;box-shadow:0 3px 7px #0004;font-size:12px;line-height:1.35}.tip-title{display:block;font-size:9px;color:#9bdec7;letter-spacing:1.3px;font-weight:800}#dismissTip{position:absolute;right:5px;top:5px;min-height:27px;min-width:26px;background:none;border:0;font-size:19px}.toast{position:absolute;left:50%;transform:translateX(-50%);top:7px;max-width:45%;padding:7px 12px;background:#13251fe8;border:1px solid #d2b17b;border-radius:8px;text-align:center;font-size:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}.toast.show{opacity:1}.dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px 10px 8px;background:#10201f;border-top:1px solid #40514a;flex:none;z-index:3}.dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;letter-spacing:.2px;background:linear-gradient(#29473d,#1b332c);border-color:#466d5f}.dock button span{font-size:22px;color:#d0e2c2}.dock button b{font-size:14px}.dock button.active{background:#52674b;border-color:#ffd38e;color:#ffe1ad}.dock button small{font-size:10px;color:#a3efca}.dock #rally{border-color:#8b6c47}.dock #rally span{color:#ffd68a}.panel{position:absolute;right:8px;top:50px;bottom:7px;width:min(420px,49%);background:#142826f5;border:1px solid #6a9180;border-radius:12px;box-shadow:0 8px 24px #061811a0;z-index:5;overflow:auto;overscroll-behavior:contain;padding:12px;scrollbar-width:thin}.panel[hidden],.overlay[hidden],.tip[hidden]{display:none}.panel-header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;z-index:1;background:#142826;padding:4px 0 8px}.panel-header h2{font-size:18px;margin:0;color:#f6e1b6;letter-spacing:.3px}.close{width:34px;min-height:34px;background:#30453c;font-size:20px}.panel p{font-size:13px;color:#c1d1c8;line-height:1.4;margin:5px 0 10px}.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}.slot{min-height:44px;font-size:11px;line-height:1.2;padding:5px 3px;border-radius:6px}.slot.selected{border-color:#ffc47c;background:#45543a;color:#ffe3b9}.slot small{display:block;color:#a7cebf;font-size:10px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.action-card{display:flex;flex-direction:column;text-align:left;gap:2px;padding:8px;border:1px solid #45645a;background:#233c34;border-radius:7px;min-width:0;min-height:56px}.action-card strong{font-size:13px;color:#f8efd9}.action-card span{font-size:11px;color:#c7d6c7;line-height:1.2}.action-card em{font-size:12px;color:#ffd183;font-style:normal;font-weight:800}.action-card.selected{border-color:#84d9b5;background:#395848}.detail{background:#203a32;border:1px solid #42665a;border-radius:8px;padding:10px;margin:6px 0}.detail h3{margin:0 0 3px;font-size:15px;color:#ffe0a9}.detail p{margin:4px 0 9px}.detail button,.wide{width:100%;margin-top:5px}.rowbuttons{display:flex;gap:5px}.rowbuttons button{flex:1;font-size:12px;padding:5px 8px}.objective{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:7px 0;font-size:13px}.progress{height:8px;background:#0b1915;border-radius:10px;overflow:hidden;margin-bottom:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#65be92,#dfc079);border-radius:10px}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.timeline div{font-size:10px;padding:6px 3px;border:1px solid #506359;border-radius:6px;text-align:center;color:#bccac0;line-height:1.3}.timeline div.current{border-color:#e7bc78;background:#455840;color:#ffe7be;font-weight:800}.timeline small{display:block;font-weight:800}.timeline div.future{opacity:.6}.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:10;padding:16px;background:radial-gradient(ellipse at 15% 34%,#31534cb0,transparent 70%),linear-gradient(105deg,#0a201ae8,#172525ed);backdrop-filter:blur(6px)}.intro{max-width:850px;width:100%;display:grid;grid-template-columns:1.45fr 1fr;gap:24px;padding:26px;background:linear-gradient(160deg,#203b32f7,#0f2220f9 68%);border:1px solid #83b29a70;border-radius:18px;box-shadow:0 18px 55px #050f0ab0;max-height:100%;overflow:auto}.eyebrow{font-size:11px;letter-spacing:1.7px;color:#92c9b1;font-weight:800;margin-bottom:14px}.title-line{font-size:12px;font-weight:800;letter-spacing:5px;color:#eac18c}.intro h1{font-size:clamp(32px,6vw,62px);font-weight:950;letter-spacing:-2.2px;line-height:.96;margin:5px 0 13px;color:#f4ead3;text-shadow:0 4px #162420}.intro h1 span{color:#ec806a}.intro p{font-size:14px;line-height:1.55;margin:0 0 12px;color:#c8d9cb}.era-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.era-badge{font-weight:800;letter-spacing:.65px;font-size:11px;color:#bdf1bb;padding:7px 9px;background:#31583d;border:1px solid #689e66;border-radius:5px}.era-badge.alt{color:#f8d19f;background:#5d4931;border-color:#ad8b60}.separator{color:#92a897}.intro .sub{font-size:11px;margin-top:9px;color:#a1b7ab}.intro-right{display:flex;justify-content:center;flex-direction:column;gap:9px;border-left:1px solid #446259;padding-left:22px}.intro-right label{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#a7c9b8}.intro-right select{appearance:none;border:1px solid #507164;background:#233b32;color:#f4ead9;border-radius:8px;padding:11px 12px;min-height:44px;width:100%;font-weight:800;background-image:linear-gradient(45deg,transparent 50%,#b8d2bf 50%),linear-gradient(135deg,#b8d2bf 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}.primary{font-weight:900;background:linear-gradient(#f8cf90,#d8a961);color:#25291b;border-color:#ffe1ac;letter-spacing:.5px}.secondary{background:#263f36;border-color:#779789;color:#e5eade;font-size:12px;letter-spacing:.8px}.small,.phone-note{font-size:11px;line-height:1.4;color:#a8c2b3}.phone-note{color:#d9ccaf}.dialog{z-index:12}.modal{width:min(420px,100%);max-height:100%;overflow:auto;padding:18px;background:#1b342c;border:1px solid #86b8a0;border-radius:13px;box-shadow:0 15px 40px #0009}.modal h2{margin:0 0 8px;font-size:25px}.modal p{font-size:14px;line-height:1.45;color:#c8d9cb}.modal button{margin-top:6px;width:100%}.dialog .outcome{font-size:32px;color:#ffd390;margin:0}.credits{font-size:10px;color:#94b5a6}.danger{border-color:#af7161;background:#422f2a;color:#ffd3c2}
 @media(max-width:720px){.hud{gap:5px;padding:5px 7px}.brand{min-width:88px;gap:4px}.brand strong{font-size:10px;letter-spacing:.4px}.brand small{font-size:8px;letter-spacing:.2px}.mark{font-size:20px;letter-spacing:-3px;line-height:28px;padding:0 5px 0 2px}.metrics{gap:1px}.metric{min-width:0;padding:2px 4px}.metric>span{font-size:9px;letter-spacing:.1px}.metric strong{font-size:15px}.timebox{gap:3px}.timebox strong{font-size:11px}.compact{min-width:31px;min-height:34px;padding:1px 5px;font-size:12px}.dock{gap:4px;padding:5px 6px}.dock button{gap:4px;min-height:44px}.dock button span{font-size:19px}.dock button b{font-size:12px}.dock button small{font-size:9px}.panel{width:min(360px,55%)}}
@@ -115,10 +115,10 @@ html:not(.ew-ready) #game{visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=044" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=045" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
 <main id="game">
   <header class="hud">
-    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.4.4</small></div></div>
+    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.4.5</small></div></div>
     <div class="metrics">
       <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
       <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
@@ -149,16 +149,16 @@ html:not(.ew-ready) #game{visibility:hidden;pointer-events:none}
   </nav>
   <div id="overlay" class="overlay">
     <article class="intro">
-      <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN · STRATEGIC SETTLEMENTS</div><div class="title-line">PROJECT</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">01 · MONKEYS</span><span class="separator">—</span><span class="era-badge alt">02 · TRIBAL</span><span class="separator">—</span><span class="era-badge stone">03 · STONE</span><span class="separator">—</span><span class="era-badge pirate">04 · PIRATE</span></div><p class="sub">Eight eras planned. Four playable in V0.4.4. Original prototype.</p></div>
+      <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN · STRATEGIC SETTLEMENTS</div><div class="title-line">PROJECT</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">01 · MONKEYS</span><span class="separator">—</span><span class="era-badge alt">02 · TRIBAL</span><span class="separator">—</span><span class="era-badge stone">03 · STONE</span><span class="separator">—</span><span class="era-badge pirate">04 · PIRATE</span></div><p class="sub">Eight eras planned. Four playable in V0.4.5. Original prototype.</p></div>
       <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option>Casual</option><option selected>Normal</option><option>Hard</option><option>Brutal</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
     </article>
   </div>
   <div id="dialog" class="overlay dialog" hidden><article class="modal"><div id="dialogBody"></div></article></div>
 </main><script id="emberwake-engine">
-/* Project Emberwake V0.4.4 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.4.5 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=14, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=15, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
 const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const GIANT_COSTS=[2500,5000,10000,15000,20000,30000,50000,80000];
@@ -181,7 +181,7 @@ const BUILDINGS={
  pike:{name:['Spine Nursery','Pike Hall','Quartz Pike Hall','Harpoon Forge'],icon:'⚔',cost:245,role:'lancer',period:18,localCap:3,description:'Long pikes counter heavy attackers.'},
  glide:{name:['Canopy Launch','Kite Loft','Cliff Glider Roost','Wind Skiff Pier'],icon:'🪁',cost:195,role:'glider',period:24,localCap:2,description:'Flying fighters intercept ground and airborne enemies.'},
  aerie:{name:['Nutdrop Roost','Banner Hangar','Slate Airworks','Cloud Corsair Dock'],icon:'🪽',cost:265,role:'bomber',period:29,localCap:2,description:'Heavy airborne siege units attack ground targets and headquarters.'},
- giant:{name:GIANT_CATALOG.map(d=>d.building),icon:'♜',cost:GIANT_COSTS[0],role:'giant',period:60,localCap:1,description:'One giant at a time. Automatic replacement after defeat. Strong siege attacker; occupies one of six plots.'}
+ giant:{name:GIANT_CATALOG.map(d=>d.building),icon:'♜',cost:GIANT_COSTS[0],role:'giant',period:60,localCap:1,description:'One giant at a time. Replacement training begins after defeat. Strong siege attacker; vulnerable to pike fighters.'}
 };
 const TYPES=['guard','ranged','heavy','runner','lancer','glider','bomber'];
 const PLAYER_TYPES=[...TYPES,'giant'];
@@ -250,8 +250,9 @@ for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost
 const BUILDING_MAX_LEVEL=5, RIVAL_MAX_LEVEL=3, HEALTH_PER_LEVEL=75,DAMAGE_PER_LEVEL=7;
 const UPGRADE_TRACKS=['power','health','speed','respawn'];
 const UPGRADE_LABELS={power:'Power',health:'Health',speed:'Speed',respawn:'Respawn Speed'};
+const OLD_RIVAL_PRODUCTION_FACTOR=[1,.72,.52];
 const PRODUCTION_FACTOR=[1,.76,.56,.40,.30], SPEED_FACTOR=[1,1.12,1.24,1.36,1.48];
-const RIVAL_PRODUCTION_FACTOR=[1,.72,.52], RIVAL_SPEED_FACTOR=[1,1.05,1.10];
+const RIVAL_PRODUCTION_FACTOR=[1,.69,.46], RIVAL_SPEED_FACTOR=[1,1.05,1.10];
 const uniformTraining=(l=1)=>Object.fromEntries(UPGRADE_TRACKS.map(k=>[k,clamp(l,1,BUILDING_MAX_LEVEL)]));
 const validTraining=v=>!!v&&UPGRADE_TRACKS.every(k=>Number.isInteger(v[k])&&v[k]>=1&&v[k]<=BUILDING_MAX_LEVEL);
 const trainingOf=b=>validTraining(b?.upgrades)?b.upgrades:uniformTraining(b?.level??1);
@@ -276,12 +277,12 @@ const RIVAL_TROOPS={
 for(let e=0;e<TROOPS.length;e++)for(const t of TYPES){TROOPS[e][t].hp=RIVAL_TROOPS[t].hp*playerStrengthMultiplier(e);TROOPS[e][t].damage=RIVAL_TROOPS[t].damage*playerStrengthMultiplier(e);}
 const RIVAL_WORKER='Nectar Skitter';
 const RIVAL_PRODUCTION={guard:.96,ranged:.92,heavy:1.14,runner:.78,lancer:1.05,glider:.92,bomber:1.08};
-const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:360,research:150,kills:3},{supply:610,research:280,kills:12},{supply:920,research:460,kills:24}];
+const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:1500,research:450,kills:12},{supply:3200,research:950,kills:36},{supply:5500,research:1200,kills:65}];
 function eraRequirement(era){return ERA_REQUIREMENTS[era]||null;}
 function mountEraMultiplier(era){return 1+.5*era;}
 function tacticModifier(p,key){return p&&p.signal>0?(specialData(p.id,p.activeSpecial)?.[key]??1):1;}
 
-const RESEARCH_COST=150, ERA_COST=360, ERA_KILLS=3;
+const RESEARCH_COST=ERA_REQUIREMENTS[0].research, ERA_COST=ERA_REQUIREMENTS[0].supply, ERA_KILLS=ERA_REQUIREMENTS[0].kills;
 const MOUNT_COSTS=[85,145,220];
 const MOUNT_WEAPONS={
  repeater:{names:['Seed Repeater','Reed Dart Rack','Flint Repeater'],cost:90,damage:12,range:270,rate:.78,description:'Rapid defense against ground and airborne attackers.'},
@@ -348,7 +349,9 @@ function slotX(side,slot,type){return worldX(side,type==='turret'?105+Math.floor
 function slotRow(slot){return slot%2;}
 function getBuildingName(type,era){return BUILDINGS[type].name[era]||BUILDINGS[type].name[0];}
 function active(s,i){return s.units.filter(u=>u.side===i&&u.hp>0);}
-function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*6):13+p.era*3+p.buildings.reduce((n,b)=>n+(b&&b.hp>0&&b.type!=='gather'&&b.type!=='giant'?(trainingOf(b).respawn>=3?1:0):0),0);}
+// The permanent loss of fortifications reallocates rival defenders to troop reinforcement, not new turrets.
+function lostRivalTurrets(s){return 3-turretCount(s.sides[1]);}
+function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*({Casual:12,Normal:18,Hard:20,Brutal:22}[s.difficulty]||18))+lostRivalTurrets(s):13+p.era*3+p.buildings.reduce((n,b)=>n+(b&&b.hp>0&&b.type!=='gather'&&b.type!=='giant'?(trainingOf(b).respawn>=3?1:0):0),0);}
 function gatherTraining(p){const bs=p.buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).map(trainingOf);return Object.fromEntries(UPGRADE_TRACKS.map(k=>[k,Math.max(1,...bs.map(tr=>tr[k]))]));}
 function workerGoal(s,i){return Math.min(8,1+s.sides[i].buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).reduce((n,b)=>n+2*(i===0?trainingOf(b).respawn:b.level),0));}
 function gatherLevel(p){return Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&b.type==='gather').map(b=>b.level));}
@@ -365,7 +368,7 @@ function getBuildingUpgradeCost(b,era=0,track){
  if(track===undefined)return Math.round(getBuildCost(b.type,era)*(.75+b.level*.35));
  if(!UPGRADE_TRACKS.includes(track))return Infinity;
  const l=trainingOf(b)[track];if(l>=BUILDING_MAX_LEVEL)return Infinity;
- return Math.max(1,Math.round(getBuildCost(b.type,era)*(.32+.13*(l-1))));
+ return Math.max(1,Math.round(getBuildCost(b.type,era)*(.52+.18*(l-1)+.10*(l-1)**2)));
 }
 function investmentAtLevel(type,level,legacy=false,era=0){const base=legacy?(LEGACY_BUILD_COST[type]??getBuildCost(type,era)):getBuildCost(type,era);let total=base;for(let l=1;l<level;l++)total+=Math.round(base*(.75+l*.35));return total;}
 function hasBuilding(p,type){return p.buildings.some(b=>b&&b.type===type&&b.hp>0);}
@@ -408,9 +411,9 @@ function upgradeBuilding(s,i,slot,track){
  if(b.type==='gather'){applyWorkerStats(s,i);p.nextWorker=Math.min(gatherStats(s,i).respawn,Math.max(0,p.nextWorker)*gatherStats(s,i).respawn/priorWorker);}else{const period=productionPeriod(s,i,b);b.progress=Math.min(period,b.progress*period/prevPeriod);for(const u of active(s,i).filter(u=>u.origin===b.id))applyUnitStats(s,u,i===0?b.upgrades:b.level);}
  if(i===0){s.stats.upgraded++;event(s,getBuildingName(b.type,p.era)+' · '+UPGRADE_LABELS[track]+' Lv '+b.upgrades[track]+'.');}return true;
 }
-function productionPeriod(s,i,b,level=i===0?trainingOf(b):b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*(i===0?PRODUCTION_FACTOR[trainValue(level,'respawn')-1]:RIVAL_PRODUCTION_FACTOR[clamp(level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.10)):0;}
+function productionPeriod(s,i,b,level=i===0?trainingOf(b):b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*(i===0?PRODUCTION_FACTOR[trainValue(level,'respawn')-1]:RIVAL_PRODUCTION_FACTOR[clamp(level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.17)*(1-lostRivalTurrets(s)*.05)):0;}
 function canTarget(a,b){return !isAir(b.type)||a.type==='ranged'||a.type==='glider';}
-function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&(b==='heavy'||b==='giant'))return era===1||era===3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era===3?1.35:1.25;return 1;}
+function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&b==='giant')return 2.5;if(a==='lancer'&&b==='heavy')return era===1||era===3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era===3?1.35:1.25;return 1;}
 function attackMultiplier(u,target,isHQ=false){const turret=target.invested!==undefined&&target.side!==undefined;return (u.side===0&&turret&&(u.type==='heavy'||u.type==='bomber')?2:1)*(u.type==='giant'&&(isHQ||target.fixed||target.invested!==undefined&&target.side!==undefined)?1.5:1)*counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50][u.era]??1.30):1);}
 function targetScore(u,v,d){return d/u.range-(counterMultiplier(u.type,v.type,u.era)>1?.56:0);}
 function setTarget(s,i,target){if(s.result||!Number.isInteger(target)||target<0||target>=NODES.length)return false;s.sides[i].target=target;if(i===0)event(s,'Foragers routed to '+NODES[target].name+'.');return true;}
@@ -491,12 +494,12 @@ function step(s,dt){
    const d=getBuildingData(b.type,p.era);
    if(d.role&&b.enabled&&p.transition<=0){
     const period=productionPeriod(s,i,b);
-    b.progress=Math.min(period,b.progress+dt);
+    if(d.role==='giant'&&active(s,i).some(u=>u.type==='giant'))b.progress=0;else b.progress=Math.min(period,b.progress+dt);
     const from=s.units.reduce((sum,u)=>sum+(u.origin===b.id&&u.hp>0?1:0),0);
     if(b.progress>=period){
      const army=active(s,i),giantAlive=i===0&&army.some(u=>u.type==='giant');
      const waitingForGiant=i===0&&!giantAlive&&p.buildings.some(v=>v&&v.hp>0&&v.type==='giant'&&v.enabled);
-     const allowed=d.role==='giant'?!giantAlive&&army.length<cap(s,i):army.length<cap(s,i)-(waitingForGiant?1:0)&&from<d.localCap+(i===0?trainingOf(b).respawn:b.level)-1;
+     const allowed=d.role==='giant'?!giantAlive&&army.length<cap(s,i):army.length<cap(s,i)-(waitingForGiant?1:0)&&from<d.localCap+(i===0?trainingOf(b).respawn:b.level+(rivalGrowth(s)>=.60?1:0)+(rivalGrowth(s)>=.90?1:0)+(lostRivalTurrets(s)>=2?1:0))-1;
      if(allowed){
       spawn(s,i,b);b.progress=0;
       if(d.role==='giant')event(s,GIANT_CATALOG[p.era].name+' has entered the battlefield.');
@@ -545,7 +548,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
- if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -613,7 +616,7 @@ function restore(raw){try{
  }
  if(s.version<10){
   const p=s.sides[0],q=s.sides[1];
-  const paid=ERA_REQUIREMENTS.slice(0,p.era).reduce((sum,r)=>sum+r.research,0);
+  const paid=[150,280,460].slice(0,p.era).reduce((sum,n)=>sum+n,0);
   p.progression=Math.max(0,p.research+paid,s.time*.5+p.kills*3.5);
   q.progression=rivalProgression(s);
   // Existing battles cannot distinguish a destroyed turret from an unpurchased one.
@@ -629,11 +632,19 @@ function restore(raw){try{
  if(s.version<14){
   const p=s.sides[0];
   for(const b of p.buildings){if(!b)continue;const oldLevel=clamp(b.level,1,3);b.upgrades=uniformTraining(oldLevel);b.level=oldLevel;
-   if(b.type!=='gather'){const d=getBuildingData(b.type,p.era);const prev=d.period*RIVAL_PRODUCTION_FACTOR[oldLevel-1];const next=productionPeriod(s,0,b);b.progress=Math.min(next,b.progress*next/prev);}
+   if(b.type!=='gather'){const d=getBuildingData(b.type,p.era);const prev=d.period*OLD_RIVAL_PRODUCTION_FACTOR[oldLevel-1];const next=productionPeriod(s,0,b);b.progress=Math.min(next,b.progress*next/prev);}
   }
   for(const u of s.units.filter(u=>u.side===0)){const b=p.buildings.find(b=>b?.id===u.origin);applyUnitStats(s,u,b?trainingOf(b):uniformTraining(clamp(u.level??1,1,3)));}
   applyWorkerStats(s,0);p.nextWorker=Math.min(p.nextWorker,gatherStats(s,0).respawn);
   event(s,'Existing training converted to matching levels in all four upgrade tracks.');
+ }
+ if(s.version<15){
+  // Preserve the work already invested in live rival training queues as their new cycle changes.
+  const q=s.sides[1],g=rivalGrowth(s);
+  for(const b of q.buildings){if(!b||b.type==='gather')continue;const d=getBuildingData(b.type,q.era);if(!d?.role||!Number.isFinite(b.progress))continue;
+   const prev=d.period*OLD_RIVAL_PRODUCTION_FACTOR[clamp(b.level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-g*.10);
+   b.progress=Math.min(productionPeriod(s,1,b),b.progress*productionPeriod(s,1,b)/prev);
+  }
  }
  s.version=VERSION;
  if(s.sides[1].era!==0||!s.sides.every(p=>Number.isFinite(p.progression)&&p.progression>=0)||Math.abs(s.sides[1].progression-rivalProgression(s))>1e-6)return null;
@@ -728,7 +739,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
  }
  if(openPanel==='defense'){
   t='Turrets';const count=E.turretCount(p),scaledDamage=E.TURRET_DAMAGE;
-  html='<div class="objective"><span>'+E.ERA_NAMES[p.era]+' turrets</span><b>'+count+' / '+E.TURRET_LIMIT+'</b></div><p>Select a weapon, then tap the highlighted defensive zone. Turrets can only occupy the closest 35% of the distance from your HQ to the rival HQ. All turrets deal 150 damage per direct shot. Rival defenses begin at 150% base turret health and never respawn.</p><div class="objective"><span>Damage per direct shot</span><b>'+scaledDamage+'</b></div><div class="turret-shop">'+Object.entries(E.TURRETS[p.era]).map(([type,d])=>card(d.icon+' '+escapeHTML(d.name),d.desc+' · '+d.hp.toLocaleString('en-US')+' HP · '+scaledDamage+' damage · '+d.range+' range',d.cost+' supplies','deploy:'+type,count>=E.TURRET_LIMIT||p.supply<d.cost)).join('')+'</div>';
+  html='<div class="objective"><span>'+E.ERA_NAMES[p.era]+' turrets</span><b>'+count+' / '+E.TURRET_LIMIT+'</b></div><p>Select a weapon, then tap the highlighted defensive zone. Turrets can only occupy the closest 35% of the distance from your HQ to the rival HQ. All turrets deal 150 damage per direct shot. Rival defenses begin at 150% base turret health and never respawn. Losing them increases the rival’s troop reinforcements.</p><div class="objective"><span>Damage per direct shot</span><b>'+scaledDamage+'</b></div><div class="turret-shop">'+Object.entries(E.TURRETS[p.era]).map(([type,d])=>card(d.icon+' '+escapeHTML(d.name),d.desc+' · '+d.hp.toLocaleString('en-US')+' HP · '+scaledDamage+' damage · '+d.range+' range',d.cost+' supplies','deploy:'+type,count>=E.TURRET_LIMIT||p.supply<d.cost)).join('')+'</div>';
   if(count){html+='<h3 class="section-label">Deployed turrets</h3><div class="mount-grid">'+p.mounts.map((m,i)=>m&&m.hp>0?'<button class="'+(i===selectedMount?'selected':'')+'" data-action="mount:'+i+'">'+escapeHTML(E.mountName(m.type,p.era))+'<small>Lv '+m.level+'</small></button>':'<div class="empty-turret">Empty</div>').join('')+'</div>';}
   const m=p.mounts[selectedMount];if(m&&m.hp>0){const d=E.playerTurretStats(s,m.type,m.level),cost=E.turretUpgradeCost(m,p.era);
    html+='<div class="detail"><h3>'+escapeHTML(d.name)+' · Level '+m.level+'</h3><div class="objective"><span>Integrity</span><b>'+Math.ceil(m.hp)+' / '+m.maxHp+'</b></div>'+progress(m.hp,m.maxHp)+'<div class="objective"><span>Damage / shot</span><b>'+d.damage+'</b></div><div class="objective"><span>Range</span><b>'+Math.round(d.range+14*(m.level-1))+'</b></div><div class="objective"><span>Fire cycle</span><b>'+E.turretStats(m.type,p.era,m.level).rate.toFixed(2)+'s</b></div>'+btn(m.level>=3?'MAX LEVEL':'UPGRADE · '+cost+' supplies','upgradeMount',m.level>=3||p.supply<cost,'class="primary"')+btn('SELL · '+E.turretSellValue(m)+' supplies','sellTurret',false,'class="wide danger"')+'</div>';
@@ -749,7 +760,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Renaissance and later eras will arrive in future versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.4.4 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.4.5 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  return '<div class="panel-header"><h2>'+t+'</h2><button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'')+html;
 }
 function isArmyPanel(name){return ['build','gather'].includes(name);}
@@ -1359,7 +1370,7 @@ function draw(){background();world();drawMini();}
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}draw();frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=044',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=045',{updateViaCache:'none'}).catch(()=>{});
 })();
 
 </script>
