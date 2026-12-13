@@ -29,3 +29,23 @@
 .shop-gap{visibility:hidden;pointer-events:none;height:100%}
 .tier-empty{font-size:12px!important;margin-top:7px!important}
 @media(max-width:380px){.shop-grid{grid-auto-rows:138px}}
+
+/* Five main commands. Army retains its three internal sections. */
+.dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dock button b{white-space:normal;line-height:1.1;text-align:center}
+.dock button[data-panel="special"]{border-color:#9b8051}
+.dock button[data-panel="special"] span{color:#ffce85}
+.army-tabs{margin:0 0 7px}.army-tabs button{font-size:12px}
+.turret-shop{display:grid;gap:6px}.turret-shop .action-card{min-height:72px}
+.section-label{font-size:13px;color:#e6cfa7;margin:13px 0 5px}
+.empty-turret{display:grid;place-items:center;border:1px dashed #567264;border-radius:7px;color:#91aaa0;font-size:11px;min-height:49px}
+.research-value{color:#95d8e6}
+.special-era{font-size:11px;color:#9cc3af;font-weight:800}
+.special-locked{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:10px 7px;border:1px solid #415b50;border-radius:7px;margin:5px 0;font-size:12px;color:#b4c5ba}
+.special-locked span{font-size:10px;color:#91a89c}
+.placement{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);width:max-content;padding:7px 9px;border:1px solid #c3ec9f;border-radius:9px;background:#183b2dec;color:#f1ffe2;box-shadow:0 4px 16px #061b12aa;font-size:12px;font-weight:800}
+.placement[hidden]{display:none}
+.placement button{background:#3e5141;min-height:36px;padding:4px 10px;flex:none;font-size:12px;border-color:#93ae88}
+@media(orientation:portrait){.dock button b{font-size:11px;max-width:100%;padding:0 2px}.dock button[data-panel="special"] b{max-width:66px}.placement{bottom:53px;font-size:11px}}
+@media(max-width:360px) and (orientation:portrait){.dock button b{font-size:10px}}
+.empty-plot{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #526b5d;color:#9eb2a6;background:#172c26;user-select:none}.empty-plot small{color:#849d8f}
