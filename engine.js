@@ -1,4 +1,4 @@
-/* Project Emberwake V0.3.8 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.3.9 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=3740, PLOTS=6, BASE_HP=2400, VERSION=10, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
@@ -117,10 +117,15 @@ const TURRETS=[
 const TURRET_HP_STEP=500;
 const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800]];
 const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45]];
-for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=10;d.rate=TURRET_RATE[e][j];}
+for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=RIVAL_TROOPS.heavy.hp*7/10;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
 const RIVAL_TURRET_STRENGTH=1.5, RIVAL_TURRET_DAMAGE=500;
+// All player turret types scale from the current maximum heavy-unit health,
+ // including surviving veterans if their producing facility has been sold.
+function rivalHeavyHealth(s){return Math.max(unitStats(s,1,'heavy').hp,...active(s,1).filter(u=>u.type==='heavy').map(u=>u.maxHp));}
+function playerTurretDamage(s){return rivalHeavyHealth(s)*7/10;}
+function playerTurretStats(s,type,level=1){const d=turretStats(type,s.sides[0].era,level);return d?{...d,damage:playerTurretDamage(s)}:null;}
 function rivalTurretStats(s,type){const d=turretStats(type,s.sides[0].era,1);return d?{...d,hp:Math.round(d.hp*RIVAL_TURRET_STRENGTH),damage:RIVAL_TURRET_DAMAGE}:null;}
 function installStartingRivalTurrets(s){
  const p=s.sides[1];p.mounts=['repeater','ballista','lobber'].map((type,j)=>{
@@ -282,7 +287,7 @@ function step(s,dt){
   // Field turrets operate independently of troop production.
   for(const m of p.mounts){
    if(!m||m.hp<=0)continue;m.shot-=dt;if(m.shot>0)continue;
-   const d=i===1?rivalTurretStats(s,m.type):turretStats(m.type,p.era,m.level),x=m.x;
+   const d=i===1?rivalTurretStats(s,m.type):playerTurretStats(s,m.type,m.level),x=m.x;
    const nearby=active(s,1-i).filter(u=>(d.air||!isAir(u.type))&&Math.abs(u.x-x)<=d.range).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
    const u=nearby[0];if(!u)continue;
    const amount=d.damage*tacticModifier(p,'mountDamage');
@@ -404,5 +409,5 @@ function restore(raw){try{
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  s.effects=[];return s;
  }catch{return null;}}
-return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
+return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_PROGRESSION_RATIO,RIVAL_MATURITY_POINTS,playerProgression,rivalProgression,awardResearch,RIVAL_UNLOCK,RIVAL_TROOPS,RIVAL_WORKER,RIVAL_TACTICS,rivalGrowth,rivalUnlocked,rivalUpgradeAllowed,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,RIVAL_TURRET_STRENGTH,rivalTurretStats,rivalHeavyHealth,playerTurretDamage,playerTurretStats,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
 });
