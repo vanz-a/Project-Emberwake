@@ -1,4 +1,4 @@
-/* Project Emberwake V0.3.3 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.3.4 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=3740, PLOTS=6, BASE_HP=2400, VERSION=8, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
@@ -166,7 +166,29 @@ function attackMultiplier(u,target,isHQ=false){return counterMultiplier(u.type,t
 function targetScore(u,v,d){return d/u.range-(counterMultiplier(u.type,v.type,u.era)>1?.56:0);}
 function setTarget(s,i,target){if(s.result||!Number.isInteger(target)||target<0||target>=NODES.length)return false;s.sides[i].target=target;if(i===0)event(s,'Foragers routed to '+NODES[target].name+'.');return true;}
 function canEvolve(s,i){const p=s.sides[i],r=eraRequirement(p.era);return !!(!s.result&&r&&p.transition<=0&&p.supply>=r.supply&&p.research>=r.research&&p.kills>=r.kills);}
-function evolve(s,i){const p=s.sides[i],r=eraRequirement(p.era);if(!canEvolve(s,i))return false;p.supply-=r.supply;p.research-=r.research;p.era++;p.transition=TRANSITION_SECONDS;applyWorkerStats(s,i);for(const m of p.mounts){if(!m||m.hp<=0)continue;const next=turretData(m.type,p.era);const delta=Math.max(0,next.hp+TURRET_HP_STEP*(m.level-1)-m.maxHp);m.maxHp+=delta;m.hp=Math.min(m.maxHp,m.hp+delta);}p.hp=Math.min(BASE_HP,p.hp+340);for(const b of p.buildings)if(b){b.maxHp+=70;b.hp=Math.min(b.maxHp,b.hp+100);}if(i===0){s.stats.advances++;event(s,ERA_NAMES[p.era].toUpperCase()+' ERA — production paused for '+TRANSITION_SECONDS+' seconds during retooling!');}else event(s,'The Thornveil Colony reached '+stageName(1,p.era)+'.',1);return true;}
+// Evolution liquidates the old troop roster and all six production plots atomically.
+// The supply requirement is checked before the sale, and ordinary resale rules apply.
+function evolutionPreview(s,i){
+ const p=s.sides[i],r=eraRequirement(p.era),b=p.buildings.filter(v=>v&&v.hp>0);
+ const refund=b.reduce((sum,v)=>sum+sellValue(v),0);
+ return{sold:b.length,refund,troops:active(s,i).length,workers:s.workers.filter(w=>w.side===i&&w.hp>0).length,afterSupply:r?Math.floor(p.supply-r.supply+refund):Math.floor(p.supply)};
+}
+function evolve(s,i){
+ const p=s.sides[i],r=eraRequirement(p.era);if(!canEvolve(s,i))return false;
+ const sale=evolutionPreview(s,i);
+ p.supply=p.supply-r.supply+sale.refund;p.research-=r.research;
+ p.buildings=Array(PLOTS).fill(null);
+ // Removal is not a combat defeat; it awards no kills, research, or loot to the rival.
+ s.units=s.units.filter(u=>u.side!==i);s.workers=s.workers.filter(w=>w.side!==i);
+ p.nextWorker=0;p.era++;p.transition=TRANSITION_SECONDS;
+ p.lastEvolution={era:p.era,refund:sale.refund,sold:sale.sold,troops:sale.troops,workers:sale.workers,time:s.time};
+ // Field turrets remain active in their positions, independent of the production settlement.
+ for(const m of p.mounts){if(!m||m.hp<=0)continue;const next=turretData(m.type,p.era);const delta=Math.max(0,next.hp+TURRET_HP_STEP*(m.level-1)-m.maxHp);m.maxHp+=delta;m.hp=Math.min(m.maxHp,m.hp+delta);}
+ p.hp=Math.min(BASE_HP,p.hp+340);
+ if(i===0){s.stats.advances++;s.stats.sold=(s.stats.sold||0)+sale.sold;event(s,ERA_NAMES[p.era].toUpperCase()+' ERA — '+sale.sold+' buildings sold for '+sale.refund+' supplies. Army reset; rebuild!');}
+ else event(s,'The Thornveil Colony reached '+stageName(1,p.era)+' and is rebuilding.',1);
+ return true;
+}
 function useSignal(s,i){return useSpecial(s,i,s.sides[i].era);}
 function mountName(type,era){return turretData(type,era)?.name||'Empty position';}
 function toggle(s,i,slot){let b=s.sides[i].buildings[slot];if(!b||!getBuildingData(b.type,s.sides[i].era)?.role||s.result)return false;b.enabled=!b.enabled;return true;}
@@ -175,7 +197,7 @@ function hit(s,attacker,target,amount,kind='strike'){if(target.hp<=0)return;if(T
 function ai(s){
  const p=s.sides[1];if(s.result)return;
  const threat=s.units.some(u=>u.side===0&&Math.abs(u.x-baseX(1))<430);
- if(canEvolve(s,1)&&(!threat||p.hp<BASE_HP*.45)){evolve(s,1);return}
+ if(canEvolve(s,1)&&!threat){evolve(s,1);return}
  const count=t=>p.buildings.filter(b=>b&&b.type===t).length, empty=p.buildings.findIndex((b,j)=>canBuildPlot(s,1,j));
  if(p.target===0&&s.time>95&&!threat)p.target=1;
  if(threat)p.target=0;else if(s.time>250&&active(s,1).length>6)p.target=2;
@@ -212,7 +234,7 @@ function step(s,dt){
   p.supply+=dt*.42*factor;p.research+=dt*.50;
   p.transition=Math.max(0,p.transition-dt);p.signal=Math.max(0,p.signal-dt);if(!p.signal)p.activeSpecial=null;p.specialCooldowns=p.specialCooldowns.map(v=>Math.max(0,v-dt));
   const alive=s.workers.filter(w=>w.side===i&&w.hp>0).length;
-  p.nextWorker-=dt;if(alive<workerGoal(s,i)&&p.nextWorker<=0){addWorker(s,i);p.nextWorker=7;}
+  p.nextWorker-=dt;if(p.transition<=0&&alive<workerGoal(s,i)&&p.nextWorker<=0){addWorker(s,i);p.nextWorker=7;}
   for(let j=0;j<p.buildings.length;j++){
    const b=p.buildings[j];if(!b)continue;
    if(b.hp<=0){p.buildings[j]=null;if(b.type==='gather')applyWorkerStats(s,i);if(i===0)event(s,'A structure has fallen. Rebuild at the empty plot.');continue;}
@@ -328,5 +350,5 @@ function restore(raw){try{
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  s.effects=[];return s;
  }catch{return null;}}
-return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_STAGES,RIVAL_TROOPS,RIVAL_WORKERS,RIVAL_TACTICS,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolve,useSignal,toggle,snapshot,restore};
+return{W,PLOTS,isAir,BUILD_TIER,FORCE_TIER,forceTypes,getBuildingData,WORKER_NAMES,ROLE_LABELS,SPECIALTY,getBuildingTier,roleDescription,buildingUnitName,hasBuilding,canBuildType,investmentAtLevel,attackMultiplier,PLAYABLE_ERAS,ERA_REQUIREMENTS,eraRequirement,mountEraMultiplier,tacticModifier,TRANSITION_SECONDS,occupied,canBuildPlot,sellValue,sellBuilding,BUILDING_MAX_LEVEL,ROLES,TACTICS,unitStats,gatherStats,gatherLevel,productionPeriod,canTarget,counterMultiplier,BASE_HP,VERSION,ERA_NAMES,RIVAL_STAGES,RIVAL_TROOPS,RIVAL_WORKERS,RIVAL_TACTICS,stageName,factionBuildingName,factionTurretName,specialData,DIFFICULTY,NODES,BUILDINGS,TYPES,TROOPS,RESEARCH_COST,ERA_COST,ERA_KILLS,TURRET_LIMIT,TURRET_FRACTION,TURRET_GAP,TURRETS,turretData,turretStats,turretBounds,turretCount,turretPlacement,placeTurret,turretUpgradeCost,upgradeTurret,turretSellValue,sellTurret,canSpecial,useSpecial,mountName,create,step,build,buildNext,nextBuildPlot,upgradeBuilding,getBuildCost,getBuildingUpgradeCost,cap,active,workerGoal,baseX,worldX,slotX,slotRow,getBuildingName,setTarget,canEvolve,evolutionPreview,evolve,useSignal,toggle,snapshot,restore};
 });
