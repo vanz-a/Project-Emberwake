@@ -1,4 +1,4 @@
-/* Project Emberwake V0.4.3 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.4.4 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=3740, PLOTS=6, BASE_HP=2400, VERSION=14, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];

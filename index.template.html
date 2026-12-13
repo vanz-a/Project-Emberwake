@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#182a28"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Project Emberwake – V0.4.4</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.4.4">
+<!-- EMBERWAKE_STYLES -->
+</head>
+<body>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=044" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<main id="game">
+  <header class="hud">
+    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.4.4</small></div></div>
+    <div class="metrics">
+      <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
+      <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
+      <div class="metric"><span>FORCES</span><strong id="population">0/13</strong></div>
+      <div class="metric health"><span>YOUR HQ</span><strong id="hp">100%</strong><div class="micro"><i id="hpbar"></i></div></div>
+      <div class="metric enemy"><span>RIVAL HQ</span><strong id="ehp">100%</strong><div class="micro"><i id="ehpbar"></i></div></div>
+    </div>
+    <div class="timebox"><strong id="clock">00:00</strong><button id="speed" class="compact" aria-label="Battle speed">1×</button><button id="pause" class="compact" aria-label="Pause">Ⅱ</button></div>
+  </header>
+  <div class="camera-bar">
+    <nav class="view-tools" aria-label="Camera controls"><button data-camera="home">HQ</button><button data-camera="front">FRONT</button><button data-camera="enemy">RIVAL</button><button data-zoom="-" aria-label="Zoom out">−</button><button data-zoom="+" aria-label="Zoom in">+</button></nav>
+    <div class="map-wrap"><canvas id="mini" width="320" height="42" aria-label="Battlefield minimap; tap to jump"></canvas><div class="map-caption">TAP MAP TO JUMP</div></div>
+  </div>
+    <div id="placement" class="placement" role="status" hidden><span id="placementText"></span><button id="cancelPlacement" aria-label="Cancel turret placement">Cancel</button></div>
+  <section id="field" aria-label="Battlefield">
+    <canvas id="battle" aria-label="Animated battlefield. Drag to move the camera; pinch or use zoom buttons."></canvas>
+    <div class="era-chip"><span id="eraNumber">ERA I</span><strong id="eraName">MONKEYS</strong><small id="rivalEra">You 0.0 · Thornveil 0.0 pts</small></div>
+    <div id="status" class="toast" role="status"></div>
+    <div id="tip" class="tip"><span class="tip-title">FIELD NOTES</span><span id="tipText">Build a Branch Lodge to start automatic troop production.</span><button id="dismissTip" aria-label="Dismiss field notes">×</button></div>
+    <section id="panel" class="panel" hidden aria-label="Command panel"></section>
+  </section>
+  <nav class="dock" aria-label="Game actions">
+    <button data-panel="army"><span>⚔</span><b>Army</b></button>
+    <button data-panel="defense"><span>♜</span><b>Turrets</b></button>
+    <button data-panel="era"><span>✦</span><b>Evolution</b></button>
+    <button data-panel="special"><span>⚡</span><b>Special attacks</b></button>
+    <button data-panel="menu"><span>⚙</span><b>Settings</b></button>
+  </nav>
+  <div id="overlay" class="overlay">
+    <article class="intro">
+      <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN · STRATEGIC SETTLEMENTS</div><div class="title-line">PROJECT</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">01 · MONKEYS</span><span class="separator">—</span><span class="era-badge alt">02 · TRIBAL</span><span class="separator">—</span><span class="era-badge stone">03 · STONE</span><span class="separator">—</span><span class="era-badge pirate">04 · PIRATE</span></div><p class="sub">Eight eras planned. Four playable in V0.4.4. Original prototype.</p></div>
+      <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option>Casual</option><option selected>Normal</option><option>Hard</option><option>Brutal</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
+    </article>
+  </div>
+  <div id="dialog" class="overlay dialog" hidden><article class="modal"><div id="dialogBody"></div></article></div>
+</main><!-- EMBERWAKE_ENGINE -->
+<!-- EMBERWAKE_GAME -->
+<script id="emberwake-startup">
+(function(){
+ const ready=window.__emberwakeReady===true;
+ if(ready){document.documentElement.classList.add('ew-ready');}
+ else{document.getElementById('bootMessage').textContent='The game could not finish loading. Reload to try again; saved battles are not cleared.';document.getElementById('bootRetry').hidden=false;}
+})();
+</script>
+</body>
+</html>
