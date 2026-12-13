@@ -12,3 +12,5 @@
 
 /* Compact six-plot settlement */
 .slots{grid-template-columns:repeat(3,minmax(0,1fr))}.sale-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+
+.era-badge.stone{color:#e4e4d2;background:#4d554d;border-color:#9fa992}
