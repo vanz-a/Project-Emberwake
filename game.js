@@ -24,7 +24,7 @@ $('dialog').addEventListener('click',e=>{let cmd=e.target.closest('[data-dialog]
 function showToast(text){$('status').textContent=text;$('status').classList.add('show');toastUntil=performance.now()+3600;}
 function updateUI(){let p=s.sides[0],q=s.sides[1];$('sup').textContent=Math.floor(p.supply);$('res').textContent=Math.floor(p.research);$('population').textContent=E.active(s,0).length+'/'+E.cap(s,0);$('hp').textContent=Math.ceil(pct(p.hp,E.BASE_HP))+'%';$('ehp').textContent=Math.ceil(pct(q.hp,E.BASE_HP))+'%';$('hpbar').style.width=pct(p.hp,E.BASE_HP)+'%';$('ehpbar').style.width=pct(q.hp,E.BASE_HP)+'%';$('clock').textContent=fmtTime(s.time);$('eraNumber').textContent='ERA '+rom[p.era];$('eraName').textContent=E.ERA_NAMES[p.era].toUpperCase();$('rivalEra').textContent='You '+E.playerProgression(s).toFixed(1)+' · Thornveil '+E.rivalProgression(s).toFixed(1)+' pts';$('speed').textContent=speed+'×';$('pause').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-label',paused?'Resume':'Pause');$('placement').hidden=!pendingTurret;
  const ev=s.events.find(e=>e.side===0);if(ev&&ev.message!==lastEvent){lastEvent=ev.message;if(mode==='battle')showToast(ev.message);}
- if(!tipDismissed&&mode==='battle'&&!pendingTurret){const next=E.eraRequirement(p.era);$('tip').hidden=false;$('tipText').textContent=!p.buildings.some(b=>b&&b.type==='gather')?'Build a '+E.getBuildingName('gather',p.era)+' to increase income from 1 to 3 workers.':!p.buildings.some(b=>b&&b.type==='camp')?'Build a '+E.getBuildingName('camp',p.era)+' to start automatic troop production.':!p.buildings.some(b=>b&&b.type==='perch')?'Build a '+E.getBuildingName('perch',p.era)+' for ranged support. Your troops advance and fight on their own.':next?'Build and upgrade your troop facilities. HQ, resource deliveries and combat generate research for your next era.':'Stone is unlocked. Use Stoneguard to hold the line and deploy era-specific specialist troops.';}
+ if(!tipDismissed&&mode==='battle'&&!pendingTurret){const next=E.eraRequirement(p.era);$('tip').hidden=false;$('tipText').textContent=!p.buildings.some(b=>b&&b.type==='gather')?'Build a '+E.getBuildingName('gather',p.era)+' to increase income from 1 to 3 workers.':!p.buildings.some(b=>b&&b.type==='camp')?'Build a '+E.getBuildingName('camp',p.era)+' to start automatic troop production.':!p.buildings.some(b=>b&&b.type==='perch')?'Build a '+E.getBuildingName('perch',p.era)+' for ranged support. Your troops advance and fight on their own.':next?'Build and upgrade your troop facilities. HQ, resource deliveries and combat generate research for your next era.':E.ERA_NAMES[p.era]+' is unlocked. Use '+E.TACTICS[p.era].name+' and deploy era-specific specialist troops.';}
 }
 $('dismissTip').onclick=()=>{tipDismissed=true;$('tip').hidden=true};
 $('speed').onclick=()=>{if(mode==='battle'){speed=speed===3?1:speed+1;updateUI()}};
@@ -39,7 +39,7 @@ function shopCard(type,p){
  // A blank, inert grid cell reserves the purchased card's exact coordinates.
  if(E.hasBuilding(p,type))return '<div class="shop-gap" aria-hidden="true"></div>';
  const disabled=p.supply<d.cost||E.nextBuildPlot(s,0)<0||!E.canBuildType(s,0,type);const stats=role==='worker'?E.gatherStats(s,0,1):E.unitStats(s,0,role,1);
- const detail=role==='worker'?'Resource gatherer · +2 workers':role==='guard'?'Light melee · Frontline':role==='ranged'?'Light ranged · Anti-air':role==='heavy'?'Heavy unit · Siege':role==='runner'?'Specialist melee · +'+(p.era===0?'80':'65')+'% vs ranged':role==='lancer'?'Anti-heavy · +'+(p.era===1?'90':'75')+'% vs heavy':role==='glider'?(p.era===2?'Light flying · +25% vs aircraft':'Light flying · Interceptor'):role==='bomber'?'Heavy flying · +'+[30,35,45][p.era]+'% vs HQ':d.description;
+ const detail=role==='worker'?'Resource gatherer · +2 workers':role==='guard'?'Light melee · Frontline':role==='ranged'?'Light ranged · Anti-air':role==='heavy'?'Heavy unit · Siege':role==='runner'?'Specialist melee · +'+(p.era===0?'80':'65')+'% vs ranged':role==='lancer'?'Anti-heavy · +'+(p.era===1||p.era===3?'90':'75')+'% vs heavy':role==='glider'?(p.era===3?'Light flying · +35% vs aircraft':p.era===2?'Light flying · +25% vs aircraft':'Light flying · Interceptor'):role==='bomber'?'Heavy flying · +'+[30,35,45,50][p.era]+'% vs HQ':d.description;
  return '<button class="action-card shop-card" data-action="construct:'+type+'" '+(disabled?'disabled':'')+'>'+
   '<strong>'+d.icon+' '+escapeHTML(unitName||name)+'</strong>'+
   '<span class="shop-role">'+escapeHTML(detail)+'</span>'+
@@ -86,9 +86,9 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(p.lastEvolution&&p.lastEvolution.era===p.era){const e=p.lastEvolution;html+='<div class="defense-note"><strong>Last evolution</strong><div>'+e.sold+' buildings sold · +'+e.refund.toLocaleString('en-US')+' supplies credited</div><div>'+e.troops+' troops and '+e.workers+' foragers retired.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s.':'')+'</div></div>';}
   const r=E.eraRequirement(p.era);
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
-  else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Pirate and later eras will arrive in future versions.</p></div>';
+  else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Renaissance and later eras will arrive in future versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.3.10 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.4.0 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  return '<div class="panel-header"><h2>'+t+'</h2><button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'')+html;
 }
 function isArmyPanel(name){return ['build','gather'].includes(name);}
@@ -173,7 +173,7 @@ function drawMount(i,j,m,c,era){
  if(m.type){for(let k=0;k<m.level;k++)ellipse(-13+k*9,5,2.5,2.5,c.light);}
  ctx.restore();
 }
-function drawFieldTurret(i,j,m){if(!m||m.hp<=0||m.x<camera-80||m.x>camera+view+80)return;const p=s.sides[i],c=clans[i];ctx.save();ctx.translate(m.x,312);ellipse(0,5,36,9,'#21382c55');if(i===1){drawColonyTurret(m);bar(0,-112,55,m.hp/m.maxHp,c.main);nameplate(E.factionTurretName(i,m.type,p.era)+' · FIXED',0,18,c.light,'#352746dc',9);ctx.restore();return;}if(p.era===2){masonry(-23,-42,46,42,'#9d9b8b','#414942',3);masonry(-28,-45,56,8,'#b4ad99','#4d5149',1);}else{poly([[-27,0],[-20,-45],[20,-45],[27,0]],p.era===1?'#98744d':'#705437','#483d2a',2);line(-23,0,18,-44,'#caa776',3);line(23,0,-18,-44,'#caa776',3);round(-30,-7,60,8,3,'#7c7952','#4a4830');}drawMount(i,j,m,c,p.era);bar(0,-126,55,m.hp/m.maxHp,c.main);nameplate(E.mountName(m.type,p.era)+' '+m.level,0,18,c.light,'#19322cde',9);if(i===0&&openPanel==='defense'&&j===selectedMount){ctx.strokeStyle='#ffe4a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,4,34,10,0,0,6.283);ctx.stroke();}ctx.restore();}
+function drawFieldTurret(i,j,m){if(!m||m.hp<=0||m.x<camera-80||m.x>camera+view+80)return;const p=s.sides[i],c=clans[i];ctx.save();ctx.translate(m.x,312);ellipse(0,5,36,9,'#21382c55');if(i===1){drawColonyTurret(m);bar(0,-112,55,m.hp/m.maxHp,c.main);nameplate(E.factionTurretName(i,m.type,p.era)+' · FIXED',0,18,c.light,'#352746dc',9);ctx.restore();return;}if(p.era===3){drawPirateTurret(m);}else if(p.era===2){masonry(-23,-42,46,42,'#9d9b8b','#414942',3);masonry(-28,-45,56,8,'#b4ad99','#4d5149',1);}else{poly([[-27,0],[-20,-45],[20,-45],[27,0]],p.era===1?'#98744d':'#705437','#483d2a',2);line(-23,0,18,-44,'#caa776',3);line(23,0,-18,-44,'#caa776',3);round(-30,-7,60,8,3,'#7c7952','#4a4830');}if(p.era!==3)drawMount(i,j,m,c,p.era);bar(0,-126,55,m.hp/m.maxHp,c.main);nameplate(E.mountName(m.type,p.era)+' '+m.level,0,18,c.light,'#19322cde',9);if(i===0&&openPanel==='defense'&&j===selectedMount){ctx.strokeStyle='#ffe4a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,4,34,10,0,0,6.283);ctx.stroke();}ctx.restore();}
 function masonry(x,y,w,h,color='#a49d89',edge='#4d5149',rows=3){
  round(x,y,w,h,3,color,edge);
  for(let j=1;j<rows;j++){let yy=y+j*h/rows;line(x+3,yy,x+w-3,yy,'#65695e',1.1);}
@@ -251,6 +251,82 @@ function drawColonyUnit(u,worker=false){const e=0,a=colonyPalette[0],y=worker?27
  }
  ctx.restore();if(!worker||u.hp<u.maxHp)bar(x,fly?y-(bomber?161:147):y-48*size,28*size,u.hp/u.maxHp,'#d3a2eb');
 }
+// Pirate-era equipment is original: brass fittings, navy canvas and dry-land shipworks.
+const pirateInk='#292d35',pirateOak='#8c563b',pirateGold='#e0b46f',pirateCloth='#304b61',pirateSail='#ebd9b0',pirateAccent='#64c8b5';
+function pirateWheel(x,y,r){ellipse(x,y,r,r,pirateOak,pirateInk);ellipse(x,y,r*.63,r*.63,pirateInk,pirateGold);for(let k=0;k<4;k++){let a=k*Math.PI/2;line(x,y,x+Math.cos(a)*r*.66,y+Math.sin(a)*r*.66,pirateGold,1.8);}ellipse(x,y,2.8,2.8,pirateGold);}
+function pirateCrate(x,y,w=16,h=17){round(x,y,w,h,2,pirateOak,pirateInk);line(x+2,y+2,x+w-2,y+h-2,pirateGold,1.5);line(x+w-2,y+2,x+2,y+h-2,pirateGold,1.5);}
+function piratePlank(x,y,w,h){round(x,y,w,h,3,pirateOak,pirateInk);for(let k=8;k<h;k+=9)line(x+2,y+k,x+w-2,y+k,'#5c3d35',1.4);line(x+3,y+3,x+w-3,y+3,pirateGold,2);}
+function pirateHull(w,h){poly([[-w,-h],[w,-h],[w*.73,0],[-w*.72,0],[-w*.88,-h*.45]],pirateOak,pirateInk,2);line(-w+3,-h+5,w-3,-h+5,pirateGold,3);line(-w*.77,-h*.26,w*.77,-h*.26,'#422f30',2);}
+function pirateCannon(x,y,len=32,angle=-.13,scale=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);round(-11,-8,len+11,16,5,'#435061',pirateInk);round(len-4,-10,8,20,2,'#202c36',pirateInk);line(-7,-5,len-3,-5,'#82919b',2);round(4,-9,5,18,1,pirateGold,pirateInk);ctx.restore();}
+function pirateFlag(x,y){line(x,y,x,y-31,pirateGold,2.3);poly([[x,y-31],[x+23,y-25],[x+17,y-18],[x,y-21]],pirateAccent,pirateInk,1.2);}
+function drawPirateHQ(c){
+ // Landlocked frigate rebuilt as an elevated fortress with sail towers and gun ports.
+ piratePlank(-80,-28,160,28);ctx.save();ctx.translate(0,-10);pirateHull(84,55);ctx.restore();
+ piratePlank(-63,-83,42,24);piratePlank(22,-79,49,23);for(let x=-49;x<=49;x+=25){round(x-8,-51,16,13,2,pirateInk,pirateGold);pirateCannon(x,-44,9,0,.65);}
+ for(const [x,h,w] of [[-30,148,43],[30,122,36]]){line(x,-65,x,-h,pirateGold,5);line(x-w,-h+16,x+w,-h+16,pirateInk,3);poly([[x-w+3,-h+19],[x+w-3,-h+19],[x+w*.66,-h+61],[x-w*.67,-h+56]],pirateSail,pirateInk,2);line(x,-h+20,x,-h+56,'#b19474',1.4);poly([[x-11,-h+33],[x,-h+25],[x+11,-h+33],[x,-h+43]],pirateAccent,pirateInk,1.2);line(x-w,-h+16,-65,-64,pirateInk,1.5);line(x+w,-h+16,65,-63,pirateInk,1.5);}
+ for(let x=-53;x<=57;x+=18)line(x,-65,x,-74,pirateGold,2);line(-58,-75,61,-75,pirateGold,2);
+ round(-16,-25,32,25,4,pirateInk,pirateGold);line(0,-21,0,-1,pirateGold,2);
+}
+function drawPirateFacility(type){
+ const awning=(w=36,y=-45)=>{poly([[-w,y],[0,y-20],[w,y],[-w,y]],pirateSail,pirateInk,2);for(let j=-w+8;j<w;j+=14)line(j,y,Math.round(j*.2),y-16,pirateAccent,2);};
+ const post=(x,h)=>line(x,0,x,-h,pirateOak,5);
+ switch(type){
+ case 'gather':piratePlank(-40,-19,80,19);post(-34,52);line(-34,-52,13,-52,pirateGold,4);line(10,-52,10,-27,pirateInk,2);pirateCrate(0,-27,20,17);pirateCrate(-32,-17);pirateCrate(22,-19,20,19);break;
+ case 'camp':piratePlank(-33,-40,66,40);awning(40,-39);round(-11,-24,22,24,2,pirateInk,pirateGold);pirateFlag(22,-37);break;
+ case 'perch':piratePlank(-38,-24,76,24);for(const x of [-32,33])post(x,49);pirateCannon(-21,-26,28,-.18,.78);pirateCannon(12,-26,27,-.18,.78);line(-37,-47,38,-47,pirateGold,4);poly([[-40,-50],[40,-50],[30,-65],[-30,-65]],pirateCloth,pirateInk,2);break;
+ case 'works':piratePlank(-39,-20,78,20);post(-36,76);post(31,76);line(-39,-76,35,-76,pirateGold,4);line(-31,-72,26,-25,pirateInk,2);line(26,-72,-28,-25,pirateInk,2);line(0,-76,0,-40,pirateInk,2);pirateWheel(-14,-8,9);pirateWheel(15,-8,9);pirateCannon(-10,-26,39,-.12,1);break;
+ case 'trail':for(const x of [-23,23])post(x,78);line(-30,-76,30,-76,pirateGold,4);for(let y=-12;y>=-70;y-=12)line(-20,y,20,y,pirateSail,2);line(-27,-73,29,-11,pirateInk,1.8);pirateFlag(23,-75);pirateCrate(-35,-19);break;
+ case 'pike':piratePlank(-33,-42,66,42);round(-15,-27,30,27,8,pirateInk);round(-26,-75,17,39,2,'#52616b',pirateInk);ellipse(-17,-82,9,5,'#dfdbcc80');for(let k=0;k<3;k++){let y=-26-k*9;line(10,y,42,y-5,pirateGold,2.5);poly([[45,y-5],[35,y-12],[36,y]],'#c4d0d4',pirateInk,1);}break;
+ case 'glide':piratePlank(-40,-12,80,12);post(-29,78);post(29,78);line(-34,-78,34,-78,pirateGold,4);line(0,-78,0,-45,pirateInk,2);poly([[-33,-45],[2,-63],[36,-38],[1,-31]],pirateSail,pirateInk,2);line(-29,-45,1,-36,pirateAccent,2);ctx.save();ctx.translate(0,-15);pirateHull(24,12);ctx.restore();break;
+ case 'aerie':piratePlank(-43,-20,86,20);post(-39,72);post(39,72);line(-45,-72,45,-72,pirateGold,4);ellipse(0,-65,29,17,pirateCloth,pirateInk);ellipse(0,-65,13,17,pirateSail,pirateGold);line(-18,-52,-18,-26,pirateInk,2);line(18,-52,18,-26,pirateInk,2);ctx.save();ctx.translate(0,-18);pirateHull(30,13);ctx.restore();break;
+ }
+}
+function drawPirateTurret(m){
+ piratePlank(-29,-44,58,44);line(-24,-5,23,-39,pirateGold,2.4);line(24,-5,-23,-39,pirateGold,2.4);piratePlank(-34,-52,68,10);
+ if(m.type==='repeater'){line(0,-52,0,-75,pirateGold,6);pirateCannon(-8,-79,38,-.18,.85);ellipse(0,-60,11,6,pirateGold,pirateInk);}
+ else if(m.type==='ballista'){pirateWheel(-16,-60,12);pirateWheel(13,-60,12);pirateCannon(-15,-80,57,-.07,1.13);}
+ else{round(-23,-73,46,21,5,pirateInk,pirateGold);pirateCannon(-7,-76,38,-.86,1.32);for(let j=0;j<3;j++)ellipse(-23+j*8,-57,5,5,'#58616b',pirateInk);}
+ for(let j=0;j<m.level;j++)ellipse(-10+j*10,-21,3.3,3.3,pirateAccent,pirateInk);
+}
+function pirateHead(x,y,skin='#d7a276',hat=true){ellipse(x,y,8,10,skin,pirateInk);ellipse(x+5,y-2,2,2,pirateInk);if(hat){poly([[x-15,y-9],[x-9,y-18],[x,y-13],[x+9,y-18],[x+14,y-9],[x,y-5]],pirateCloth,pirateInk,1.7);line(x-9,y-10,x+9,y-10,pirateGold,1.8);}else poly([[x-8,y-7],[x-8,y-14],[x+9,y-11],[x+9,y-7]],pirateAccent,pirateInk,1.4);}
+function pirateLeg(x,y,step,k=1){line(x,y,x+step*k,y+11,pirateCloth,6);line(x+step*k,y+11,x+step*k+6,y+12,pirateInk,4);}
+function drawPirateUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,y,phase:p}=v,step=v.moving?Math.sin(p)*8:0,hit=u.attacking?Math.sin(p)*6:0;
+ if(v.air){
+  const bomber=t==='bomber',alt=bomber?114:89,bob=Math.sin(p*.55)*4;
+  startUnit(v,-alt+bob,bomber?37:26);
+  if(bomber){ // Aerial corsair: striped gas envelope, rigging, suspended cannon hull.
+   ellipse(0,-22,37,23,pirateCloth,pirateInk);ellipse(-14,-22,10,22,pirateSail,pirateInk);ellipse(13,-22,11,22,pirateSail,pirateInk);line(-35,-22,35,-22,pirateGold,2);
+   line(-26,-7,-22,12,pirateInk,2);line(26,-7,22,12,pirateInk,2);
+   ctx.save();ctx.translate(0,24);pirateHull(33,18);ctx.restore();pirateCannon(10,4,27,-.06,.72);pirateFlag(-19,5);
+  }else{ // Narrow asymmetric sail, single outrigged pilot pod.
+   poly([[-43,8],[-15,-28],[3,-32],[13,7],[-43,8]],pirateSail,pirateInk,2);poly([[4,-31],[39,-8],[19,5],[9,6]],pirateAccent,pirateInk,2);line(0,-31,0,19,pirateGold,2.5);ctx.save();ctx.translate(7,23);pirateHull(25,12);ctx.restore();pirateHead(8,5,'#d7a276',false);line(-24,13,29,13,pirateInk,2);ellipse(-26,13,9,3,pirateOak,pirateInk);
+  }
+  ctx.restore();finishUnit(u,worker,v,y-alt+bob-(bomber?51:42),bomber?52:38);return;
+ }
+ startUnit(v,v.moving?Math.sin(p*2):0,t==='heavy'?40:t==='lancer'?35:19);
+ if(worker){
+  // Stooped wheelbarrow operator, cloth head wrap and cargo rather than a backpack.
+  pirateLeg(-17,-12,step,1);pirateLeg(-26,-12,step,-1);poly([[-29,-12],[-31,-31],[-16,-38],[-7,-17],[-12,-10]],pirateCloth,pirateInk,1.7);pirateHead(-14,-39,'#b98261',false);line(-13,-26,0,-12,'#b98261',4);line(-4,-11,30,-11,pirateOak,3);poly([[1,-22],[31,-22],[24,-5],[8,-5]],pirateOak,pirateInk,2);if(u.mode==='back')pirateCrate(7,-33,18,14);pirateWheel(25,-3,8);
+ }else if(t==='heavy'){
+  // Large wheeled cannon with a low, broad silhouette and its crew behind the breech.
+  pirateWheel(-20,-11,13);pirateWheel(19,-11,13);piratePlank(-34,-26,65,14);pirateCannon(-15,-32,57,-.12,1.18);pirateHead(-31,-45,'#b98261');poly([[-39,-35],[-24,-36],[-20,-18],[-43,-18]],pirateCloth,pirateInk);line(-29,-29,-7,-30,'#d7a276',4);
+ }else if(t==='lancer'){
+  // Shoulder-fired harpoon mechanism, two crew members and long projecting shaft.
+  pirateLeg(-23,-12,step,1);pirateLeg(-34,-12,step,-1);pirateLeg(1,-12,step,-1);pirateLeg(13,-12,step,1);poly([[-40,-13],[-37,-34],[-13,-34],[-9,-13]],pirateCloth,pirateInk);poly([[-4,-12],[-8,-30],[15,-35],[23,-12]],pirateOak,pirateInk);pirateHead(-24,-39,'#d7a276');pirateHead(8,-40,'#a67856',false);line(-19,-27,59,-29-hit,pirateGold,5);poly([[68,-29-hit],[52,-37-hit],[55,-29-hit],[52,-21-hit]],'#d1dad9',pirateInk,1.4);line(24,-40,24,-19,pirateInk,3);line(20,-40,44,-29-hit,pirateSail,1.5);line(20,-19,44,-29-hit,pirateSail,1.5);
+ }else if(t==='runner'){
+  // Forward-leaning rope runner; broad trailing line and low lunging blade.
+  pirateLeg(-6,-10,step,1);line(-12,-15,-29+step,-2,pirateCloth,5);poly([[-28,-14],[-15,-37],[4,-34],[9,-18],[-8,-9]],pirateCloth,pirateInk);pirateHead(7,-40,'#b98261',false);line(-10,-25,-18,-13,'#d7a276',4);line(3,-24,19,-14-hit,'#d7a276',4);poly([[17,-17],[44,-23-hit],[49,-17-hit],[23,-9]],'#c4d0d4',pirateInk);ctx.beginPath();ctx.moveTo(-17,-22);ctx.bezierCurveTo(-53,-43,-61,-9,-33,-4);ctx.strokeStyle=pirateGold;ctx.lineWidth=3;ctx.stroke();
+ }else if(t==='ranged'){
+  // Kneeling deck shooter with a conspicuous long-stock gun.
+  line(-8,-17,-16+step*.4,-4,pirateCloth,7);line(-16+step*.4,-4,0,-2,pirateInk,5);line(7,-16,17,-3,pirateCloth,7);poly([[-19,-16],[-17,-37],[0,-45],[15,-20],[6,-13]],pirateCloth,pirateInk);pirateHead(1,-44,'#a67856');line(7,-34,26,-31,'#d7a276',5);line(-5,-33,43,-34-hit,pirateInk,6);line(15,-35,45,-35-hit,pirateGold,2);poly([[-14,-35],[-4,-34],[-6,-26],[-17,-28]],pirateOak,pirateInk);ellipse(43,-34-hit,3,3,pirateInk);
+ }else{
+  // Upright cutlass fighter with distinct broad tricorn, triangular coat and long curved weapon.
+  pirateLeg(-9,-13,step,1);pirateLeg(12,-13,step,-1);poly([[-22,-14],[-12,-48],[10,-48],[25,-10],[7,-4],[-2,-15],[-12,-5]],pirateCloth,pirateInk,2);line(-13,-29,16,-22,pirateGold,5);line(-4,-44,2,-26,pirateSail,3);pirateHead(0,-52,'#d7a276');line(12,-39,26,-29-hit,'#d7a276',5);line(24,-28-hit,31,-25-hit,pirateGold,3);poly([[27,-31-hit],[45,-52-hit],[50,-48-hit],[38,-23-hit],[30,-19-hit]],'#c3d0cf',pirateInk,1.5);ellipse(-17,-27,7,8,pirateOak,pirateGold);
+ }
+ ctx.restore();finishUnit(u,worker,v,y-(t==='guard'?75:t==='heavy'?69:64),t==='heavy'?55:t==='lancer'?42:34);
+}
+
 function drawHQ(i){const p=s.sides[i],x=E.baseX(i),c=clans[i],y=312;ctx.save();ctx.translate(x,y);ellipse(0,3,89,15,'#182b2148');
  if(i===1){drawColonyHQ(p);ctx.restore();return;}
  if(p.era===0){
@@ -260,6 +336,8 @@ function drawHQ(i){const p=s.sides[i],x=E.baseX(i),c=clans[i],y=312;ctx.save();c
  poly([[-75,-67],[-49,-97],[-20,-68],[-44,-39]],'#a78b52','#523d29',2);poly([[26,-62],[52,-95],[80,-65],[56,-44]],'#b6a263','#523d29',2);line(-51,-78,48,-78,'#ccab6f',6);line(-35,-59,31,-59,'#5b3c2b',6);ctx.strokeStyle='#d4bd89';ctx.lineWidth=2;for(let t=-25;t<25;t+=5)line(t,-54,t,-6,'#caa77a',1);round(-16,-33,32,32,5,'#302619');
  }else if(p.era===2){
  drawStoneHQ(c);
+ }else if(p.era===3){
+ drawPirateHQ(c);
  }else{
  poly([[-72,0],[-63,-86],[-33,-114],[0,-139],[35,-115],[62,-86],[72,0]],'#8d643d','#4e3d2c',2.5);poly([[-80,-85],[0,-152],[80,-85],[61,-69],[0,-119],[-61,-69]],'#c4a06a','#684b31',2);for(let j=-52;j<=52;j+=13)line(j,-78,j,-2,'#533c27',3);poly([[-20,0],[-20,-45],[0,-61],[20,-45],[20,0]],'#312b20','#ddbb7f',2);for(let j=0;j<7;j++)line(-57+j*19,-87,-45+j*15,-93,c.dark,2);
  ellipse(0,-122,13,13,c.main,'#2a4c3b');poly([[0,-137],[8,-124],[0,-111],[-8,-124]],c.light);
@@ -273,6 +351,7 @@ function drawBuilding(i,slot,b){const p=s.sides[i],x=E.slotX(i,slot,b?.type),y=E
  ellipse(0,4,45,8,'#1a33284a');const drawType=E.getBuildingData(b.type,p.era).visualType||b.type,tribal=p.era===1,wood=tribal?'#94613e':'#7c6540',roof=tribal?'#c6a565':'#639166',edge='#42372b';
  if(i===1){drawColonyFacility(drawType);if(b.hp<b.maxHp)bar(0,-94,42,b.hp/b.maxHp,c.main);nameplate(E.factionBuildingName(i,b.type,p.era)+' '+b.level,0,13,c.light,'#352746db',9);ctx.restore();return;}
  if(p.era===2){drawStoneFacility(drawType,c);}
+ else if(p.era===3){drawPirateFacility(drawType);}
  else if(drawType==='turret'){for(const xx of [-14,14])line(xx,0,xx*.75,-59,wood,6);line(-16,-3,18,-40,wood,3);line(16,-3,-18,-40,wood,3);round(-29,-65,58,14,3,wood,edge);poly([[-33,-65],[0,-93],[33,-65]],roof,edge,2);line(-14,-55,22,-43,c.main,4);ellipse(3,-55,6,6,c.light,edge);
  }else if(drawType==='study'){poly([[-25,0],[-22,-63],[0,-78],[22,-63],[25,0]],wood,edge,2);for(let j=0;j<4;j++)ellipse(-20+j*14,-55-(j%2)*14,22,18,roof,edge);poly([[0,-71],[13,-51],[0,-30],[-13,-51]],'#9be9d4','#e3eed3',1.7);line(0,-69,0,-33,'#dbf9e2',1);
  }else if(drawType==='works'){round(-35,-40,70,40,4,wood,edge);poly([[-43,-36],[-27,-59],[26,-59],[44,-36]],roof,edge,2);round(-21,-25,42,25,2,'#463e29');for(let j=-30;j<35;j+=16)ellipse(j,-10,6,6,'#c9a66c',edge);
@@ -468,7 +547,7 @@ function drawCrystalUnit(u,worker=false){
 }
 function drawBattleUnit(u,worker=false){
  const e=worker?s.sides[u.side].era:u.era;
- if(u.side===0){[drawCanopyUnit,drawClanUnit,drawStoneUnit][e]?.(u,worker);}
+ if(u.side===0){[drawCanopyUnit,drawClanUnit,drawStoneUnit,drawPirateUnit][e]?.(u,worker);}
  else{const paint=worker?drawColonyUnit:({guard:drawColonyUnit,ranged:drawColonyUnit,heavy:drawBriarUnit,runner:drawBriarUnit,lancer:drawCrystalUnit,glider:drawBriarUnit,bomber:drawCrystalUnit})[u.type];paint?.(u,worker);}
 }
 function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
@@ -479,11 +558,11 @@ function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale
  ctx.fillStyle='#6e7751';ctx.fillRect(0,368,E.W,22);
  if(pendingTurret){const b=E.turretBounds(0);ctx.fillStyle='#7cf2a647';ctx.fillRect(b.min,223,b.max-b.min,145);ctx.strokeStyle='#d1ffc3';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(b.min,223,b.max-b.min,145);ctx.setLineDash([]);nameplate('TURRET ZONE · NEAREST 35%',(b.min+b.max)/2,155,'#e2ffd2','#27563fdc',11);for(const m of s.sides[0].mounts)if(m){ctx.fillStyle='#e9786950';ctx.fillRect(m.x-E.TURRET_GAP,223,E.TURRET_GAP*2,145);}}
  for(let i=0;i<Math.ceil(E.W/37)+1;i++){let x=i*37+seeded(i)*19;if(x<camera-100||x>camera+view+100)continue;let y=229+seeded(i+90)*12;if(i%3!==1)drawTree(x,y,.45+seeded(i+120)*.53,i);for(let j=0;j<2;j++){let bx=x+j*13;poly([[bx,367],[bx-6,357],[bx,360],[bx+5,350],[bx+4,367]],i%2?'#68864e':'#476d42');}ellipse(x+10,327+seeded(i+33)*35,5+seeded(i)*9,2,'#7e7957a5');}
- for(let i=0;i<2;i++){if(s.sides[i].era===2){const x=E.baseX(i);for(let k=0;k<16;k++){const bx=x-400+k*49,by=301+seeded(k+73)*19;if(bx<camera-45||bx>camera+view+45)continue;poly([[bx-13,by],[bx-10,by-8],[bx+3,by-10],[bx+14,by-3],[bx+11,by]],'#9d9985','#646c5d',1);}}if(i===1){const x=E.baseX(i),a=colonyPalette[0];for(let k=0;k<10;k++){let bx=x-350+k*64,by=312+seeded(k+83)*18;if(bx<camera-50||bx>camera+view+50)continue;ctx.save();ctx.translate(bx,by);if(k%3===0)colonyCrystal(0,0,8+E.rivalGrowth(s)*(25+seeded(k)*35),6,colonyPalette[2]);else{line(0,0,0,-24,a.dark,4);ellipse(0,-23,13,6,a.spine,a.dark);ellipse(-4,-23,3,3,a.light);}ctx.restore();}}for(let j=0;j<3;j++)drawGrove(i,j);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&!E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);drawHQ(i);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);}
+ for(let i=0;i<2;i++){if(i===0&&s.sides[i].era===3){const x=E.baseX(i);for(let k=0;k<20;k++){const bx=x-440+k*43,by=308+seeded(k+63)*22;if(bx<camera-45||bx>camera+view+45)continue;poly([[bx-16,by],[bx-9,by-5],[bx+20,by-5],[bx+15,by]],pirateOak,pirateInk,1.2);line(bx-3,by-4,bx-3,by-1,pirateGold,1.2);}}if(s.sides[i].era===2){const x=E.baseX(i);for(let k=0;k<16;k++){const bx=x-400+k*49,by=301+seeded(k+73)*19;if(bx<camera-45||bx>camera+view+45)continue;poly([[bx-13,by],[bx-10,by-8],[bx+3,by-10],[bx+14,by-3],[bx+11,by]],'#9d9985','#646c5d',1);}}if(i===1){const x=E.baseX(i),a=colonyPalette[0];for(let k=0;k<10;k++){let bx=x-350+k*64,by=312+seeded(k+83)*18;if(bx<camera-50||bx>camera+view+50)continue;ctx.save();ctx.translate(bx,by);if(k%3===0)colonyCrystal(0,0,8+E.rivalGrowth(s)*(25+seeded(k)*35),6,colonyPalette[2]);else{line(0,0,0,-24,a.dark,4);ellipse(0,-23,13,6,a.spine,a.dark);ellipse(-4,-23,3,3,a.light);}ctx.restore();}}for(let j=0;j<3;j++)drawGrove(i,j);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&!E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);drawHQ(i);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);}
  for(let i=0;i<2;i++)s.sides[i].mounts.forEach((m,j)=>drawFieldTurret(i,j,m));
  for(const w of s.workers)if(w.x>camera-80&&w.x<camera+view+80)drawBattleUnit(w,true);
  for(const u of [...s.units].sort((a,b)=>a.lane-b.lane))if(u.x>camera-90&&u.x<camera+view+90)drawBattleUnit(u);
- for(const f of s.effects){if(f.kind==='specialZone'){if(f.x+f.radius<camera||f.x-f.radius>camera+view)continue;const a=E.specialData(f.side,f.era),t=1-f.life/f.total;ctx.globalAlpha=Math.max(0,1-t);ellipse(f.x,333,f.radius*(.4+.6*t),23+24*t,a.color+'55',a.color);for(let k=0;k<13;k++){const q=f.x+(seeded(k+f.era*39)*2-1)*f.radius,yy=184+Math.min(1,t*2)*143;line(q-9,yy-34,q,yy,a.color,3);ellipse(q,yy,5+f.era*2,7,a.color);if(t>.5)ellipse(q,335,12+16*t,5,a.color);}ctx.globalAlpha=1;continue;}if(Math.max(f.x,f.fromX)<camera-50||Math.min(f.x,f.fromX)>camera+view+50)continue;let t=1-f.life/f.total,sy=f.sourceHeavyAir?212:f.sourceAir?221:f.sourceTower?247:320,ey=f.targetHeavyAir?212:f.targetAir?222:f.targetTower?265:320,px=f.fromX+(f.x-f.fromX)*t,py=sy+(ey-sy)*t-(f.kind==='blast'?60:22)*4*t*(1-t);ctx.globalAlpha=Math.min(1,f.life*6);if(f.kind==='strike'){ellipse(f.x,ey,7+t*4,3+t*3,'#fff2ae');}else{let q=Math.max(0,t-.12);line(f.fromX+(f.x-f.fromX)*q,sy+(ey-sy)*q-(f.kind==='blast'?60:22)*4*q*(1-q),px,py,f.kind==='blast'?'#ffc17a':'#fcf0bb',f.kind==='blast'?4:2);ellipse(px,py,f.kind==='blast'?5:3,f.kind==='blast'?5:2,'#fff3c3');if(t>.72)ellipse(f.x,ey,5+t*8,5+t*5,'#fff2ae');}ctx.globalAlpha=1}
+ for(const f of s.effects){if(f.kind==='specialZone'){if(f.x+f.radius<camera||f.x-f.radius>camera+view)continue;const a=E.specialData(f.side,f.era),t=1-f.life/f.total;ctx.globalAlpha=Math.max(0,1-t);ellipse(f.x,333,f.radius*(.4+.6*t),23+24*t,a.color+'55',a.color);if(f.side===0&&f.era===3){for(let k=0;k<13;k++){const q=f.x+(seeded(k+117)*2-1)*f.radius,impact=Math.min(1,Math.max(0,t*1.6-k*.035));if(impact<=0)continue;const px=q-95*(1-impact),py=222+113*impact;line(px-16,py-12,px,py,'#ffe4ae',4);ellipse(px,py,6,6,'#ffba72');if(impact>.74){ellipse(q,335,14+impact*14,7,'#f8c47d');ellipse(q,325-20*impact,11+impact*8,13,'#aa765d80');}}ctx.globalAlpha=1;continue;}for(let k=0;k<13;k++){const q=f.x+(seeded(k+f.era*39)*2-1)*f.radius,yy=184+Math.min(1,t*2)*143;line(q-9,yy-34,q,yy,a.color,3);ellipse(q,yy,5+f.era*2,7,a.color);if(t>.5)ellipse(q,335,12+16*t,5,a.color);}ctx.globalAlpha=1;continue;}if(Math.max(f.x,f.fromX)<camera-50||Math.min(f.x,f.fromX)>camera+view+50)continue;let t=1-f.life/f.total,sy=f.sourceHeavyAir?212:f.sourceAir?221:f.sourceTower?247:320,ey=f.targetHeavyAir?212:f.targetAir?222:f.targetTower?265:320,px=f.fromX+(f.x-f.fromX)*t,py=sy+(ey-sy)*t-(f.kind==='blast'?60:22)*4*t*(1-t);ctx.globalAlpha=Math.min(1,f.life*6);if(f.kind==='strike'){ellipse(f.x,ey,7+t*4,3+t*3,'#fff2ae');}else{let q=Math.max(0,t-.12);line(f.fromX+(f.x-f.fromX)*q,sy+(ey-sy)*q-(f.kind==='blast'?60:22)*4*q*(1-q),px,py,f.kind==='blast'?'#ffc17a':'#fcf0bb',f.kind==='blast'?4:2);ellipse(px,py,f.kind==='blast'?5:3,f.kind==='blast'?5:2,'#fff3c3');if(t>.72)ellipse(f.x,ey,5+t*8,5+t*5,'#fff2ae');}ctx.globalAlpha=1}
 
  ctx.restore();
 }

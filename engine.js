@@ -1,18 +1,18 @@
-/* Project Emberwake V0.3.10 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.4.0 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=10, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=11, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
 const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const BUILDINGS={
- gather:{name:['Forager Den','Supply Hall','Granary Court'],icon:'🍃',cost:115,description:'Adds two automatic foragers per building level.'},
- camp:{name:['Branch Lodge','Shield Lodge','Flint Barracks'],icon:'🏕',cost:95,role:'guard',period:12,localCap:4,description:'Automatically fields light melee fighters.'},
- perch:{name:['Seed Perch','Bow Pavilion','Sling Terrace'],icon:'🏹',cost:135,role:'ranged',period:16,localCap:3,description:'Automatically fields light ranged fighters.'},
- works:{name:['Log Den','Siege Workshop','Boulder Foundry'],icon:'🪵',cost:190,role:'heavy',period:23,localCap:3,description:'Automatically fields heavy attackers.'},
- trail:{name:['Vine Track','Raider Yard','Obsidian Yard'],icon:'⚡',cost:130,role:'runner',period:13,localCap:3,description:'Swift skirmishers counter ranged fighters.'},
- pike:{name:['Spine Nursery','Pike Hall','Quartz Pike Hall'],icon:'⚔',cost:245,role:'lancer',period:18,localCap:3,description:'Long pikes counter heavy attackers.'},
- glide:{name:['Canopy Launch','Kite Loft','Cliff Glider Roost'],icon:'🪁',cost:195,role:'glider',period:24,localCap:2,description:'Flying fighters intercept ground and airborne enemies.'},
- aerie:{name:['Nutdrop Roost','Banner Hangar','Slate Airworks'],icon:'🪽',cost:265,role:'bomber',period:29,localCap:2,description:'Heavy airborne siege units attack ground targets and headquarters.'}
+ gather:{name:['Forager Den','Supply Hall','Granary Court','Cargo Wharf'],icon:'🍃',cost:115,description:'Adds two automatic foragers per building level.'},
+ camp:{name:['Branch Lodge','Shield Lodge','Flint Barracks','Cutlass Quarters'],icon:'🏕',cost:95,role:'guard',period:12,localCap:4,description:'Automatically fields light melee fighters.'},
+ perch:{name:['Seed Perch','Bow Pavilion','Sling Terrace','Gun Deck'],icon:'🏹',cost:135,role:'ranged',period:16,localCap:3,description:'Automatically fields light ranged fighters.'},
+ works:{name:['Log Den','Siege Workshop','Boulder Foundry','Cannon Carriage Yard'],icon:'🪵',cost:190,role:'heavy',period:23,localCap:3,description:'Automatically fields heavy attackers.'},
+ trail:{name:['Vine Track','Raider Yard','Obsidian Yard','Rigging School'],icon:'⚡',cost:130,role:'runner',period:13,localCap:3,description:'Swift skirmishers counter ranged fighters.'},
+ pike:{name:['Spine Nursery','Pike Hall','Quartz Pike Hall','Harpoon Forge'],icon:'⚔',cost:245,role:'lancer',period:18,localCap:3,description:'Long pikes counter heavy attackers.'},
+ glide:{name:['Canopy Launch','Kite Loft','Cliff Glider Roost','Wind Skiff Pier'],icon:'🪁',cost:195,role:'glider',period:24,localCap:2,description:'Flying fighters intercept ground and airborne enemies.'},
+ aerie:{name:['Nutdrop Roost','Banner Hangar','Slate Airworks','Cloud Corsair Dock'],icon:'🪽',cost:265,role:'bomber',period:29,localCap:2,description:'Heavy airborne siege units attack ground targets and headquarters.'}
 };
 const TYPES=['guard','ranged','heavy','runner','lancer','glider','bomber'];
 function isAir(type){return type==='glider'||type==='bomber';}
@@ -20,12 +20,13 @@ const BUILD_TIER={tier1:['gather','camp','perch','works'],tier2:['trail','pike',
 const FORCE_TIER={tier1:['worker','guard','ranged','heavy'],tier2:['runner','lancer','glider','bomber']};
 function getBuildingData(type,era=0){return Object.hasOwn(BUILDINGS,type)?BUILDINGS[type]:null;}
 function forceTypes(tier,era){return FORCE_TIER[tier]||[];}
-const WORKER_NAMES=['Canopy Forager','Clan Forager','Stone Porter'];
+const WORKER_NAMES=['Canopy Forager','Clan Forager','Stone Porter','Dockhand'];
 const ROLE_LABELS={worker:'Resource gatherer',guard:'Light melee',ranged:'Light ranged',heavy:'Heavy unit',runner:'Specialist melee',lancer:'Anti-heavy specialist',glider:'Light flying specialist',bomber:'Heavy flying specialist'};
 const SPECIALTY=[
  {runner:'Canopy ambusher · +80% damage vs ranged',lancer:'Thorn spear · +75% damage vs heavy',glider:'Canopy scout · airborne interceptor',bomber:'Nut-drop siege glider · +30% damage vs HQ'},
  {runner:'Trail raider · +65% damage vs ranged',lancer:'Phalanx sentinel · +90% damage vs heavy',glider:'Woven skycraft · airborne interceptor',bomber:'Banner siege craft · +35% damage vs HQ'},
- {runner:'Obsidian skirmisher · +65% damage vs ranged',lancer:'Shard spear · +75% damage vs heavy',glider:'Cliff interceptor · +25% damage vs aircraft',bomber:'Slate payload craft · +45% damage vs HQ'}
+ {runner:'Obsidian skirmisher · +65% damage vs ranged',lancer:'Shard spear · +75% damage vs heavy',glider:'Cliff interceptor · +25% damage vs aircraft',bomber:'Slate payload craft · +45% damage vs HQ'},
+ {runner:'Rigging runner · +65% damage vs ranged',lancer:'Harpoon team · +90% damage vs heavy',glider:'Wind skiff · +35% damage vs aircraft',bomber:'Cloud corsair · +50% damage vs HQ'}
 ];
 function getBuildingTier(type){return Object.keys(BUILD_TIER).find(t=>BUILD_TIER[t].includes(type))||'tier1';}
 function roleDescription(type,era){return SPECIALTY[era]?.[type]||ROLES[type]||ROLE_LABELS[type]||'';}
@@ -37,7 +38,8 @@ const ROLES={guard:'Reliable frontline',ranged:'Long range · anti-air',heavy:'S
 const TACTICS=[
  {name:'Canopy Surge',description:'Seeds rain down near the closest enemy formation (40 damage). 12s: +35% troop speed and +20% damage.',cost:40,strike:40,radius:170,air:true,duration:12,cooldown:75,movement:1.35,damage:1.2,color:'#b9ed6a'},
  {name:'Clan Standard',description:'A ground shockwave (80 damage) near the closest enemy formation. Heal troops 18%; 12s: +30% damage, 20% resistance.',cost:65,strike:80,radius:220,air:false,duration:12,cooldown:75,heal:.18,damage:1.3,resist:.8,color:'#f4bc6a'},
- {name:'Stoneguard',description:'Boulderfall (130 ground damage) near the closest enemy formation. 14s: troops and HQ take 30% less damage; turrets deal +25%.',cost:85,strike:130,radius:260,air:false,duration:14,cooldown:85,resist:.7,hqResist:.7,mountDamage:1.25,color:'#c5c9df'}
+ {name:'Stoneguard',description:'Boulderfall (130 ground damage) near the closest enemy formation. 14s: troops and HQ take 30% less damage; turrets deal +25%.',cost:85,strike:130,radius:260,air:false,duration:14,cooldown:85,resist:.7,hqResist:.7,mountDamage:1.25,color:'#c5c9df'},
+ {name:'Tempest Broadside',description:'A sweeping cannon barrage (170 ground damage) near the closest enemy formation. 15s: troops move 20% faster and deal 35% more damage.',cost:120,strike:170,radius:305,air:false,duration:15,cooldown:95,movement:1.2,damage:1.35,color:'#ffba72'}
 ];
 // Shared progression is lifetime research earned; spending cannot rewind either side.
 // The rival's points always equal 17/20 of the player's earned total.
@@ -67,7 +69,8 @@ const economy=()=>({yield:1,speed:1,health:1});
 const TROOPS=[
  {guard:{name:'Branch Scrapper',hp:78,damage:13,range:27,rate:1.15,speed:38,cost:75},ranged:{name:'Seed Flinger',hp:48,damage:10,range:155,rate:1.5,speed:32,cost:85},heavy:{name:'Log Bruiser',hp:158,damage:25,range:34,rate:1.8,speed:27,cost:120},runner:{name:'Vine Runner',hp:56,damage:12,range:24,rate:.8,speed:64,cost:80},lancer:{name:'Spine Piker',hp:86,damage:20,range:54,rate:1.4,speed:33,cost:100},glider:{name:'Canopy Glider',hp:65,damage:16,range:125,rate:1.55,speed:48,cost:135},bomber:{name:'Nut Dropper',hp:105,damage:28,range:120,rate:2.3,speed:35,cost:168}},
  {guard:{name:'Crest Guard',hp:124,damage:20,range:34,rate:1.05,speed:40,cost:95},ranged:{name:'Reedbow Scout',hp:76,damage:17,range:175,rate:1.35,speed:35,cost:115},heavy:{name:'Totem Hauler',hp:225,damage:39,range:48,rate:1.65,speed:28,cost:150},runner:{name:'Trail Raider',hp:87,damage:18,range:28,rate:.75,speed:68,cost:100},lancer:{name:'Pike Sentinel',hp:130,damage:30,range:61,rate:1.3,speed:35,cost:125},glider:{name:'Woven Skycraft',hp:96,damage:24,range:145,rate:1.4,speed:51,cost:160},bomber:{name:'Banner Sky Barge',hp:154,damage:42,range:133,rate:2.2,speed:38,cost:210}},
- {guard:{name:'Flint Bulwark',hp:177,damage:30,range:37,rate:1.05,speed:42,cost:135},ranged:{name:'Quartz Slinger',hp:108,damage:26,range:195,rate:1.35,speed:36,cost:150},heavy:{name:'Boulder Breaker',hp:318,damage:58,range:50,rate:1.7,speed:29,cost:205},runner:{name:'Obsidian Streak',hp:122,damage:27,range:31,rate:.73,speed:73,cost:145},lancer:{name:'Shard Lancer',hp:182,damage:44,range:69,rate:1.3,speed:37,cost:170},glider:{name:'Cliff Sail',hp:137,damage:34,range:163,rate:1.42,speed:54,cost:215},bomber:{name:'Slate Wing',hp:215,damage:64,range:148,rate:2.1,speed:41,cost:287}}
+ {guard:{name:'Flint Bulwark',hp:177,damage:30,range:37,rate:1.05,speed:42,cost:135},ranged:{name:'Quartz Slinger',hp:108,damage:26,range:195,rate:1.35,speed:36,cost:150},heavy:{name:'Boulder Breaker',hp:318,damage:58,range:50,rate:1.7,speed:29,cost:205},runner:{name:'Obsidian Streak',hp:122,damage:27,range:31,rate:.73,speed:73,cost:145},lancer:{name:'Shard Lancer',hp:182,damage:44,range:69,rate:1.3,speed:37,cost:170},glider:{name:'Cliff Sail',hp:137,damage:34,range:163,rate:1.42,speed:54,cost:215},bomber:{name:'Slate Wing',hp:215,damage:64,range:148,rate:2.1,speed:41,cost:287}},
+ {guard:{name:'Deckblade',hp:395,damage:30,range:43,rate:.98,speed:44,cost:165},ranged:{name:'Deckshot',hp:340,damage:26,range:225,rate:1.18,speed:39,cost:180},heavy:{name:'Gun Carriage',hp:430,damage:36,range:102,rate:1.58,speed:30,cost:240},runner:{name:'Rigging Runner',hp:350,damage:28,range:37,rate:.67,speed:77,cost:210},lancer:{name:'Harpoon Team',hp:410,damage:33,range:110,rate:1.22,speed:39,cost:310},glider:{name:'Wind Skiff',hp:360,damage:29,range:182,rate:1.28,speed:59,cost:260},bomber:{name:'Cloud Corsair',hp:425,damage:36,range:170,rate:1.92,speed:44,cost:335}}
 ];
 // Premium specialist training: compare with the closest standard Tier 1 role.
 for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost=Math.round(t.heavy.cost*1.30);t.glider.cost=Math.round(t.ranged.cost*1.45);t.bomber.cost=Math.round(t.heavy.cost*1.4);}
@@ -76,7 +79,8 @@ for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost
 const ROLE_BALANCE=[
  {guard:[335,24],ranged:[280,20],heavy:[390,32],runner:[290,22],lancer:[350,27],glider:[300,23],bomber:[365,30]},
  {guard:[355,26],ranged:[300,22],heavy:[410,34],runner:[310,24],lancer:[370,29],glider:[320,25],bomber:[385,32]},
- {guard:[375,28],ranged:[320,24],heavy:[430,36],runner:[330,26],lancer:[390,31],glider:[340,27],bomber:[405,34]}
+ {guard:[375,28],ranged:[320,24],heavy:[430,36],runner:[330,26],lancer:[390,31],glider:[340,27],bomber:[405,34]},
+ {guard:[395,30],ranged:[340,26],heavy:[430,36],runner:[350,28],lancer:[410,33],glider:[360,29],bomber:[425,36]}
 ];
 const BUILDING_MAX_LEVEL=3, HEALTH_PER_LEVEL=75,DAMAGE_PER_LEVEL=7;
 const PRODUCTION_FACTOR=[1,.72,.52], SPEED_FACTOR=[1,1.05,1.10];
@@ -94,7 +98,7 @@ const RIVAL_TROOPS={
 };
 const RIVAL_WORKER='Nectar Skitter';
 const RIVAL_PRODUCTION={guard:.96,ranged:.92,heavy:1.14,runner:.78,lancer:1.05,glider:.92,bomber:1.08};
-const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:360,research:150,kills:3},{supply:610,research:280,kills:12}];
+const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:360,research:150,kills:3},{supply:610,research:280,kills:12},{supply:920,research:460,kills:24}];
 function eraRequirement(era){return ERA_REQUIREMENTS[era]||null;}
 function mountEraMultiplier(era){return 1+.5*era;}
 function tacticModifier(p,key){return p&&p.signal>0?(specialData(p.id,p.activeSpecial)?.[key]??1):1;}
@@ -112,11 +116,12 @@ const TURRET_LIMIT=3, TURRET_FRACTION=.35, TURRET_GAP=80, TURRET_START=94;
 const TURRETS=[
  {repeater:{name:'Seed Repeater',icon:'🌰',cost:175,damage:12,range:270,rate:.78,hp:400,air:true,desc:'Fast shots · ground and air'},ballista:{name:'Branch Ballista',icon:'🏹',cost:240,damage:34,range:410,rate:2.1,hp:470,desc:'Long-range ground bolts'},lobber:{name:'Bramble Lobber',icon:'🪨',cost:275,damage:23,range:330,rate:2.6,hp:450,splash:64,desc:'Ground splash damage'}},
  {repeater:{name:'Reed Dart Rack',icon:'🎯',cost:210,damage:19,range:295,rate:.72,hp:510,air:true,desc:'Quick darts · ground and air'},ballista:{name:'Timber Bolt',icon:'🏹',cost:290,damage:55,range:445,rate:1.95,hp:590,desc:'Piercing long-range ground shots'},lobber:{name:'Clay Sling',icon:'🏺',cost:330,damage:38,range:365,rate:2.45,hp:560,splash:78,desc:'Clay bursts · wider ground splash'}},
- {repeater:{name:'Flint Repeater',icon:'🎯',cost:250,damage:26,range:320,rate:.66,hp:650,air:true,desc:'Rapid flint shards · ground and air'},ballista:{name:'Obsidian Bolt',icon:'🏹',cost:345,damage:78,range:480,rate:1.85,hp:750,desc:'Heavy long-range ground bolts'},lobber:{name:'Basalt Mortar',icon:'🪨',cost:390,damage:54,range:400,rate:2.25,hp:710,splash:92,desc:'Basalt bursts · broad ground splash'}}
+ {repeater:{name:'Flint Repeater',icon:'🎯',cost:250,damage:26,range:320,rate:.66,hp:650,air:true,desc:'Rapid flint shards · ground and air'},ballista:{name:'Obsidian Bolt',icon:'🏹',cost:345,damage:78,range:480,rate:1.85,hp:750,desc:'Heavy long-range ground bolts'},lobber:{name:'Basalt Mortar',icon:'🪨',cost:390,damage:54,range:400,rate:2.25,hp:710,splash:92,desc:'Basalt bursts · broad ground splash'}},
+ {repeater:{name:'Swivel Gun',icon:'⚙',cost:295,damage:10,range:345,rate:.60,hp:3900,air:true,desc:'Rapid swivel shot · ground and air'},ballista:{name:'Long Nine',icon:'⚓',cost:405,damage:10,range:515,rate:1.06,hp:4000,desc:'Long-range cannon · ground targets'},lobber:{name:'Deck Mortar',icon:'💣',cost:455,damage:10,range:430,rate:1.35,hp:4000,splash:105,desc:'Arcing shell · broad ground splash'}}
 ];
 const TURRET_HP_STEP=500;
-const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800]];
-const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45]];
+const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800],[3900,4000,4000]];
+const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45],[.60,1.06,1.35]];
 for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=RIVAL_TROOPS.heavy.hp*45/100;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
@@ -197,8 +202,8 @@ function upgradeBuilding(s,i,slot){const p=s.sides[i],b=p.buildings[slot];if(s.r
  if(i===0){s.stats.upgraded++;event(s,getBuildingName(b.type,p.era)+' upgraded to Lv '+b.level+'.');}return true;}
 function productionPeriod(s,i,b,level=b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*PRODUCTION_FACTOR[clamp(level,1,3)-1]*(i===1?DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.10):1):0;}
 function canTarget(a,b){return !isAir(b.type)||a.type==='ranged'||a.type==='glider';}
-function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&b==='heavy')return era===1?1.9:1.75;if(a==='glider'&&era===2&&isAir(b))return 1.25;return 1;}
-function attackMultiplier(u,target,isHQ=false){return counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45][u.era]??1.30):1);}
+function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&b==='heavy')return era===1||era===3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era===3?1.35:1.25;return 1;}
+function attackMultiplier(u,target,isHQ=false){return counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50][u.era]??1.30):1);}
 function targetScore(u,v,d){return d/u.range-(counterMultiplier(u.type,v.type,u.era)>1?.56:0);}
 function setTarget(s,i,target){if(s.result||!Number.isInteger(target)||target<0||target>=NODES.length)return false;s.sides[i].target=target;if(i===0)event(s,'Foragers routed to '+NODES[target].name+'.');return true;}
 function canEvolve(s,i){const p=s.sides[i],r=eraRequirement(p.era);return !!(i===0&&!s.result&&r&&p.transition<=0&&p.supply>=r.supply&&p.research>=r.research&&p.kills>=r.kills);}
@@ -308,7 +313,7 @@ function step(s,dt){
   if(!target&&dist>u.range+25){for(const w of s.workers)if(w.side!==u.side&&w.hp>0&&Math.abs(w.x-u.x)<u.range*.9){target=w;break;}}
   const baseDistance=Math.abs(baseX(1-u.side)-u.x);
   if(!target&&baseDistance<=u.range+28&&dist>u.range+20)target=enemy;
-  if(target){u.attacking=true;if(u.shot<=0){hit(s,u,target,u.damage*attackMultiplier(u,target,target===enemy)*(u.type==='heavy'&&(target===enemy)?1.35:1)*tacticModifier(p,'damage')*(u.side===1?dd.damage:1),target.mode?'worker':(u.type==='ranged'||isAir(u.type))?'bolt':'strike');u.shot=u.rate;}}
+  if(target){u.attacking=true;if(u.shot<=0){hit(s,u,target,u.damage*attackMultiplier(u,target,target===enemy)*(u.type==='heavy'&&(target===enemy)?1.35:1)*tacticModifier(p,'damage')*(u.side===1?dd.damage:1),target.mode?'worker':u.side===0&&u.era===3&&u.type==='heavy'?'blast':(u.type==='ranged'||isAir(u.type)||u.side===0&&u.era===3&&u.type==='lancer')?'bolt':'strike');u.shot=u.rate;}}
   else {
    let stop=near&&dist<Math.max(13,u.range*.75);
    if(!stop){u.x=clamp(u.x+dir*u.speed*tacticModifier(p,'movement')*dt,18,W-18);}
@@ -323,7 +328,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
- if(!s||![1,2,3,4,5,6,7,8,9,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -382,7 +387,7 @@ function restore(raw){try{
  }
  if(s.version<9){
   const p=s.sides[1];p.era=0;p.transition=0;delete p.lastEvolution;
-  const cooldown=Math.max(0,...(p.specialCooldowns||[]));p.specialCooldowns=[cooldown,0,0];
+  const cooldown=Math.max(0,...(p.specialCooldowns||[]));p.specialCooldowns=Array(PLAYABLE_ERAS).fill(0);p.specialCooldowns[0]=cooldown;
   p.activeSpecial=p.signal>0?0:null;
   // Convert old creatures to corresponding fixed species, with their IDs, positions,
   // training levels, and wound fractions preserved. Buildings and turrets remain.
@@ -401,6 +406,7 @@ function restore(raw){try{
   for(const u of s.units.filter(u=>u.side===1))applyUnitStats(s,u,u.level??1);
   applyWorkerStats(s,1);
  }
+ if(s.version<11){for(const p of s.sides){if(!Array.isArray(p.specialCooldowns)||![3,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);}}
  s.version=VERSION;
  if(s.sides[1].era!==0||!s.sides.every(p=>Number.isFinite(p.progression)&&p.progression>=0)||Math.abs(s.sides[1].progression-rivalProgression(s))>1e-6)return null;
  if(s.sides[1].mounts.some(m=>m&&(!m.fixed||m.level!==1||m.maxHp!==rivalTurretStats(s,m.type)?.hp)))return null;
