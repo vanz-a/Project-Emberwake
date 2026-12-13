@@ -49,3 +49,15 @@
 @media(orientation:portrait){.dock button b{font-size:11px;max-width:100%;padding:0 2px}.dock button[data-panel="special"] b{max-width:66px}.placement{bottom:53px;font-size:11px}}
 @media(max-width:360px) and (orientation:portrait){.dock button b{font-size:10px}}
 .empty-plot{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #526b5d;color:#9eb2a6;background:#172c26;user-select:none}.empty-plot small{color:#849d8f}
+
+/* The three building levels are the only troop upgrade path. */
+.level-comparison{margin:10px 0;border:1px solid #486b59;border-radius:8px;overflow:hidden;font-size:11px}
+.level-row{display:grid;grid-template-columns:minmax(74px,1.5fr) repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid #416052;align-items:stretch;line-height:1.2}
+.level-row:last-child{border-bottom:0}
+.level-row span{padding:7px 5px;color:#c6d8c8;align-self:center}
+.level-row b{display:grid;place-items:center;text-align:center;padding:7px 3px;min-width:0;border-left:1px solid #416052;font-variant-numeric:tabular-nums;color:#e6e9d9}
+.level-row .current{color:#ffe0ad;background:#41583d}
+.level-head{background:#1b3028;font-weight:800}
+.shop-grid{grid-auto-rows:146px}
+.shop-grid .shop-card .shop-stats{font-size:10px;color:#dcdfac;font-weight:800;line-height:1.2}
+@media(max-width:380px){.shop-grid{grid-auto-rows:157px}}
