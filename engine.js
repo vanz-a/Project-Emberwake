@@ -1,4 +1,4 @@
-/* Project Emberwake V0.3.9 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.3.10 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=3740, PLOTS=6, BASE_HP=2400, VERSION=10, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
@@ -117,14 +117,14 @@ const TURRETS=[
 const TURRET_HP_STEP=500;
 const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800]];
 const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45]];
-for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=RIVAL_TROOPS.heavy.hp*7/10;d.rate=TURRET_RATE[e][j];}
+for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=RIVAL_TROOPS.heavy.hp*45/100;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
 const RIVAL_TURRET_STRENGTH=1.5, RIVAL_TURRET_DAMAGE=500;
 // All player turret types scale from the current maximum heavy-unit health,
  // including surviving veterans if their producing facility has been sold.
 function rivalHeavyHealth(s){return Math.max(unitStats(s,1,'heavy').hp,...active(s,1).filter(u=>u.type==='heavy').map(u=>u.maxHp));}
-function playerTurretDamage(s){return rivalHeavyHealth(s)*7/10;}
+function playerTurretDamage(s){return rivalHeavyHealth(s)*45/100;}
 function playerTurretStats(s,type,level=1){const d=turretStats(type,s.sides[0].era,level);return d?{...d,damage:playerTurretDamage(s)}:null;}
 function rivalTurretStats(s,type){const d=turretStats(type,s.sides[0].era,1);return d?{...d,hp:Math.round(d.hp*RIVAL_TURRET_STRENGTH),damage:RIVAL_TURRET_DAMAGE}:null;}
 function installStartingRivalTurrets(s){
