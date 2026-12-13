@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17242e"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Project Emberwake – V0.5.1</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.5.1">
+<title>Project Emberwake – V0.5.2</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.5.2">
 <!-- EMBERWAKE_STYLES -->
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=051" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=052" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
 <main id="game">
   <header class="hud">
-    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.5.1</small></div></div>
+    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.5.2</small></div></div>
     <div class="metrics">
       <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
       <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
@@ -44,7 +44,7 @@
   <div id="overlay" class="overlay">
     <article class="intro">
       <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">MONKEYS</span><span class="separator">—</span><span class="era-badge alt">TRIBAL</span><span class="separator">—</span><span class="era-badge stone">STONE</span><span class="separator">—</span><span class="era-badge pirate">PIRATE</span></div><p class="sub">Four playable eras. Eight planned.</p></div>
-      <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option>Casual</option><option selected>Normal</option><option>Hard</option><option>Brutal</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
+      <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option value="Easy">Easy · 10–20 min</option><option value="Normal" selected>Normal · 15–30 min</option><option value="Hard">Hard · 20–45 min</option><option value="Extreme">Extreme · 30–60 min</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
     </article>
   </div>
   <div id="dialog" class="overlay dialog" hidden><article class="modal"><div id="dialogBody"></div></article></div>

@@ -1,8 +1,15 @@
-/* Project Emberwake V0.4.5 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.5.2 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const W=3740, PLOTS=6, BASE_HP=2400, VERSION=15, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
-const DIFFICULTY={Casual:{income:.84,production:1.16,damage:.86},Normal:{income:1,production:1,damage:1},Hard:{income:1.16,production:.89,damage:1.07},Brutal:{income:1.3,production:.78,damage:1.17}};
+// Match-length targets are for the current four playable eras, at 1× simulation speed.
+const DIFFICULTY={
+ Easy:{income:.84,production:1.16,damage:.86,playerIncome:0.87,target:[10,20],rivalCap:12},
+ Normal:{income:1,production:1,damage:1,playerIncome:.52,target:[15,30],rivalCap:18},
+ Hard:{income:1.16,production:.76,damage:1.07,playerIncome:.44,target:[20,45],rivalCap:25},
+ Extreme:{income:1.3,production:.68,damage:1.17,playerIncome:0.32,target:[30,60],rivalCap:26}
+};
+function difficultyName(name){return name==='Casual'?'Easy':name==='Brutal'?'Extreme':name;}
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
 const GIANT_COSTS=[2500,5000,10000,15000,20000,30000,50000,80000];
 const GIANT_CATALOG=[
@@ -201,6 +208,7 @@ function useSpecial(s,i,era){
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function side(id,initial){return{id,era:0,supply:initial,research:0,progression:0,hp:BASE_HP,buildings:Array(PLOTS).fill(null),mounts:Array(3).fill(null),transition:0,target:0,kills:0,gathered:0,signal:0,activeSpecial:null,specialCooldowns:Array(PLAYABLE_ERAS).fill(0),nextWorker:0,unitCounter:0,aiTimer:1,lastSwap:0};}
 function create(difficulty='Normal',seed=1234567){
+ difficulty=difficultyName(difficulty);
  const s={version:VERSION,battleId:seed>>>0,seed:seed>>>0,time:0,result:null,difficulty:DIFFICULTY[difficulty]?difficulty:'Normal',sides:[side(0,250),side(1,225)],units:[],workers:[],nextId:1,events:[],effects:[],stats:{built:0,upgraded:0,advances:0,mounts:0,sold:0}};
  installStartingRivalTurrets(s);
  for(let i=0;i<2;i++)addWorker(s,i);
@@ -216,7 +224,7 @@ function getBuildingName(type,era){return BUILDINGS[type].name[era]||BUILDINGS[t
 function active(s,i){return s.units.filter(u=>u.side===i&&u.hp>0);}
 // The permanent loss of fortifications reallocates rival defenders to troop reinforcement, not new turrets.
 function lostRivalTurrets(s){return 3-turretCount(s.sides[1]);}
-function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*({Casual:12,Normal:18,Hard:20,Brutal:22}[s.difficulty]||18))+lostRivalTurrets(s):13+p.era*3+p.buildings.reduce((n,b)=>n+(b&&b.hp>0&&b.type!=='gather'&&b.type!=='giant'?(trainingOf(b).respawn>=3?1:0):0),0);}
+function cap(s,i){const p=s.sides[i];return i===1?13+Math.floor(rivalGrowth(s)*DIFFICULTY[s.difficulty].rivalCap)+lostRivalTurrets(s):13+p.era*3+p.buildings.reduce((n,b)=>n+(b&&b.hp>0&&b.type!=='gather'&&b.type!=='giant'?(trainingOf(b).respawn>=3?1:0):0),0);}
 function gatherTraining(p){const bs=p.buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).map(trainingOf);return Object.fromEntries(UPGRADE_TRACKS.map(k=>[k,Math.max(1,...bs.map(tr=>tr[k]))]));}
 function workerGoal(s,i){return Math.min(8,1+s.sides[i].buildings.filter(b=>b&&b.type==='gather'&&b.hp>0).reduce((n,b)=>n+2*(i===0?trainingOf(b).respawn:b.level),0));}
 function gatherLevel(p){return Math.max(1,...p.buildings.filter(b=>b&&b.hp>0&&b.type==='gather').map(b=>b.level));}
@@ -348,7 +356,7 @@ function step(s,dt){
  dt=Math.min(dt,.2);s.time+=dt;awardResearch(s,0,dt*.50);
  const dd=DIFFICULTY[s.difficulty];
  for(let i=0;i<2;i++){
-  const p=s.sides[i],factor=i===1?dd.income:1;
+  const p=s.sides[i],factor=i===1?dd.income:dd.playerIncome;
   p.supply+=dt*.42*factor*(i===1?1+rivalGrowth(s)*.15:1);
   p.transition=Math.max(0,p.transition-dt);p.signal=Math.max(0,p.signal-dt);if(!p.signal)p.activeSpecial=null;p.specialCooldowns=p.specialCooldowns.map(v=>Math.max(0,v-dt));
   const alive=s.workers.filter(w=>w.side===i&&w.hp>0).length;
@@ -388,7 +396,7 @@ function step(s,dt){
  }
  for(const w of s.workers){if(w.hp<=0)continue;const p=s.sides[w.side],g=gatherStats(s,w.side),dir=w.side===0?1:-1;w.wait=Math.max(0,w.wait-dt);if(w.wait>0)continue;
   if(w.mode==='out'){let x=worldX(w.side,NODES[w.target].distance);w.x+=dir*g.speed*dt;if((w.x-x)*dir>=0){w.x=x;w.mode='back';w.wait=1.1;}}
-  else {let x=baseX(w.side);w.x-=dir*g.speed*dt;if((w.x-x)*dir<=0){w.x=x;let reward=NODES[w.target].yield*g.yieldMultiplier*(w.side===1?dd.income:1);p.supply+=reward;p.gathered+=reward;awardResearch(s,w.side,.55);if(s.workers.filter(v=>v.side===w.side&&v.hp>0).length>workerGoal(s,w.side)){w.hp=0;continue;}w.mode='out';w.target=p.target;w.wait=.75;}}
+  else {let x=baseX(w.side);w.x-=dir*g.speed*dt;if((w.x-x)*dir<=0){w.x=x;let reward=NODES[w.target].yield*g.yieldMultiplier*(w.side===1?dd.income:dd.playerIncome);p.supply+=reward;p.gathered+=reward;awardResearch(s,w.side,.55);if(s.workers.filter(v=>v.side===w.side&&v.hp>0).length>workerGoal(s,w.side)){w.hp=0;continue;}w.mode='out';w.target=p.target;w.wait=.75;}}
  }
  const alive=[active(s,0),active(s,1)];
  for(const u of s.units){if(u.hp<=0)continue;let p=s.sides[u.side],enemy=s.sides[1-u.side],dir=u.side===0?1:-1;u.shot=Math.max(0,u.shot-dt);u.attacking=false;let near=null,dist=Infinity;
@@ -413,6 +421,7 @@ function step(s,dt){
 function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
+ if(s)s.difficulty=difficultyName(s.difficulty);
  if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
