@@ -88,7 +88,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Pirate and later eras will arrive in future versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.3.4 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.3.5 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  return '<div class="panel-header"><h2>'+t+'</h2><button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'')+html;
 }
 function isArmyPanel(name){return ['build','gather'].includes(name);}
@@ -233,7 +233,7 @@ function drawColonyTurret(m,era){const a=colonyPalette[era];for(const x of [-23,
  else{ellipse(0,-64,29,23,a.shell,a.dark);ellipse(-11,-78,21,13,a.glow,a.dark);ellipse(-15,-79,10,5,a.dark);}
  for(let j=0;j<m.level;j++)ellipse(-10+j*10,-25,4,4,a.glow,a.dark);
 }
-function drawColonyUnit(u,worker=false){const e=worker?s.sides[1].era:u.era,a=colonyPalette[e],y=worker?278:338+(u.lane??0)*10,x=u.x,phase=s.time*(u.attacking?7:11)+(u.phase||0),bob=Math.sin(phase)*1.7,fly=!worker&&E.isAir(u.type),heavy=u.type==='heavy',runner=u.type==='runner',ranged=u.type==='ranged',lancer=u.type==='lancer',bomber=u.type==='bomber',size=worker?.82:heavy?1.30:runner?.86:1;
+function drawColonyUnit(u,worker=false){const e=0,a=colonyPalette[0],y=worker?278:338+(u.lane??0)*10,x=u.x,phase=s.time*(u.attacking?7:11)+(u.phase||0),bob=Math.sin(phase)*1.7,fly=!worker&&E.isAir(u.type),heavy=u.type==='heavy',runner=u.type==='runner',ranged=u.type==='ranged',lancer=u.type==='lancer',bomber=u.type==='bomber',size=worker?.82:heavy?1.30:runner?.86:1;
  ellipse(x,y+3,fly?24:18*size,4,'#29203c42');ctx.save();ctx.translate(x,fly?y-(bomber?125:112)+Math.sin(phase*.55)*4:y+bob);ctx.scale(-size,size);
  if(fly){let wing=bomber?34:28;poly([[-6,-12],[-wing,-31-Math.sin(phase)*6],[-wing+4,-5],[-5,4]],a.spine,a.dark,1.8);poly([[6,-12],[wing,-31+Math.sin(phase)*6],[wing-4,-5],[5,4]],a.spine,a.dark,1.8);ellipse(0,-8,bomber?18:10,bomber?22:14,a.shell,a.dark);ellipse(12,-13,9,8,a.dark,a.light);ellipse(15,-15,3.7,3.7,a.glow);if(bomber){ellipse(0,12,12,8,a.light,a.dark);line(0,4,0,13,a.dark,3);}if(e===2)colonyCrystal(0,-14,19,8,a);}
  else{const bodyY=heavy?-24:runner?-13:-18,rx=heavy?20:runner?18:14,ry=heavy?23:runner?10:14;for(let j=0;j<3;j++){let q=-rx+6+j*12,k=Math.sin(phase+j*2.2)*6;line(q,bodyY+4,q-6+k,-4,a.dark,3.7);line(q-6+k,-4,q+1+k,0,a.light,2.2);}
@@ -283,33 +283,189 @@ function drawBuilding(i,slot,b){const p=s.sides[i],x=E.slotX(i,slot,b?.type),y=E
  if(i===0&&selectedSlot===slot&&openPanel==='build'){ctx.strokeStyle='#ffe1a2';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,1,42,11,0,0,6.28);ctx.stroke();}
  if(b.hp<b.maxHp)bar(0,-92,42,b.hp/b.maxHp,c.main);nameplate(E.getBuildingName(b.type,p.era)+' '+b.level,0,13,c.light,'#1f382fd4',9);ctx.restore();
 }
-function drawMonkey(u,worker=false){if(u.side===1){drawColonyUnit(u,worker);return;}const c=clans[u.side],dir=u.side===0?1:-1;let y=worker?278:338+(u.lane??0)*10,x=u.x,phase=s.time*(u.attacking?7:10)+(u.phase||0),bob=u.attacking?0:Math.sin(phase)*2.5,heavy=u.type==='heavy',ranged=u.type==='ranged',runner=u.type==='runner',lancer=u.type==='lancer',glider=u.type==='glider',bomber=u.type==='bomber',tribal=u.era===1,stone=(worker?s.sides[u.side].era:u.era)===2;let size=worker?.7:heavy?1.23:runner?.78:ranged?.88:1;
- if(bomber&&!worker){const gy=y-126+Math.sin(phase*.52)*4;ellipse(x,y+2,27,5,'#1b302834');ctx.save();ctx.translate(x,gy);ctx.scale(dir,1);
- const sail=stone?'#bbb7a0':tribal?'#bd9861':'#92b573',rim=stone?'#555e52':'#5e503c';
- poly([[-47,-18],[-27,-42],[-8,-31],[2,-17],[22,-42],[47,-19],[16,-3],[-20,-3]],sail,rim,2);line(-42,-18,-7,-6,c.main,3);line(23,-38,17,-6,c.main,3);
- line(-28,-29,-12,8,'#8c7758',2);line(29,-29,12,8,'#8c7758',2);
- poly([[-18,1],[18,1],[13,20],[-13,20]],stone?'#999784':'#a67b4d',c.dark,2);line(-13,6,13,6,c.light,2);
- ellipse(-7,-1,7,8,'#b99166',rim);ellipse(-4,-3,1.6,1.6,c.dark);ellipse(9,8,6,6,stone?'#d8d0af':'#ac8f54',rim);ellipse(0,12,6,6,stone?'#b7b4a0':'#d0ac74',rim);line(-12,20,12,20,c.main,2);
- ctx.restore();bar(x,gy-48,49,u.hp/u.maxHp,c.main);return;}
- if(glider&&!worker){const gy=y-93+Math.sin(phase*.6)*5;ellipse(x,y+2,19,4,'#1b302834');ctx.save();ctx.translate(x,gy);ctx.scale(dir,1);poly([[-30,-14],[-9,-31],[3,-20],[21,-33],[33,-12],[4,-2]],stone?'#c9c2a8':tribal?'#d2b77b':'#8caf6c',c.dark,2);line(-28,-14,4,-4,stone?c.main:c.light,2);line(22,-30,4,-4,stone?c.main:c.light,2);if(stone){line(-10,-30,4,0,'#68746a',2);line(19,-30,4,0,'#68746a',2);}line(4,-20,4,4,'#614e37',2);ellipse(4,3,8,10,'#8d6240',c.dark);ellipse(8,-4,7,7,'#c49b6b');ellipse(10,-5,1.8,1.8,c.dark);poly([[-3,0],[11,0],[8,9],[-1,9]],c.main,c.dark,1);ctx.restore();bar(x,gy-37,35,u.hp/u.maxHp,c.main);return;}
- ctx.save();ctx.translate(x,y);ellipse(0,3,12*size,3.5*size,'#1c2a2250');ctx.scale(dir*size,size);ctx.translate(0,bob);let fur=stone?'#928073':tribal?'#996a45':'#8b6246',skin='#d3a57b';ctx.beginPath();ctx.moveTo(-8,-14);ctx.bezierCurveTo(-28,-26,-22,-43,-14,-34);ctx.strokeStyle=fur;ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();let move=u.attacking?0:Math.sin(phase)*5;line(-6,-12,-9+move,-1,fur,5);line(5,-12,8-move,-1,fur,5);ellipse(0,-20,11,15,fur,'#4b392d');ellipse(1,-22,7,10,skin);ellipse(-9,-38,5,6,fur,'#50362c');ellipse(9,-38,5,6,fur,'#50362c');ellipse(1,-37,12,12,fur,'#50362c');ellipse(4,-36,9,8,skin);ellipse(6,-37,2.1,2.1,'#252821');ellipse(8,-31,4,2.8,'#e0b48e');line(-6,-25,-14,-14+Math.sin(phase)*2,fur,5);line(7,-25,16,-18+(u.attacking?-Math.sin(phase)*8:0),fur,5);
- if(worker){round(-17,-20,13,16,3,stone?'#b2aa92':'#cabc80','#523f2e');if(u.mode==='back')ellipse(-11,-22,9,5,stone?'#b7c5af':'#78b86b');if(stone)line(-9,-43,11,-43,c.main,4);}
- else if(stone){poly([[-11,-27],[5,-29],[12,-19],[7,-9],[-8,-9]],'#b9b3a0',c.dark,1.5);line(-9,-20,9,-20,'#737c70',1.5);line(-7,-14,7,-14,c.main,2);poly([[-12,-42],[-9,-50],[2,-55],[12,-46],[13,-40]],'#bcb8a4','#50574d',1.4);line(-10,-42,12,-42,c.main,3);if(u.type==='guard'){poly([[-21,-30],[-5,-28],[-3,-13],[-12,-5],[-22,-14]],'#b8b5a5',c.dark,2);line(-16,-28,-16,-10,c.main,3);} }
- else if(tribal){poly([[-9,-26],[3,-28],[12,-20],[6,-10],[-7,-10]],c.dark,c.main,1.2);line(-10,-43,11,-43,c.main,4);poly([[-4,-47],[2,-60],[6,-44]],c.light,'#6b4c38',1);if(u.type==='guard')ellipse(-11,-18,10,14,c.main,'#4b392e');}
- else{line(-8,-28,7,-11,c.main,4);ellipse(-5,-26,4,4,c.light);}
- if(!worker&&stone){
-  if(heavy){line(12,-22,34,-38,'#806c50',7);poly([[25,-44],[40,-50],[48,-37],[39,-25],[25,-28]],'#969e8b','#444d43',2);line(30,-42,39,-31,c.main,2);}
-  else if(ranged){line(12,-24,29,-38,'#a98d62',2.5);line(12,-24,34,-26,'#a98d62',2.5);ellipse(33,-32,5,10,'#b4ac92','#4a5147');ellipse(36,-34,4,4,'#d7ceb7');}
-  else if(lancer){line(8,-20,53,-24,'#9a835e',3.5);poly([[63,-26],[49,-33],[52,-24],[47,-18]],'#dad8c2','#4c5549');}
-  else if(runner){poly([[12,-20],[26,-32],[24,-16]],'#474a44',c.light,1);poly([[-13,-17],[-25,-27],[-23,-13]],'#474a44',c.light,1);}
-  else{line(13,-20,26,-34,'#92764e',4);poly([[19,-33],[31,-43],[36,-31],[24,-27]],'#c1bdad','#4c5549',1.5);}
+/* Every era uses separate original silhouettes. Combat roles share mechanics, never a sprite.
+ * Ground fighters are drawn in local world coordinates; animations are driven by battle time.
+ * Player: tailed primates / upright woodland clan / animated carved-stone constructs.
+ * Rival: fungi / living briars / angular crystal organisms.
+ */
+function unitPose(u,worker){const era=worker?s.sides[u.side].era:u.era,type=worker?'worker':u.type;return{era,type,y:worker?278:338+(u.lane??0)*10,x:u.x,phase:s.time*(u.attacking?7:10)+(u.phase||0),moving:!u.attacking&&(!worker||!u.wait),air:!worker&&E.isAir(type)};}
+function finishUnit(u,worker,v,top,w=29){if(!worker||u.hp<u.maxHp)bar(v.x,top,w,u.hp/u.maxHp,clans[u.side].main);}
+function startUnit(v,dy=0,wide=19){ellipse(v.x,v.y+3,wide,4,'#172a2449');ctx.save();ctx.translate(v.x,v.y+dy);}
+function drawCanopyUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,x,y,phase:p}=v,fur='#865d41',skin='#e0b284',edge='#4c3528',accent='#73d6b3',leaf='#6c9b51',step=v.moving?Math.sin(p)*5:0,sw=Math.sin(p)*6,hit=u.attacking?Math.sin(p)*7:0;
+ if(v.air){const bomber=t==='bomber',alt=bomber?126:93,bob=Math.sin(p*.55)*4;startUnit(v,-alt+bob,bomber?28:18);
+  if(bomber){ // Four-leaf canopy hammock, laden with nuts.
+   for(const [cx,cy,r] of [[-24,-18,-1],[24,-18,1]]){poly([[0,-10],[cx*.65,-44],[cx*1.9,-29],[cx*1.45,-10],[cx*.7,0]],leaf,edge,2);line(0,-10,cx*1.35,-27,'#d9dda1',2);line(cx,-14,cx*.45,12,'#90754a',2);}
+   poly([[-21,1],[21,1],[17,20],[-17,20]],'#a47d43',edge,2);for(let j=-1;j<=1;j++)ellipse(j*11,4+(j%2)*3,6,7,'#d2a85a',edge);line(-19,11,19,11,accent,2);ellipse(-16,-6,7,8,fur,edge);ellipse(-12,-6,5,5,skin);
+  }else{ // Two tapered leaves, primate grips central vine.
+   poly([[-37,-12],[-26,-32],[-11,-32],[1,-9],[-12,2]],leaf,edge,2);poly([[1,-9],[18,-35],[35,-18],[28,-3],[5,4]],'#94b96f',edge,2);line(-30,-22,0,-4,'#d7e5a1',2);line(26,-26,2,-4,'#d7e5a1',2);line(0,-10,0,6,'#77533c',2);ellipse(1,5,7,10,fur,edge);ellipse(6,-2,7,7,fur,edge);ellipse(9,-1,5,5,skin);ellipse(10,-2,1.4,1.4,edge);line(-3,7,-12,13,fur,3);line(4,8,7,17,fur,3);ctx.beginPath();ctx.moveTo(-4,9);ctx.bezierCurveTo(-20,20,-25,1,-15,0);ctx.strokeStyle=fur;ctx.lineWidth=3;ctx.stroke();}
+  ctx.restore();finishUnit(u,worker,v,y-alt+bob-(bomber?51:43),bomber?48:34);return;
  }
- else if(!worker){if(heavy){line(12,-22,31,-33,'#5a4130',8);line(22,-29,37,-38,tribal?'#9b7f51':'#a1814e',12);if(tribal)line(27,-32,35,-37,c.light,2);}
- else if(ranged){ctx.strokeStyle=tribal?'#d4b275':'#4a382a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(15,-21,12,-1.4,1.4);ctx.stroke();line(17,-32,17,-10,'#e4d3af',1);line(13,-21,32,-21,c.light,1.5);}
- else if(lancer){line(7,-19,51,-25,'#b38c56',3);poly([[60,-27],[45,-31],[45,-19]],c.light,'#53452e');}
- else if(runner){line(13,-19,25,-23,c.light,3);line(-12,-18,-25,-28,c.light,2);}
- else line(14,-20,29,-38,tribal?'#ddb67d':'#795637',tribal?4:6);}
- ctx.restore();if(u.hp<u.maxHp||!worker)bar(x,y-47*size,24*size,u.hp/u.maxHp,u.side===0?'#71d9ae':'#e07a6a');
+ const heavy=t==='heavy',runner=t==='runner',sc=worker?.76:heavy?1.23:runner?.82:t==='ranged'?.9:1;startUnit(v,v.moving?Math.sin(p*2)*1.6:0,14*sc);ctx.scale(sc,sc);
+ // Deliberate primate anatomy: crouched body, rounded muzzle, large ears and curled tail.
+ ctx.beginPath();ctx.moveTo(-8,-13);ctx.bezierCurveTo(-30,-15,-31,-46,-17,-35);ctx.strokeStyle=fur;ctx.lineWidth=4.5;ctx.lineCap='round';ctx.stroke();
+ line(-7,-12,-11+step,-1,fur,6);line(6,-12,11-step,-1,fur,6);ellipse(0,-20,heavy?14:11,14,fur,edge);ellipse(2,-21,7,10,skin);
+ ellipse(-9,-37,5,6,fur,edge);ellipse(11,-37,5,6,fur,edge);ellipse(2,-37,12,12,fur,edge);ellipse(7,-34,9,8,skin);ellipse(10,-37,2,2,'#201f18');ellipse(13,-31,3,2.5,'#f0c49a');line(-7,-25,-15,-12+sw*.4,fur,5);line(7,-25,17,-16-hit,fur,5);
+ if(worker){round(-22,-25,15,19,4,'#c6ae72',edge);line(-21,-18,-7,-18,'#958150',2);if(u.mode==='back')for(let j=0;j<3;j++)ellipse(-18+j*5,-26,5,4,'#81bd59',edge);}
+ else{line(-8,-29,7,-10,accent,3);switch(t){
+  case 'guard':line(16,-17,27,-35-hit,'#715236',6);ellipse(27,-35-hit,4,6,'#98784d',edge);break;
+  case 'ranged':line(16,-17,24,-29,'#78573c',3);line(24,-29,20,-36,'#78573c',3);line(24,-29,30,-35,'#78573c',3);line(20,-36,15,-27,'#ddd1ae',1.6);line(30,-35,15,-27,'#ddd1ae',1.6);ellipse(15,-27,3,3,'#ba8153',edge);break;
+  case 'heavy':line(12,-19,35,-33-hit,'#715236',13);ellipse(35,-33-hit,8,9,'#b7925b',edge);ellipse(35,-33-hit,4.5,5.5,'#a07944',edge);line(24,-27,30,-39,leaf,3);break;
+  case 'runner':poly([[14,-17],[28,-25],[28,-18],[17,-12]],'#668e4c',edge,1.4);poly([[-15,-18],[-25,-25],[-25,-17],[-14,-12]],'#668e4c',edge);break;
+  case 'lancer':line(10,-19,52,-26,'#9b7546',3.5);poly([[64,-28],[48,-33],[48,-21]],'#d8c99d',edge,1.3);break;
+ }}
+ ctx.restore();finishUnit(u,worker,v,y-51*sc,27*sc);
+}
+function drawClanUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,y,phase:p}=v,skin='#ad7653',skinLight='#d2a47a',edge='#362d25',cloth='#2d6b63',linen='#e2c99a',wood='#a67d47',ink='#4f4740',swing=v.moving?Math.sin(p)*7:0,hit=u.attacking?Math.sin(p)*8:0;
+ if(v.air){const barge=t==='bomber',alt=barge?126:93,bob=Math.sin(p*.48)*4;startUnit(v,-alt+bob,barge?30:21);
+  if(barge){ // Tall round woven balloon over a narrow rigid boat, unlike canopy hammock.
+   ellipse(-3,-30,30,25,'#d4a163',edge);ellipse(-3,-30,20,25,'#e7c08a',edge);ellipse(-3,-30,8,25,'#f1d9a6',ink);line(-29,-29,23,-29,cloth,3);
+   line(-23,-11,-18,7,wood,2);line(17,-11,13,7,wood,2);poly([[-29,6],[29,6],[15,18],[-19,18]],wood,edge,2);line(-25,10,23,10,cloth,4);line(17,4,17,-12,wood,2);poly([[17,-12],[31,-17],[28,-7],[17,-5]],cloth,edge);ellipse(-5,4,5,6,skinLight,edge);round(2,-1,12,9,2,'#8b795e',edge);
+  }else{ // Tall silk diamond kite with asymmetrical tail and a hanging crew frame.
+   poly([[-18,-22],[2,-52],[28,-20],[3,3]],linen,edge,2);poly([[2,-52],[28,-20],[3,3],[2,-20]],cloth,edge);line(-18,-22,28,-20,wood,2);line(2,-50,3,3,wood,2);line(3,3,-9,16,wood,2);line(3,3,16,16,wood,2);line(-12,17,20,17,wood,3);ellipse(4,10,5,6,skinLight,edge);round(-1,14,10,12,2,cloth,edge);line(-18,-22,-24,-6,linen,2);line(-24,-6,-36,1,cloth,3);
+  }
+  ctx.restore();finishUnit(u,worker,v,y-alt+bob-61,barge?48:38);return;
+ }
+ if(t==='heavy'){ // Log ram carried on sturdy wheels, with a masked upright operator.
+  startUnit(v,0,32);for(const xx of [-19,19]){ellipse(xx,-8,9,9,ink,edge);ellipse(xx,-8,5,5,wood,edge);const angle=v.moving?p*.72:0,dx=Math.cos(angle)*5,dy=Math.sin(angle)*5;line(xx-dx,-8-dy,xx+dx,-8+dy,linen,1.5);line(xx+dy,-8-dx,xx-dy,-8+dx,linen,1.5);}
+  poly([[-30,-12],[23,-12],[33,-23],[-25,-23]],wood,edge,2);round(-24,-34,52,15,3,'#ac885b',edge);poly([[28,-37],[42,-29],[28,-21]],'#7b7463',edge,2);line(-13,-34,-13,-19,cloth,5);line(11,-34,11,-19,cloth,5);
+  round(-24,-48,13,18,3,cloth,edge);ellipse(-17,-52,7,9,skin,edge);poly([[-24,-58],[-18,-64],[-10,-58],[-8,-48],[-25,-48]],linen,edge);line(-21,-53,-13,-53,edge,2);line(-11,-43,3,-33,skin,4);ctx.restore();finishUnit(u,worker,v,y-69,48);return;
+ }
+ if(t==='runner'){ // Low four-legged mount, crouching rider with short curved blade.
+  startUnit(v,0,26);const hoof=swing*.8;for(const [xx,ss] of [[-17,1],[-8,-1],[15,1],[23,-1]]){line(xx,-12,xx+hoof*ss,-1,'#584333',4);line(xx+hoof*ss,-1,xx+hoof*ss+4,-1,edge,3);}
+  poly([[-26,-16],[-22,-30],[-4,-32],[12,-25],[22,-21],[31,-23],[36,-16],[23,-9],[-22,-9]],'#a78c69',edge,2);poly([[19,-23],[18,-34],[27,-24]],'#745d40',edge);ellipse(30,-19,2,2,edge);line(34,-16,39,-22,linen,2.5);line(-26,-22,-34,-31,edge,2);
+  poly([[-7,-38],[8,-40],[13,-27],[-9,-27]],cloth,edge,1.6);ellipse(8,-45,7,8,skinLight,edge);poly([[0,-47],[5,-55],[15,-51],[17,-45]],linen,edge);line(10,-36,26,-30,skin,4);poly([[22,-31],[34,-40],[37,-29],[30,-23]],'#d5c4a2',edge);ctx.restore();finishUnit(u,worker,v,y-58,37);return;
+ }
+ const sc=worker?.85:t==='lancer'?1.09:1;startUnit(v,v.moving?Math.sin(p*2)*1.1:0,15);ctx.scale(sc,sc);
+ // Upright two-leg stance, long legs, rectangular torso, no tail/round monkey ears.
+ const far=swing*.85;line(-6,-23,-10+far,-4,ink,6);line(6,-23,12-far,-4,'#644b39',6);line(-10+far,-3,-3+far,-3,edge,4);line(12-far,-3,19-far,-3,edge,4);
+ poly([[-12,-45],[5,-48],[14,-39],[10,-24],[14,-19],[-13,-19],[-9,-28]],worker?linen:cloth,edge,1.7);line(-11,-23,12,-23,wood,4);
+ if(worker){line(-9,-43,4,-24,wood,3);round(-26,-44,18,23,2,'#b49b6f',edge);for(let j=0;j<4;j++)line(-24,-40+j*5,-10,-40+j*5,'#806a47',1.1);if(u.mode==='back')for(let j=0;j<3;j++)ellipse(-23+j*6,-45,5,4,'#d1a54e',edge);}
+ ellipse(3,-54,7,10,skinLight,edge);poly([[-6,-57],[-5,-65],[1,-69],[10,-65],[12,-59],[7,-55],[-5,-55]],worker?'#ead5b4':'#d8c599',edge,1.5);if(!worker){poly([[-6,-57],[10,-58],[11,-48],[3,-44],[-4,-49]],wood,edge,1.2);line(0,-53,8,-53,edge,2.3);}else ellipse(8,-54,1.3,1.3,edge);
+ line(-8,-40,-15,-29+swing*.3,skin,5);line(10,-40,20,-33-hit,skinLight,5);
+ switch(t){
+  case 'guard':poly([[-27,-45],[-9,-48],[-7,-17],[-18,-8],[-28,-20]],'#b78e57',edge,2);poly([[-23,-40],[-12,-42],[-12,-21],[-18,-14],[-24,-21]],cloth,edge);line(19,-33-hit,27,-49-hit,wood,4);poly([[23,-48-hit],[30,-59-hit],[37,-48-hit],[30,-42-hit]],'#e6d9ba',edge,1.5);break;
+  case 'ranged':poly([[-10,-45],[-18,-48],[-24,-35],[-14,-30]],'#b68b55',edge);ctx.beginPath();ctx.moveTo(24,-58);ctx.quadraticCurveTo(48,-36,24,-13);ctx.strokeStyle=wood;ctx.lineWidth=3;ctx.stroke();line(24,-58,15,-36,linen,1.5);line(15,-36,24,-13,linen,1.5);line(15,-36,41,-36,linen,2);poly([[44,-36],[37,-39],[37,-33]],ink);break;
+  case 'lancer':poly([[-10,-46],[-27,-40],[-19,-20],[-13,-27]],linen,edge);line(13,-34,61,-37-hit,wood,4);poly([[73,-38-hit],[59,-45-hit],[61,-36-hit],[57,-31-hit]],'#ded0ae',edge,1.5);break;
+ }
+ ctx.restore();finishUnit(u,worker,v,y-73*sc,32*sc);
+}
+function stoneFacet(points,base,light,edge='#454a4b'){poly(points,base,edge,1.8);const a=points[0],b=points[1],c=points[2];poly([a,b,[(b[0]+c[0])/2,(b[1]+c[1])/2]],light);}
+function drawStoneUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,y,phase:p}=v,slate='#686e73',rock='#9ca59d',light='#d8d9c5',dark='#384446',jade='#81e0d1',step=v.moving?Math.sin(p*.85)*5:0,hit=u.attacking?Math.sin(p)*7:0;
+ const facet=(pts,col=rock,hi=light)=>stoneFacet(pts,col,hi,dark);
+ if(v.air){const bomber=t==='bomber',alt=bomber?126:93,bob=Math.sin(p*.36)*4;startUnit(v,-alt+bob,bomber?30:20);
+  if(bomber){ // Massive suspended stone ring: hexagonal plates and hanging payload.
+   facet([[-37,-7],[-24,-30],[24,-30],[38,-7],[25,3],[-25,3]],slate,light);
+   poly([[-20,-12],[-12,-21],[12,-21],[21,-12],[10,-5],[-10,-5]],'#253e40',jade,2);ellipse(0,-12,10,7,jade,dark);for(const dx of [-23,23]){poly([[dx-7,-4],[dx+7,-4],[dx+10,8],[dx,15],[dx-9,8]],rock,dark);line(dx-5,5,dx+5,5,jade,2);}
+   line(-9,2,-9,16,slate,3);line(9,2,9,16,slate,3);facet([[-13,15],[0,8],[13,15],[8,28],[-8,28]],slate,light);line(-7,18,7,18,jade,2);
+  }else{ // Angular long-beaked carved bird, rigid segmented wings.
+   facet([[-31,-16],[-40,-32],[-12,-26],[0,-12],[-9,1]],slate,light);facet([[0,-12],[18,-38],[37,-42],[22,-16],[8,1]],rock,light);
+   facet([[-12,-7],[0,-20],[19,-14],[27,-6],[14,6],[-12,4]],rock,light);poly([[17,-13],[40,-10],[26,-4]],light,dark);ellipse(16,-10,3,2.5,jade,dark);line(-7,4,-17,12,slate,3);line(-3,4,-5,13,slate,3);
+  }
+  ctx.restore();finishUnit(u,worker,v,y-alt+bob-49,bomber?49:38);return;
+ }
+ startUnit(v,v.moving?Math.sin(p*.8)*1.4:0,t==='heavy'?32:22);
+ if(worker){ // Low stone scarab porter with a cargo platform and four wedge legs.
+  for(const [xx,k] of [[-20,1],[-7,-1],[9,1],[21,-1]])facet([[xx-5,-12],[xx+5,-12],[xx+step*k+6,0],[xx+step*k-4,0]],slate,rock);
+  facet([[-28,-10],[-28,-22],[-12,-32],[16,-32],[29,-19],[27,-10]],rock,light);line(-20,-21,21,-21,jade,2.5);facet([[18,-18],[31,-24],[37,-16],[30,-8],[18,-9]],slate,rock);ellipse(31,-17,2.7,2.5,jade);
+  round(-18,-39,30,12,2,'#a87b45',dark);if(u.mode==='back')for(let j=0;j<3;j++)facet([[-18+j*10,-40],[-13+j*10,-50],[-8+j*10,-40],[-12+j*10,-36]],light,rock);
+  ctx.restore();finishUnit(u,worker,v,y-51,35);return;
+ }
+ if(t==='heavy'){ // Oversized block golem, crushing slab fists, faceted torso.
+  const st=step*.8;for(const [xx,sg] of [[-14,1],[11,-1]])facet([[xx-8,-20],[xx+8,-20],[xx+st*sg+10,-3],[xx+st*sg-8,-3]],slate,rock);
+  facet([[-30,-49],[-12,-61],[19,-57],[32,-43],[19,-18],[-18,-18]],rock,light);facet([[-31,-46],[-16,-39],[-19,-19],[-35,-15],[-40,-29]],slate,rock);facet([[19,-43],[33,-45],[43,-31-hit],[32,-21-hit],[18,-30]],slate,light);facet([[28,-31-hit],[45,-36-hit],[51,-24-hit],[42,-12-hit],[27,-18-hit]],rock,light);
+  facet([[-10,-64],[1,-75],[15,-67],[19,-53],[5,-47],[-10,-54]],slate,rock);line(3,-60,14,-60,jade,4);poly([[-8,-39],[1,-48],[11,-38],[1,-27]],jade,dark,2);ctx.restore();finishUnit(u,worker,v,y-80,50);return;
+ }
+ if(t==='runner'){ // Fast obsidian hound; long angular four-legged outline.
+  for(const [xx,k] of [[-19,1],[-7,-1],[12,1],[24,-1]])facet([[xx-4,-14],[xx+4,-15],[xx+step*k+6,-2],[xx+step*k-1,-2]],slate,rock);
+  facet([[-28,-14],[-18,-32],[8,-35],[23,-23],[25,-13],[-20,-11]],dark,slate);facet([[14,-22],[23,-40],[28,-31],[37,-27],[42,-19],[28,-12],[18,-16]],slate,rock);line(29,-25,36,-24,jade,3);poly([[-25,-17],[-41,-31],[-35,-16],[-23,-7]],slate,dark,1.8);line(-16,-29,7,-31,jade,2);ctx.restore();finishUnit(u,worker,v,y-46,40);return;
+ }
+ if(t==='ranged'){ // Three-legged quartz throwing platform with rotating stone cup.
+  for(const [xx,k] of [[-17,1],[0,-1],[18,1]])facet([[xx-4,-14],[xx+7,-14],[xx+step*k+8,-1],[xx+step*k-3,-1]],slate,rock);
+  facet([[-25,-13],[-23,-32],[-4,-40],[23,-31],[27,-13]],rock,light);poly([[-10,-36],[-15,-55],[-2,-60],[10,-48],[6,-34]],slate,dark,2);line(-4,-50,18,-38-hit,slate,6);facet([[13,-48-hit],[30,-45-hit],[36,-37-hit],[26,-29-hit],[15,-34-hit]],rock,light);ellipse(26,-41-hit,5,5,jade,dark);line(-14,-24,17,-24,jade,3);ctx.restore();finishUnit(u,worker,v,y-66,40);return;
+ }
+ // Flint guard has a single polygonal shield body; Shard lancer has a tall segmented obelisk body.
+ if(t==='guard'){
+  for(const [xx,k] of [[-10,1],[9,-1]])facet([[xx-7,-13],[xx+6,-13],[xx+step*k+10,-1],[xx+step*k-7,-1]],slate,rock);
+  facet([[-25,-40],[-10,-53],[12,-53],[28,-39],[18,-12],[1,-5],[-17,-15]],rock,light);facet([[-8,-48],[0,-59],[13,-52],[15,-41],[-3,-37]],slate,rock);line(3,-48,12,-48,jade,3);poly([[-11,-35],[0,-45],[13,-35],[0,-20]],jade,dark,1.5);facet([[21,-34],[36,-46-hit],[44,-37-hit],[34,-18]],slate,light);
+ }else{
+  for(const [xx,k] of [[-9,1],[11,-1]])facet([[xx-5,-15],[xx+5,-15],[xx+step*k+6,-1],[xx+step*k-6,-1]],slate,rock);
+  facet([[-17,-15],[-15,-45],[-6,-70],[9,-58],[17,-35],[14,-15]],slate,light);facet([[-13,-48],[-6,-70],[6,-68],[15,-51],[6,-40]],rock,light);line(-2,-51,8,-51,jade,3);poly([[-5,-41],[4,-35],[-5,-22]],jade,dark);facet([[8,-37],[23,-37],[25,-26],[10,-20]],rock,light);facet([[19,-33],[68,-37-hit],[79,-32-hit],[62,-25-hit],[19,-26]],light,rock);
+ }
+ ctx.restore();finishUnit(u,worker,v,y-(t==='guard'?65:77),36);
+}
+function drawBriarUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,y,phase:p}=v,bark='#694b36',deep='#3c3d2a',leaf='#608849',lime='#a4bf68',bloom='#b783a0',eye='#f4c969',step=v.moving?Math.sin(p)*6:0;
+ const thorn=(x,y,d=1)=>poly([[x-3,y],[x+5*d,y-11],[x+5,y+3]],lime,deep,1.2);
+ if(v.air){const b=t==='bomber',alt=b?126:93,wave=Math.sin(p*.52)*5;startUnit(v,-alt+wave,b?30:22);ctx.scale(-1,1);
+  if(b){ // Floating seed pod with a radial crown of petals and dangling roots.
+   for(let j=0;j<5;j++){const xx=(j-2)*13;poly([[xx-8,-8],[xx-12,-30-Math.abs(j-2)*5],[xx,-42],[xx+12,-24],[xx+8,-8]],bloom,deep,1.6);}
+   ellipse(0,-4,26,15,leaf,deep);ellipse(0,-9,13,10,eye,deep);for(let j=-2;j<=2;j++)line(j*8,6,j*11+Math.sin(p+j)*4,24,bark,3);ellipse(0,6,9,5,'#ad825d',deep);
+  }else{ // Long leaf-moth with unequal fluttering lobes and narrow abdomen.
+   let f=Math.sin(p)*8;poly([[-4,-8],[-44,-28-f],[-29,4],[-8,8]],leaf,deep,2);poly([[4,-8],[39,-36+f],[28,5],[7,8]],lime,deep,2);line(-39,-24-f,0,-4,bark,1.5);line(33,-30+f,0,-4,bark,1.5);ellipse(0,1,7,20,bark,deep);ellipse(5,-15,8,7,bloom,deep);line(7,-19,13,-30,bark,2);ellipse(10,-17,3,3,eye);}
+  ctx.restore();finishUnit(u,worker,v,y-alt+wave-50,39);return;
+ }
+ startUnit(v,0,t==='heavy'?29:20);ctx.scale(-1,1);
+ if(t==='runner'){ // Slithering thorn-vine; segmented length animated independently.
+  for(let j=0;j<6;j++){const xx=-29+j*12,yy=-9-Math.sin(p*.9-j*.7)*5;ellipse(xx,yy,10,8,j%2?bark:leaf,deep);thorn(xx,yy-5);}
+  poly([[27,-20],[37,-16],[43,-7],[33,-2],[21,-9]],leaf,deep,1.8);ellipse(35,-12,3,3,eye,deep);
+ }else if(t==='heavy'){ // Broad rooted tree brute with branching arms.
+  for(const xx of [-25,-12,13,24]){line(xx*.45,-22,xx+step*.5,-3,bark,8);line(xx+step*.5,-3,xx+step*.5+7,0,deep,4);}
+  poly([[-27,-17],[-21,-48],[-12,-65],[1,-56],[16,-65],[29,-43],[23,-13]],bark,deep,2);for(const [xx,yy] of [[-27,-40],[20,-48],[-10,-61],[16,-58]]){line(xx,yy,xx*1.4,yy-10,bark,7);thorn(xx*1.4,yy-10);}
+  round(2,-47,14,14,4,leaf,deep);ellipse(13,-40,4,4,eye,deep);line(19,-30,37,-20,bark,12);thorn(38,-22);line(-19,-29,-32,-17,bark,9);
+ }else if(t==='lancer'){ // Long thorn-speared bramble walking on bent roots.
+  for(const [xx,k] of [[-14,1],[0,-1],[14,1]]){line(xx,-24,xx+step*k,-12,bark,5);line(xx+step*k,-12,xx+step*k+5,0,bark,4);}
+  poly([[-17,-19],[-13,-47],[4,-58],[17,-35],[15,-19]],leaf,deep,2);line(6,-38,54,-34,bark,6);poly([[67,-35],[51,-43],[54,-34],[50,-27]],lime,deep,1.6);ellipse(8,-44,5,5,eye,deep);thorn(-10,-48);
+ }else if(t==='ranged'){ // Bell-shaped spitting flower with a stalk and two root feet.
+  for(const xx of [-10,10]){line(xx*.4,-21,xx+step*.45,-2,bark,5);}
+  line(0,-5,-3,-32,bark,8);poly([[-15,-21],[-26,-36],[-7,-31]],leaf,deep);poly([[4,-25],[25,-35],[14,-18]],lime,deep);ellipse(6,-36,19,12,bloom,deep);ellipse(20,-36,12,10,leaf,deep);ellipse(26,-36,7,6,deep,eye);ellipse(12,-42,3,3,eye,deep);
+ }else{ // Bud-worker / thorn-stag guarding colony; distinct from round spores.
+  for(const [xx,k] of [[-19,1],[-8,-1],[10,1],[20,-1]]){line(xx,-13,xx+step*k,-3,bark,4);line(xx+step*k,-3,xx+step*k+4,0,deep,3);}
+  poly([[-28,-13],[-23,-27],[-4,-35],[16,-27],[25,-13]],leaf,deep,1.7);poly([[13,-23],[23,-36],[32,-34],[36,-22],[24,-13]],bark,deep,1.5);ellipse(29,-26,3.3,3.3,eye,deep);
+  if(worker){ellipse(-9,-33,14,12,bloom,deep);if(u.mode==='back')ellipse(-9,-36,7,8,eye,deep);}
+  else {line(21,-34,14,-51,bark,4);line(29,-35,37,-50,bark,4);thorn(14,-47,-1);thorn(37,-46);thorn(-18,-29);}
+ }
+ ctx.restore();finishUnit(u,worker,v,y-(t==='heavy'?76:t==='lancer'?68:t==='guard'?61:56),t==='heavy'?47:35);
+}
+function drawCrystalUnit(u,worker=false){
+ const v=unitPose(u,worker),{type:t,y,phase:p}=v,shell='#696f97',pale='#cfc5f1',purple='#9b86ce',deep='#413952',glow='#ffc3f1',step=v.moving?Math.sin(p*.95)*6:0;
+ const facet=(pts,col=shell,hi=pale)=>stoneFacet(pts,col,hi,deep);
+ if(v.air){const big=t==='bomber',alt=big?126:93,wave=Math.sin(p*.44)*5;startUnit(v,-alt+wave,big?32:18);ctx.scale(-1,1);
+  if(big){ // Multi-crystal orb with separated satellites — no wings.
+   facet([[-28,-7],[-16,-35],[13,-35],[30,-7],[16,18],[-15,18]],shell,pale);poly([[-12,-8],[0,-23],[13,-8],[0,8]],glow,deep,2);for(const [j,dx] of [[0,-39],[1,37]]){let dy=-12+Math.sin(p*.5+j*3)*6;facet([[dx-9,dy],[dx,dy-15],[dx+10,dy],[dx,dy+14]],purple,pale);line(dx*.75,dy,dx*.45,-7,glow,1.7);}
+   facet([[-10,22],[0,13],[10,22],[0,34]],purple,pale);
+  }else{ // Narrow spinning prism dart with two slanted crystal fins.
+   facet([[-26,-4],[-12,-19],[10,-13],[29,-3],[8,11],[-13,12]],shell,pale);facet([[-12,-11],[-20,-39],[3,-23],[8,-12]],purple,pale);facet([[-6,7],[-20,25],[7,18],[16,5]],purple,pale);poly([[16,-9],[32,-3],[15,5]],glow,deep,1.7);line(-15,-3,11,-3,glow,2);
+  }
+  ctx.restore();finishUnit(u,worker,v,y-alt+wave-47,big?51:38);return;
+ }
+ startUnit(v,0,t==='heavy'?29:20);ctx.scale(-1,1);
+ if(t==='runner'){ // Spinning spiked crystal wheel, completely unlike plant vine or fungus.
+  ctx.save();ctx.translate(0,-22);ctx.rotate(v.moving?p*.8:0);for(let j=0;j<6;j++){ctx.save();ctx.rotate(j*Math.PI/3);facet([[-5,-11],[0,-24],[7,-11]],purple,pale);ctx.restore();}facet([[-18,0],[-9,-16],[10,-16],[19,0],[9,16],[-9,16]],shell,pale);ellipse(0,0,7,7,glow,deep);ctx.restore();finishUnitAfter(51,37);
+ }else if(t==='heavy'){ // Hulking mineral pillar with segmented claw arms.
+  for(const [xx,k] of [[-17,1],[17,-1]])facet([[xx-8,-25],[xx+8,-25],[xx+step*k+12,-2],[xx+step*k-8,-2]],shell,purple);
+  facet([[-30,-46],[-14,-57],[12,-57],[32,-42],[22,-15],[-24,-15]],shell,pale);facet([[-14,-54],[-11,-76],[5,-83],[20,-65],[15,-46]],purple,pale);poly([[-13,-36],[0,-50],[15,-36],[0,-20]],glow,deep,2);
+  facet([[-30,-38],[-43,-30],[-39,-11],[-23,-13],[-22,-29]],purple,pale);facet([[22,-38],[43,-32],[48,-16],[30,-11],[24,-23]],purple,pale);line(2,-63,12,-63,glow,3);finishUnitAfter(88,47);
+ }else if(t==='ranged'){ // Low prism cannon, three spiky feet and glowing aperture.
+  for(const xx of [-19,0,17])facet([[xx-5,-13],[xx+6,-13],[xx+step*.5+8,0],[xx-6+step*.5,0]],shell,purple);facet([[-27,-13],[-18,-37],[0,-51],[18,-36],[25,-13]],shell,pale);facet([[-1,-38],[22,-44],[38,-33],[28,-20],[4,-21]],purple,pale);poly([[26,-38],[37,-33],[27,-25],[22,-31]],glow,deep,1.4);finishUnitAfter(58,39);
+ }else if(t==='lancer'){ // Needle crystal on three angular struts.
+  for(const [xx,k] of [[-16,1],[0,-1],[16,1]])facet([[xx-5,-21],[xx+6,-21],[xx+step*k+9,0],[xx+step*k-4,0]],shell,pale);
+  facet([[-16,-21],[-14,-52],[0,-72],[18,-44],[14,-22]],purple,pale);facet([[5,-44],[36,-48],[67,-38],[32,-31],[9,-34]],shell,pale);poly([[39,-44],[67,-38],[41,-33]],glow,deep,1.5);finishUnitAfter(79,40);
+ }else{ // Geometric eight-foot cluster with distinct worker cargo or crystal blades.
+  for(const [xx,k] of [[-24,1],[-12,-1],[8,1],[22,-1]])facet([[xx-4,-13],[xx+6,-13],[xx+step*k+7,0],[xx+step*k-5,0]],shell,purple);
+  facet([[-27,-11],[-19,-34],[-1,-42],[19,-34],[27,-11]],shell,pale);facet([[13,-24],[27,-33],[38,-24],[30,-13],[19,-12]],purple,pale);ellipse(30,-24,4,3,glow,deep);
+  if(worker){facet([[-16,-37],[-7,-53],[8,-37],[0,-26]],purple,pale);if(u.mode==='back')facet([[-22,-40],[-17,-57],[-11,-40],[-16,-32]],pale,purple);}
+  else{facet([[-25,-26],[-31,-47],[-13,-37],[-6,-24]],purple,pale);facet([[13,-26],[33,-48],[39,-29],[26,-17]],purple,pale);poly([[-6,-30],[0,-37],[6,-30],[0,-21]],glow,deep);}
+  finishUnitAfter(worker?59:54,36);
+ }
+ function finishUnitAfter(top=32,w=37){ctx.restore();finishUnit(u,worker,v,y-top,w);}
+}
+function drawBattleUnit(u,worker=false){
+ const e=worker?s.sides[u.side].era:u.era;
+ if(u.side===0){[drawCanopyUnit,drawClanUnit,drawStoneUnit][e]?.(u,worker);}
+ else{[drawColonyUnit,drawBriarUnit,drawCrystalUnit][e]?.(u,worker);}
 }
 function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
  // Layered terrain: original painterly jungle edge, distant terraces and winding trail.
@@ -321,8 +477,8 @@ function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale
  for(let i=0;i<Math.ceil(E.W/37)+1;i++){let x=i*37+seeded(i)*19;if(x<camera-100||x>camera+view+100)continue;let y=229+seeded(i+90)*12;if(i%3!==1)drawTree(x,y,.45+seeded(i+120)*.53,i);for(let j=0;j<2;j++){let bx=x+j*13;poly([[bx,367],[bx-6,357],[bx,360],[bx+5,350],[bx+4,367]],i%2?'#68864e':'#476d42');}ellipse(x+10,327+seeded(i+33)*35,5+seeded(i)*9,2,'#7e7957a5');}
  for(let i=0;i<2;i++){if(s.sides[i].era===2){const x=E.baseX(i);for(let k=0;k<16;k++){const bx=x-400+k*49,by=301+seeded(k+73)*19;if(bx<camera-45||bx>camera+view+45)continue;poly([[bx-13,by],[bx-10,by-8],[bx+3,by-10],[bx+14,by-3],[bx+11,by]],'#9d9985','#646c5d',1);}}if(i===1){const x=E.baseX(i),a=colonyPalette[s.sides[1].era];for(let k=0;k<10;k++){let bx=x-350+k*64,by=312+seeded(k+83)*18;if(bx<camera-50||bx>camera+view+50)continue;ctx.save();ctx.translate(bx,by);if(s.sides[1].era===2)colonyCrystal(0,0,25+seeded(k)*35,9,a);else{line(0,0,0,-24,a.dark,4);ellipse(0,-23,13,6,a.spine,a.dark);ellipse(-4,-23,3,3,a.light);}ctx.restore();}}for(let j=0;j<3;j++)drawGrove(i,j);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&!E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);drawHQ(i);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&E.slotRow(j))drawBuilding(i,j,s.sides[i].buildings[j]);}
  for(let i=0;i<2;i++)s.sides[i].mounts.forEach((m,j)=>drawFieldTurret(i,j,m));
- for(const w of s.workers)if(w.x>camera-40&&w.x<camera+view+40)drawMonkey(w,true);
- for(const u of [...s.units].sort((a,b)=>a.lane-b.lane))if(u.x>camera-50&&u.x<camera+view+50)drawMonkey(u);
+ for(const w of s.workers)if(w.x>camera-80&&w.x<camera+view+80)drawBattleUnit(w,true);
+ for(const u of [...s.units].sort((a,b)=>a.lane-b.lane))if(u.x>camera-90&&u.x<camera+view+90)drawBattleUnit(u);
  for(const f of s.effects){if(f.kind==='specialZone'){if(f.x+f.radius<camera||f.x-f.radius>camera+view)continue;const a=E.specialData(f.side,f.era),t=1-f.life/f.total;ctx.globalAlpha=Math.max(0,1-t);ellipse(f.x,333,f.radius*(.4+.6*t),23+24*t,a.color+'55',a.color);for(let k=0;k<13;k++){const q=f.x+(seeded(k+f.era*39)*2-1)*f.radius,yy=184+Math.min(1,t*2)*143;line(q-9,yy-34,q,yy,a.color,3);ellipse(q,yy,5+f.era*2,7,a.color);if(t>.5)ellipse(q,335,12+16*t,5,a.color);}ctx.globalAlpha=1;continue;}if(Math.max(f.x,f.fromX)<camera-50||Math.min(f.x,f.fromX)>camera+view+50)continue;let t=1-f.life/f.total,sy=f.sourceHeavyAir?212:f.sourceAir?221:f.sourceTower?247:320,ey=f.targetHeavyAir?212:f.targetAir?222:f.targetTower?265:320,px=f.fromX+(f.x-f.fromX)*t,py=sy+(ey-sy)*t-(f.kind==='blast'?60:22)*4*t*(1-t);ctx.globalAlpha=Math.min(1,f.life*6);if(f.kind==='strike'){ellipse(f.x,ey,7+t*4,3+t*3,'#fff2ae');}else{let q=Math.max(0,t-.12);line(f.fromX+(f.x-f.fromX)*q,sy+(ey-sy)*q-(f.kind==='blast'?60:22)*4*q*(1-q),px,py,f.kind==='blast'?'#ffc17a':'#fcf0bb',f.kind==='blast'?4:2);ellipse(px,py,f.kind==='blast'?5:3,f.kind==='blast'?5:2,'#fff3c3');if(t>.72)ellipse(f.x,ey,5+t*8,5+t*5,'#fff2ae');}ctx.globalAlpha=1}
 
  ctx.restore();
