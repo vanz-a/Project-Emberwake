@@ -176,3 +176,6 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 .special-receipt{display:flex;flex-direction:column;gap:4px;border:1px solid #62988a;background:#203b3b;color:#bce7da;border-radius:8px;padding:7px;margin:7px 0;font-size:12px}.special-receipt span{font-size:11px;line-height:1.35}
 @media(orientation:portrait){#field{flex-direction:column}#field>.panel{flex:0 0 45%;min-height:0;max-height:46%;width:100%;border-left:0;border-top:1px solid #687985;padding:8px}#field>.panel .panel-header{top:-8px;margin:-8px -8px 7px;padding:5px 8px}#field.command-open .era-chip{left:6px;top:6px}#field.command-open .era-chip small{font-size:9px}#field>.panel .shop-grid{grid-auto-rows:222px}}
 @media(max-height:420px) and (orientation:landscape){#field>.panel{flex-basis:clamp(225px,40%,390px);padding:8px}#field>.panel .panel-header{top:-8px;margin:-8px -8px 7px;padding:4px 8px}#field>.panel .shop-grid{grid-auto-rows:226px}.cast-confirm button{min-height:38px}}
+
+:root[data-era="4"]{--trim:#efc76b;--trim-dim:#64513c}
+.era-badge.renaissance{color:#f0cf8d;border-color:#b08b52;background:#544031}

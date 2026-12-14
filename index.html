@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17242e"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Project Emberwake – V0.5.2</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.5.2">
+<title>Project Emberwake – V0.6.0</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="emberwake-release" content="0.6.0">
 <style id="emberwake-styles">
 :root{color-scheme:dark;--ink:#f4ead9;--muted:#b8c9bf;--green:#71dcc2;--gold:#ffce85;--red:#ee8776;--panel:#152827;--line:#36504b;--bg:#0c1918;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);overscroll-behavior:none}button,select{font:inherit}button{color:var(--ink);cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#233932;border-radius:9px;font-weight:700;min-height:44px}button:active{filter:brightness(1.22);transform:translateY(1px)}button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed;transform:none}#game{display:flex;flex-direction:column;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);position:relative;background:#142522}.hud{flex:none;display:flex;align-items:stretch;gap:12px;padding:7px 12px 8px;background:#10201f;border-bottom:1px solid #40514a;box-shadow:0 4px 13px #06121080;z-index:2}.brand{display:flex;align-items:center;gap:8px;min-width:140px}.brand strong,.brand small{display:block}.brand strong{letter-spacing:1px;font-size:14px}.brand small{font-size:10px;letter-spacing:1px;color:#91aa9d}.mark{font-weight:1000;letter-spacing:-4px;font-style:italic;font-size:28px;color:#d9e9e1;border:1px solid #668079;border-radius:8px;padding:2px 8px 2px 3px;line-height:36px}.mark span{color:#cb594e}.metrics{display:flex;flex:1;align-items:stretch;gap:7px;justify-content:center}.metric{min-width:65px;flex:1;max-width:130px;padding:2px 7px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #314640}.metric>span{font-size:10px;letter-spacing:.75px;font-weight:750;color:var(--muted);white-space:nowrap}.metric strong{font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.supply strong{color:var(--gold)}.research strong{color:#95d8e6}.health strong{color:#72ddbd}.enemy strong{color:#f18a78}.micro{margin-top:3px;height:4px;width:100%;background:#38413c;border-radius:5px;overflow:hidden}.micro i{display:block;width:100%;height:100%;background:#65d0ac}.enemy .micro i{background:#eb806d}.timebox{display:flex;gap:5px;align-items:center}.timebox strong{font-size:14px;font-variant-numeric:tabular-nums}.compact{min-height:35px;min-width:38px;padding:0 7px;white-space:nowrap}#field{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#5c8581}#battle{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#battle:active{cursor:grabbing}.era-chip{position:absolute;top:9px;left:10px;display:flex;flex-direction:column;gap:0;background:#10201ee0;border:1px solid #b4c8a56b;border-radius:7px;padding:6px 10px;pointer-events:none;box-shadow:0 4px 15px #07110c40}.era-chip span{font-size:10px;font-weight:800;letter-spacing:1.1px;color:var(--gold)}.era-chip strong{font-size:15px;letter-spacing:1.4px}.era-chip small{font-size:11px;color:#d4bcb0}.map-wrap{position:absolute;top:9px;right:10px;width:min(30%,225px);pointer-events:auto;text-align:center}.map-wrap canvas{width:100%;height:29px;display:block;background:#10201ee9;border:1px solid #b4c8a56b;border-radius:6px;touch-action:none;cursor:pointer}.map-caption{font-size:9px;font-weight:800;letter-spacing:.9px;color:white;text-shadow:0 1px 2px #132d28}.view-tools{position:absolute;bottom:9px;left:10px;display:flex;gap:5px}.view-tools button{min-width:39px;min-height:38px;background:#142724de;font-size:12px;padding:3px 7px;border-color:#7a96877a;box-shadow:0 2px 6px #14272480}.view-tools button[data-zoom]{font-size:20px}.tip{position:absolute;bottom:9px;right:10px;max-width:min(48%,360px);background:#10221ce8;border:1px solid #b8d1a771;border-radius:9px;padding:7px 34px 7px 10px;color:#f1ede0;box-shadow:0 3px 7px #0004;font-size:12px;line-height:1.35}.tip-title{display:block;font-size:9px;color:#9bdec7;letter-spacing:1.3px;font-weight:800}#dismissTip{position:absolute;right:5px;top:5px;min-height:27px;min-width:26px;background:none;border:0;font-size:19px}.toast{position:absolute;left:50%;transform:translateX(-50%);top:7px;max-width:45%;padding:7px 12px;background:#13251fe8;border:1px solid #d2b17b;border-radius:8px;text-align:center;font-size:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}.toast.show{opacity:1}.dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px 10px 8px;background:#10201f;border-top:1px solid #40514a;flex:none;z-index:3}.dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;letter-spacing:.2px;background:linear-gradient(#29473d,#1b332c);border-color:#466d5f}.dock button span{font-size:22px;color:#d0e2c2}.dock button b{font-size:14px}.dock button.active{background:#52674b;border-color:#ffd38e;color:#ffe1ad}.dock button small{font-size:10px;color:#a3efca}.dock #rally{border-color:#8b6c47}.dock #rally span{color:#ffd68a}.panel{position:absolute;right:8px;top:50px;bottom:7px;width:min(420px,49%);background:#142826f5;border:1px solid #6a9180;border-radius:12px;box-shadow:0 8px 24px #061811a0;z-index:5;overflow:auto;overscroll-behavior:contain;padding:12px;scrollbar-width:thin}.panel[hidden],.overlay[hidden],.tip[hidden]{display:none}.panel-header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;z-index:1;background:#142826;padding:4px 0 8px}.panel-header h2{font-size:18px;margin:0;color:#f6e1b6;letter-spacing:.3px}.close{width:34px;min-height:34px;background:#30453c;font-size:20px}.panel p{font-size:13px;color:#c1d1c8;line-height:1.4;margin:5px 0 10px}.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}.slot{min-height:44px;font-size:11px;line-height:1.2;padding:5px 3px;border-radius:6px}.slot.selected{border-color:#ffc47c;background:#45543a;color:#ffe3b9}.slot small{display:block;color:#a7cebf;font-size:10px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.action-card{display:flex;flex-direction:column;text-align:left;gap:2px;padding:8px;border:1px solid #45645a;background:#233c34;border-radius:7px;min-width:0;min-height:56px}.action-card strong{font-size:13px;color:#f8efd9}.action-card span{font-size:11px;color:#c7d6c7;line-height:1.2}.action-card em{font-size:12px;color:#ffd183;font-style:normal;font-weight:800}.action-card.selected{border-color:#84d9b5;background:#395848}.detail{background:#203a32;border:1px solid #42665a;border-radius:8px;padding:10px;margin:6px 0}.detail h3{margin:0 0 3px;font-size:15px;color:#ffe0a9}.detail p{margin:4px 0 9px}.detail button,.wide{width:100%;margin-top:5px}.rowbuttons{display:flex;gap:5px}.rowbuttons button{flex:1;font-size:12px;padding:5px 8px}.objective{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:7px 0;font-size:13px}.progress{height:8px;background:#0b1915;border-radius:10px;overflow:hidden;margin-bottom:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#65be92,#dfc079);border-radius:10px}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.timeline div{font-size:10px;padding:6px 3px;border:1px solid #506359;border-radius:6px;text-align:center;color:#bccac0;line-height:1.3}.timeline div.current{border-color:#e7bc78;background:#455840;color:#ffe7be;font-weight:800}.timeline small{display:block;font-weight:800}.timeline div.future{opacity:.6}.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:10;padding:16px;background:radial-gradient(ellipse at 15% 34%,#31534cb0,transparent 70%),linear-gradient(105deg,#0a201ae8,#172525ed);backdrop-filter:blur(6px)}.intro{max-width:850px;width:100%;display:grid;grid-template-columns:1.45fr 1fr;gap:24px;padding:26px;background:linear-gradient(160deg,#203b32f7,#0f2220f9 68%);border:1px solid #83b29a70;border-radius:18px;box-shadow:0 18px 55px #050f0ab0;max-height:100%;overflow:auto}.eyebrow{font-size:11px;letter-spacing:1.7px;color:#92c9b1;font-weight:800;margin-bottom:14px}.title-line{font-size:12px;font-weight:800;letter-spacing:5px;color:#eac18c}.intro h1{font-size:clamp(32px,6vw,62px);font-weight:950;letter-spacing:-2.2px;line-height:.96;margin:5px 0 13px;color:#f4ead3;text-shadow:0 4px #162420}.intro h1 span{color:#ec806a}.intro p{font-size:14px;line-height:1.55;margin:0 0 12px;color:#c8d9cb}.era-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.era-badge{font-weight:800;letter-spacing:.65px;font-size:11px;color:#bdf1bb;padding:7px 9px;background:#31583d;border:1px solid #689e66;border-radius:5px}.era-badge.alt{color:#f8d19f;background:#5d4931;border-color:#ad8b60}.separator{color:#92a897}.intro .sub{font-size:11px;margin-top:9px;color:#a1b7ab}.intro-right{display:flex;justify-content:center;flex-direction:column;gap:9px;border-left:1px solid #446259;padding-left:22px}.intro-right label{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#a7c9b8}.intro-right select{appearance:none;border:1px solid #507164;background:#233b32;color:#f4ead9;border-radius:8px;padding:11px 12px;min-height:44px;width:100%;font-weight:800;background-image:linear-gradient(45deg,transparent 50%,#b8d2bf 50%),linear-gradient(135deg,#b8d2bf 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}.primary{font-weight:900;background:linear-gradient(#f8cf90,#d8a961);color:#25291b;border-color:#ffe1ac;letter-spacing:.5px}.secondary{background:#263f36;border-color:#779789;color:#e5eade;font-size:12px;letter-spacing:.8px}.small,.phone-note{font-size:11px;line-height:1.4;color:#a8c2b3}.phone-note{color:#d9ccaf}.dialog{z-index:12}.modal{width:min(420px,100%);max-height:100%;overflow:auto;padding:18px;background:#1b342c;border:1px solid #86b8a0;border-radius:13px;box-shadow:0 15px 40px #0009}.modal h2{margin:0 0 8px;font-size:25px}.modal p{font-size:14px;line-height:1.45;color:#c8d9cb}.modal button{margin-top:6px;width:100%}.dialog .outcome{font-size:32px;color:#ffd390;margin:0}.credits{font-size:10px;color:#94b5a6}.danger{border-color:#af7161;background:#422f2a;color:#ffd3c2}
 @media(max-width:720px){.hud{gap:5px;padding:5px 7px}.brand{min-width:88px;gap:4px}.brand strong{font-size:10px;letter-spacing:.4px}.brand small{font-size:8px;letter-spacing:.2px}.mark{font-size:20px;letter-spacing:-3px;line-height:28px;padding:0 5px 0 2px}.metrics{gap:1px}.metric{min-width:0;padding:2px 4px}.metric>span{font-size:9px;letter-spacing:.1px}.metric strong{font-size:15px}.timebox{gap:3px}.timebox strong{font-size:11px}.compact{min-width:31px;min-height:34px;padding:1px 5px;font-size:12px}.dock{gap:4px;padding:5px 6px}.dock button{gap:4px;min-height:44px}.dock button span{font-size:19px}.dock button b{font-size:12px}.dock button small{font-size:9px}.panel{width:min(360px,55%)}}
@@ -184,13 +184,16 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 @media(orientation:portrait){#field{flex-direction:column}#field>.panel{flex:0 0 45%;min-height:0;max-height:46%;width:100%;border-left:0;border-top:1px solid #687985;padding:8px}#field>.panel .panel-header{top:-8px;margin:-8px -8px 7px;padding:5px 8px}#field.command-open .era-chip{left:6px;top:6px}#field.command-open .era-chip small{font-size:9px}#field>.panel .shop-grid{grid-auto-rows:222px}}
 @media(max-height:420px) and (orientation:landscape){#field>.panel{flex-basis:clamp(225px,40%,390px);padding:8px}#field>.panel .panel-header{top:-8px;margin:-8px -8px 7px;padding:4px 8px}#field>.panel .shop-grid{grid-auto-rows:226px}.cast-confirm button{min-height:38px}}
 
+:root[data-era="4"]{--trim:#efc76b;--trim-dim:#64513c}
+.era-badge.renaissance{color:#f0cf8d;border-color:#b08b52;background:#544031}
+
 </style>
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=052" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=060" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
 <main id="game">
   <header class="hud">
-    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.5.2</small></div></div>
+    <div class="brand"><span class="mark">V<span>A</span></span><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.6.0</small></div></div>
     <div class="metrics">
       <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
       <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
@@ -223,22 +226,22 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
   </nav>
   <div id="overlay" class="overlay">
     <article class="intro">
-      <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">MONKEYS</span><span class="separator">—</span><span class="era-badge alt">TRIBAL</span><span class="separator">—</span><span class="era-badge stone">STONE</span><span class="separator">—</span><span class="era-badge pirate">PIRATE</span></div><p class="sub">Four playable eras. Eight planned.</p></div>
-      <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option value="Easy">Easy · 10–20 min</option><option value="Normal" selected>Normal · 15–30 min</option><option value="Hard">Hard · 20–45 min</option><option value="Extreme">Extreme · 30–60 min</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
+      <div class="intro-left"><div class="eyebrow">VANZ-A GAME DESIGN</div><h1>EMBERWAKE<span>.</span></h1><p>Command a growing civilization across a living battlefield. Gather supplies, build your settlement, and lead automatic armies through the ages against the Thornveil Colony.</p><div class="era-row"><span class="era-badge">MONKEYS</span><span class="separator">—</span><span class="era-badge alt">TRIBAL</span><span class="separator">—</span><span class="era-badge stone">STONE</span><span class="separator">—</span><span class="era-badge pirate">PIRATE</span><span class="separator">—</span><span class="era-badge renaissance">RENAISSANCE</span></div><p class="sub">Five playable eras. Eight planned.</p></div>
+      <div class="intro-right"><label for="difficulty">BATTLE DIFFICULTY</label><select id="difficulty"><option value="Easy">Easy · 13–25 min</option><option value="Normal" selected>Normal · 19–38 min</option><option value="Hard">Hard · 25–56 min</option><option value="Extreme">Extreme · 38–75 min</option></select><button id="newGame" class="primary">START SKIRMISH</button><button id="resumeGame" class="secondary" disabled>RESUME SAVED BATTLE</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Best played in landscape. Portrait is supported.</div></div>
     </article>
   </div>
   <div id="dialog" class="overlay dialog" hidden><article class="modal"><div id="dialogBody"></div></article></div>
 </main><script id="emberwake-engine">
-/* Project Emberwake V0.5.2 — original VANZ-A strategy simulation */
+/* Project Emberwake V0.6.0 — original VANZ-A strategy simulation */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const W=3740, PLOTS=6, BASE_HP=2400, VERSION=15, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
-// Match-length targets are for the current four playable eras, at 1× simulation speed.
+const W=3740, PLOTS=6, BASE_HP=2400, VERSION=16, TRANSITION_SECONDS=10, ERA_NAMES=['Monkeys','Tribal','Stone','Pirate','Renaissance','Steampunk','Modern','Future'];
+// Match-length targets are for the current five playable eras, at 1× simulation speed.
 const DIFFICULTY={
- Easy:{income:.84,production:1.16,damage:.86,playerIncome:0.87,target:[10,20],rivalCap:12},
- Normal:{income:1,production:1,damage:1,playerIncome:.52,target:[15,30],rivalCap:18},
- Hard:{income:1.16,production:.76,damage:1.07,playerIncome:.44,target:[20,45],rivalCap:25},
- Extreme:{income:1.3,production:.68,damage:1.17,playerIncome:0.32,target:[30,60],rivalCap:26}
+ Easy:{income:.84,production:1.16,damage:.86,playerIncome:0.87,target:[13,25],rivalCap:12},
+ Normal:{income:1,production:1,damage:1,playerIncome:.52,target:[19,38],rivalCap:18},
+ Hard:{income:1.16,production:.76,damage:1.07,playerIncome:.44,target:[25,56],rivalCap:25},
+ Extreme:{income:1.3,production:.68,damage:1.17,playerIncome:0.32,target:[38,75],rivalCap:26}
 };
 function difficultyName(name){return name==='Casual'?'Easy':name==='Brutal'?'Extreme':name;}
 const NODES=[{name:'Sheltered Grove',distance:310,yield:38},{name:'Amber Clearing',distance:580,yield:83},{name:'Wild Canopy',distance:950,yield:150}];
@@ -254,14 +257,14 @@ const GIANT_CATALOG=[
  {name:'Nova Titan',building:'Nova Assembly',speed:30,range:144,rate:1.44}
 ].map((d,e)=>({...d,cost:GIANT_COSTS[e]}));
 const BUILDINGS={
- gather:{name:['Forager Den','Supply Hall','Granary Court','Cargo Wharf'],icon:'🍃',cost:115,description:'Train resource gatherers. Power improves carry yield; Respawn Speed increases worker count and replacement speed.'},
- camp:{name:['Branch Lodge','Shield Lodge','Flint Barracks','Cutlass Quarters'],icon:'🏕',cost:95,role:'guard',period:12,localCap:4,description:'Automatically fields light melee fighters.'},
- perch:{name:['Seed Perch','Bow Pavilion','Sling Terrace','Gun Deck'],icon:'🏹',cost:135,role:'ranged',period:16,localCap:3,description:'Automatically fields light ranged fighters.'},
- works:{name:['Log Den','Siege Workshop','Boulder Foundry','Cannon Carriage Yard'],icon:'🪵',cost:190,role:'heavy',period:23,localCap:3,description:'Automatically fields heavy attackers.'},
- trail:{name:['Vine Track','Raider Yard','Obsidian Yard','Rigging School'],icon:'⚡',cost:130,role:'runner',period:13,localCap:3,description:'Swift skirmishers counter ranged fighters.'},
- pike:{name:['Spine Nursery','Pike Hall','Quartz Pike Hall','Harpoon Forge'],icon:'⚔',cost:245,role:'lancer',period:18,localCap:3,description:'Long pikes counter heavy attackers.'},
- glide:{name:['Canopy Launch','Kite Loft','Cliff Glider Roost','Wind Skiff Pier'],icon:'🪁',cost:195,role:'glider',period:24,localCap:2,description:'Flying fighters intercept ground and airborne enemies.'},
- aerie:{name:['Nutdrop Roost','Banner Hangar','Slate Airworks','Cloud Corsair Dock'],icon:'🪽',cost:265,role:'bomber',period:29,localCap:2,description:'Heavy airborne siege units attack ground targets and headquarters.'},
+ gather:{name:['Forager Den','Supply Hall','Granary Court','Cargo Wharf','Merchant Exchange'],icon:'🍃',cost:115,description:'Train resource gatherers. Power improves carry yield; Respawn Speed increases worker count and replacement speed.'},
+ camp:{name:['Branch Lodge','Shield Lodge','Flint Barracks','Cutlass Quarters','Sword Academy'],icon:'🏕',cost:95,role:'guard',period:12,localCap:4,description:'Automatically fields light melee fighters.'},
+ perch:{name:['Seed Perch','Bow Pavilion','Sling Terrace','Gun Deck','Arquebus Hall'],icon:'🏹',cost:135,role:'ranged',period:16,localCap:3,description:'Automatically fields light ranged fighters.'},
+ works:{name:['Log Den','Siege Workshop','Boulder Foundry','Cannon Carriage Yard','Siege Atelier'],icon:'🪵',cost:190,role:'heavy',period:23,localCap:3,description:'Automatically fields heavy attackers.'},
+ trail:{name:['Vine Track','Raider Yard','Obsidian Yard','Rigging School','Fencing Court'],icon:'⚡',cost:130,role:'runner',period:13,localCap:3,description:'Swift skirmishers counter ranged fighters.'},
+ pike:{name:['Spine Nursery','Pike Hall','Quartz Pike Hall','Harpoon Forge','Halberd Armory'],icon:'⚔',cost:245,role:'lancer',period:18,localCap:3,description:'Long pikes counter heavy attackers.'},
+ glide:{name:['Canopy Launch','Kite Loft','Cliff Glider Roost','Wind Skiff Pier','Wingwright Loft'],icon:'🪁',cost:195,role:'glider',period:24,localCap:2,description:'Flying fighters intercept ground and airborne enemies.'},
+ aerie:{name:['Nutdrop Roost','Banner Hangar','Slate Airworks','Cloud Corsair Dock','Aerostat Workshop'],icon:'🪽',cost:265,role:'bomber',period:29,localCap:2,description:'Heavy airborne siege units attack ground targets and headquarters.'},
  giant:{name:GIANT_CATALOG.map(d=>d.building),icon:'♜',cost:GIANT_COSTS[0],role:'giant',period:60,localCap:1,description:'One giant at a time. Replacement training begins after defeat. Strong siege attacker; vulnerable to pike fighters.'}
 };
 const TYPES=['guard','ranged','heavy','runner','lancer','glider','bomber'];
@@ -271,13 +274,14 @@ const BUILD_TIER={tier1:['gather','camp','perch','works'],tier2:['trail','pike',
 const FORCE_TIER={tier1:['worker','guard','ranged','heavy'],tier2:['runner','lancer','glider','bomber','giant']};
 function getBuildingData(type,era=0){if(type==='giant')return GIANT_CATALOG[era]?{...BUILDINGS.giant,cost:GIANT_COSTS[era]}:null;return Object.hasOwn(BUILDINGS,type)?BUILDINGS[type]:null;}
 function forceTypes(tier,era){return FORCE_TIER[tier]||[];}
-const WORKER_NAMES=['Canopy Forager','Clan Forager','Stone Porter','Dockhand'];
+const WORKER_NAMES=['Canopy Forager','Clan Forager','Stone Porter','Dockhand','Guild Porter'];
 const ROLE_LABELS={worker:'Resource gatherer',guard:'Light melee',ranged:'Light ranged',heavy:'Heavy unit',runner:'Specialist melee',lancer:'Anti-heavy specialist',glider:'Light flying specialist',bomber:'Heavy flying specialist',giant:'Giant siege unit'};
 const SPECIALTY=[
  {runner:'Canopy ambusher · +80% damage vs ranged',lancer:'Thorn spear · +75% damage vs heavy',glider:'Canopy scout · airborne interceptor',bomber:'Nut-drop siege glider · +30% damage vs HQ'},
  {runner:'Trail raider · +65% damage vs ranged',lancer:'Phalanx sentinel · +90% damage vs heavy',glider:'Woven skycraft · airborne interceptor',bomber:'Banner siege craft · +35% damage vs HQ'},
  {runner:'Obsidian skirmisher · +65% damage vs ranged',lancer:'Shard spear · +75% damage vs heavy',glider:'Cliff interceptor · +25% damage vs aircraft',bomber:'Slate payload craft · +45% damage vs HQ'},
- {runner:'Rigging runner · +65% damage vs ranged',lancer:'Harpoon team · +90% damage vs heavy',glider:'Wind skiff · +35% damage vs aircraft',bomber:'Cloud corsair · +50% damage vs HQ'}
+ {runner:'Rigging runner · +65% damage vs ranged',lancer:'Harpoon team · +90% damage vs heavy',glider:'Wind skiff · +35% damage vs aircraft',bomber:'Cloud corsair · +50% damage vs HQ'},
+ {runner:'Rapier duelist · +65% damage vs ranged',lancer:'Halberd marshal · +90% damage vs heavy',glider:'Clockwing scout · +35% damage vs aircraft',bomber:'Bombard kite · +55% damage vs HQ'}
 ];
 function getBuildingTier(type){return Object.keys(BUILD_TIER).find(t=>BUILD_TIER[t].includes(type))||'tier1';}
 function roleDescription(type,era){return SPECIALTY[era]?.[type]||ROLES[type]||ROLE_LABELS[type]||'';}
@@ -291,7 +295,8 @@ const TACTICS=[
  {name:'Canopy Surge',description:'Seeds rain down on the nearest enemy formation, including aircraft (100 damage per target). 14s: +35% troop speed and +25% damage.',cost:0,strike:100,radius:170,air:true,duration:14,cooldown:75,movement:1.35,damage:1.25,color:'#b9ed6a'},
  {name:'Clan Standard',description:'A ground shockwave (175 damage per target). Heal troops for 25% of maximum HP; 15s: +30% damage and 25% resistance.',cost:0,strike:175,radius:220,air:false,duration:15,cooldown:75,heal:.25,damage:1.3,resist:.75,color:'#f4bc6a'},
  {name:'Stoneguard',description:'Boulderfall (240 ground damage per target). 16s: troops and HQ take 35% less damage.',cost:0,strike:240,radius:260,air:false,duration:16,cooldown:85,resist:.65,hqResist:.65,color:'#c5c9df'},
- {name:'Tempest Broadside',description:'A cannon barrage (320 ground damage per target). 18s: troops move 25% faster and deal 40% more damage.',cost:0,strike:320,radius:305,air:false,duration:18,cooldown:95,movement:1.25,damage:1.4,color:'#ffba72'}
+ {name:'Tempest Broadside',description:'A cannon barrage (320 ground damage per target). 18s: troops move 25% faster and deal 40% more damage.',cost:0,strike:320,radius:305,air:false,duration:18,cooldown:95,movement:1.25,damage:1.4,color:'#ffba72'},
+ {name:'Gilded Salvo',description:'A coordinated bombardment hits ground and air (400 damage per target). Heal troops for 15% of maximum HP; 20s: +35% damage and 25% resistance.',cost:0,strike:400,radius:345,air:true,duration:20,cooldown:105,heal:.15,damage:1.35,resist:.75,color:'#f3c765'}
 ];
 // Shared progression is lifetime research earned; spending cannot rewind either side.
 // The rival's points always equal 17/20 of the player's earned total.
@@ -324,7 +329,8 @@ const TROOPS=[
  {guard:{name:'Branch Scrapper',hp:78,damage:13,range:27,rate:1.15,speed:38,cost:75},ranged:{name:'Seed Flinger',hp:48,damage:10,range:155,rate:1.5,speed:32,cost:85},heavy:{name:'Log Bruiser',hp:158,damage:25,range:34,rate:1.8,speed:27,cost:120},runner:{name:'Vine Runner',hp:56,damage:12,range:24,rate:.8,speed:64,cost:80},lancer:{name:'Spine Piker',hp:86,damage:20,range:54,rate:1.4,speed:33,cost:100},glider:{name:'Canopy Glider',hp:65,damage:16,range:125,rate:1.55,speed:48,cost:135},bomber:{name:'Nut Dropper',hp:105,damage:28,range:120,rate:2.3,speed:35,cost:168}},
  {guard:{name:'Crest Guard',hp:124,damage:20,range:34,rate:1.05,speed:40,cost:95},ranged:{name:'Reedbow Scout',hp:76,damage:17,range:175,rate:1.35,speed:35,cost:115},heavy:{name:'Totem Hauler',hp:225,damage:39,range:48,rate:1.65,speed:28,cost:150},runner:{name:'Trail Raider',hp:87,damage:18,range:28,rate:.75,speed:68,cost:100},lancer:{name:'Pike Sentinel',hp:130,damage:30,range:61,rate:1.3,speed:35,cost:125},glider:{name:'Woven Skycraft',hp:96,damage:24,range:145,rate:1.4,speed:51,cost:160},bomber:{name:'Banner Sky Barge',hp:154,damage:42,range:133,rate:2.2,speed:38,cost:210}},
  {guard:{name:'Flint Bulwark',hp:177,damage:30,range:37,rate:1.05,speed:42,cost:135},ranged:{name:'Quartz Slinger',hp:108,damage:26,range:195,rate:1.35,speed:36,cost:150},heavy:{name:'Boulder Breaker',hp:318,damage:58,range:50,rate:1.7,speed:29,cost:205},runner:{name:'Obsidian Streak',hp:122,damage:27,range:31,rate:.73,speed:73,cost:145},lancer:{name:'Shard Lancer',hp:182,damage:44,range:69,rate:1.3,speed:37,cost:170},glider:{name:'Cliff Sail',hp:137,damage:34,range:163,rate:1.42,speed:54,cost:215},bomber:{name:'Slate Wing',hp:215,damage:64,range:148,rate:2.1,speed:41,cost:287}},
- {guard:{name:'Deckblade',hp:395,damage:30,range:43,rate:.98,speed:44,cost:165},ranged:{name:'Deckshot',hp:340,damage:26,range:225,rate:1.18,speed:39,cost:180},heavy:{name:'Gun Carriage',hp:430,damage:36,range:102,rate:1.58,speed:30,cost:240},runner:{name:'Rigging Runner',hp:350,damage:28,range:37,rate:.67,speed:77,cost:210},lancer:{name:'Harpoon Team',hp:410,damage:33,range:110,rate:1.22,speed:39,cost:310},glider:{name:'Wind Skiff',hp:360,damage:29,range:182,rate:1.28,speed:59,cost:260},bomber:{name:'Cloud Corsair',hp:425,damage:36,range:170,rate:1.92,speed:44,cost:335}}
+ {guard:{name:'Deckblade',hp:395,damage:30,range:43,rate:.98,speed:44,cost:165},ranged:{name:'Deckshot',hp:340,damage:26,range:225,rate:1.18,speed:39,cost:180},heavy:{name:'Gun Carriage',hp:430,damage:36,range:102,rate:1.58,speed:30,cost:240},runner:{name:'Rigging Runner',hp:350,damage:28,range:37,rate:.67,speed:77,cost:210},lancer:{name:'Harpoon Team',hp:410,damage:33,range:110,rate:1.22,speed:39,cost:310},glider:{name:'Wind Skiff',hp:360,damage:29,range:182,rate:1.28,speed:59,cost:260},bomber:{name:'Cloud Corsair',hp:425,damage:36,range:170,rate:1.92,speed:44,cost:335}},
+ {guard:{name:'Gilt Swordsman',range:47,rate:.93,speed:46,cost:198},ranged:{name:'Guild Marksman',range:242,rate:1.13,speed:41,cost:216},heavy:{name:'Siege Testudo',range:115,rate:1.5,speed:32,cost:288},runner:{name:'Rapier Duelist',range:40,rate:.64,speed:80,cost:1},lancer:{name:'Halberd Marshal',range:118,rate:1.18,speed:41,cost:1},glider:{name:'Clockwing Scout',range:199,rate:1.24,speed:62,cost:1},bomber:{name:'Bombard Kite',range:180,rate:1.84,speed:46,cost:1}}
 ];
 // Premium specialist training: compare with the closest standard Tier 1 role.
 for(const t of TROOPS){t.runner.cost=Math.round(t.guard.cost*1.35);t.lancer.cost=Math.round(t.heavy.cost*1.30);t.glider.cost=Math.round(t.ranged.cost*1.45);t.bomber.cost=Math.round(t.heavy.cost*1.4);}
@@ -359,7 +365,7 @@ const RIVAL_TROOPS={
 for(let e=0;e<TROOPS.length;e++)for(const t of TYPES){TROOPS[e][t].hp=RIVAL_TROOPS[t].hp*playerStrengthMultiplier(e);TROOPS[e][t].damage=RIVAL_TROOPS[t].damage*playerStrengthMultiplier(e);}
 const RIVAL_WORKER='Nectar Skitter';
 const RIVAL_PRODUCTION={guard:.96,ranged:.92,heavy:1.14,runner:.78,lancer:1.05,glider:.92,bomber:1.08};
-const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:1500,research:450,kills:12},{supply:3200,research:950,kills:36},{supply:5500,research:1200,kills:65}];
+const PLAYABLE_ERAS=TROOPS.length, ERA_REQUIREMENTS=[{supply:1500,research:450,kills:12},{supply:3200,research:950,kills:36},{supply:5500,research:1200,kills:65},{supply:9000,research:1700,kills:100}];
 function eraRequirement(era){return ERA_REQUIREMENTS[era]||null;}
 const SPECIAL_COST_FRACTION=.25;
 function specialCost(era){const r=eraRequirement(era)||eraRequirement(era-1);return r?Math.round(r.research*SPECIAL_COST_FRACTION):null;}
@@ -382,11 +388,12 @@ const TURRETS=[
  {repeater:{name:'Seed Repeater',icon:'🌰',cost:175,damage:12,range:270,rate:.78,hp:400,air:true,desc:'Fast shots · ground and air'},ballista:{name:'Branch Ballista',icon:'🏹',cost:240,damage:34,range:410,rate:2.1,hp:470,desc:'Long-range ground bolts'},lobber:{name:'Bramble Lobber',icon:'🪨',cost:275,damage:23,range:330,rate:2.6,hp:450,splash:64,desc:'Ground splash damage'}},
  {repeater:{name:'Reed Dart Rack',icon:'🎯',cost:210,damage:19,range:295,rate:.72,hp:510,air:true,desc:'Quick darts · ground and air'},ballista:{name:'Timber Bolt',icon:'🏹',cost:290,damage:55,range:445,rate:1.95,hp:590,desc:'Piercing long-range ground shots'},lobber:{name:'Clay Sling',icon:'🏺',cost:330,damage:38,range:365,rate:2.45,hp:560,splash:78,desc:'Clay bursts · wider ground splash'}},
  {repeater:{name:'Flint Repeater',icon:'🎯',cost:250,damage:26,range:320,rate:.66,hp:650,air:true,desc:'Rapid flint shards · ground and air'},ballista:{name:'Obsidian Bolt',icon:'🏹',cost:345,damage:78,range:480,rate:1.85,hp:750,desc:'Heavy long-range ground bolts'},lobber:{name:'Basalt Mortar',icon:'🪨',cost:390,damage:54,range:400,rate:2.25,hp:710,splash:92,desc:'Basalt bursts · broad ground splash'}},
- {repeater:{name:'Swivel Gun',icon:'⚙',cost:295,damage:10,range:345,rate:.60,hp:3900,air:true,desc:'Rapid swivel shot · ground and air'},ballista:{name:'Long Nine',icon:'⚓',cost:405,damage:10,range:515,rate:1.06,hp:4000,desc:'Long-range cannon · ground targets'},lobber:{name:'Deck Mortar',icon:'💣',cost:455,damage:10,range:430,rate:1.35,hp:4000,splash:105,desc:'Arcing shell · broad ground splash'}}
+ {repeater:{name:'Swivel Gun',icon:'⚙',cost:295,damage:10,range:345,rate:.60,hp:3900,air:true,desc:'Rapid swivel shot · ground and air'},ballista:{name:'Long Nine',icon:'⚓',cost:405,damage:10,range:515,rate:1.06,hp:4000,desc:'Long-range cannon · ground targets'},lobber:{name:'Deck Mortar',icon:'💣',cost:455,damage:10,range:430,rate:1.35,hp:4000,splash:105,desc:'Arcing shell · broad ground splash'}},
+ {repeater:{name:'Volley Organ',icon:'♜',cost:355,damage:150,range:374,rate:.50,hp:4680,air:true,desc:'Rapid multi-barrel fire · ground and air'},ballista:{name:'Bronze Culverin',icon:'✦',cost:486,damage:150,range:550,rate:.8833,hp:4800,desc:'Long-range ground cannon'},lobber:{name:'Gilded Bombard',icon:'●',cost:546,damage:150,range:465,rate:1.125,hp:4800,splash:126,desc:'Siege shells · broad ground splash'}}
 ];
 const TURRET_HP_STEP=500, TURRET_DAMAGE=150;
-const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800],[3900,4000,4000]];
-const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45],[.60,1.06,1.35]];
+const TURRET_HP=[[3000,3300,3200],[3300,3650,3500],[3600,4000,3800],[3900,4000,4000],[4680,4800,4800]];
+const TURRET_RATE=[[.78,1.35,1.65],[.72,1.25,1.55],[.66,1.15,1.45],[.60,1.06,1.35],[.50,1.06/1.2,1.35/1.2]];
 for(let e=0;e<TURRETS.length;e++)for(const [j,t] of ['repeater','ballista','lobber'].entries()){const d=TURRETS[e][t];d.hp=TURRET_HP[e][j];d.damage=TURRET_DAMAGE;d.rate=TURRET_RATE[e][j];}
 function turretStats(type,era,level=1){const d=turretData(type,era);if(!d)return null;return{...d,hp:d.hp+TURRET_HP_STEP*(level-1),range:d.range+14*(level-1),rate:d.rate/Math.pow(1.09,level-1)};}
 function turretData(type,era){return Object.hasOwn(TURRETS[era]||{},type)?TURRETS[era][type]:null;}
@@ -517,8 +524,8 @@ function upgradeBuilding(s,i,slot,track){
 }
 function productionPeriod(s,i,b,level=i===0?trainingOf(b):b.level){const d=getBuildingData(b.type,s.sides[i].era);return d?.role?d.period*(i===0?PRODUCTION_FACTOR[trainValue(level,'respawn')-1]:RIVAL_PRODUCTION_FACTOR[clamp(level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-rivalGrowth(s)*.17)*(1-lostRivalTurrets(s)*.05)):0;}
 function canTarget(a,b){return !isAir(b.type)||a.type==='ranged'||a.type==='glider';}
-function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&b==='giant')return 2.5;if(a==='lancer'&&b==='heavy')return era===1||era===3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era===3?1.35:1.25;return 1;}
-function attackMultiplier(u,target,isHQ=false){const turret=target.invested!==undefined&&target.side!==undefined;return (u.side===0&&turret&&(u.type==='heavy'||u.type==='bomber')?2:1)*(u.type==='giant'&&(isHQ||target.fixed||target.invested!==undefined&&target.side!==undefined)?1.5:1)*counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50][u.era]??1.30):1);}
+function counterMultiplier(a,b,era){if(a==='ranged'&&isAir(b))return 1.7;if(a==='runner'&&b==='ranged')return era===0?1.8:1.65;if(a==='lancer'&&b==='giant')return 2.5;if(a==='lancer'&&b==='heavy')return era===1||era>=3?1.9:1.75;if(a==='glider'&&era>=2&&isAir(b))return era>=3?1.35:1.25;return 1;}
+function attackMultiplier(u,target,isHQ=false){const turret=target.invested!==undefined&&target.side!==undefined;return (u.side===0&&turret&&(u.type==='heavy'||u.type==='bomber')?2:1)*(u.type==='giant'&&(isHQ||target.fixed||target.invested!==undefined&&target.side!==undefined)?1.5:1)*counterMultiplier(u.type,target.type,u.era)*(u.type==='bomber'&&isHQ?([1.30,1.35,1.45,1.50,1.55][u.era]??1.30):1);}
 function targetScore(u,v,d){return d/u.range-(counterMultiplier(u.type,v.type,u.era)>1?.56:0);}
 function setTarget(s,i,target){if(s.result||!Number.isInteger(target)||target<0||target>=NODES.length)return false;s.sides[i].target=target;if(i===0)event(s,'Foragers routed to '+NODES[target].name+'.');return true;}
 function canEvolve(s,i){const p=s.sides[i],r=eraRequirement(p.era);return !!(i===0&&!s.result&&r&&p.transition<=0&&p.supply>=r.supply&&p.research>=r.research&&p.kills>=r.kills);}
@@ -637,7 +644,7 @@ function step(s,dt){
   if(!target&&dist>u.range+25){for(const w of s.workers)if(w.side!==u.side&&w.hp>0&&Math.abs(w.x-u.x)<u.range*.9){target=w;break;}}
   const baseDistance=Math.abs(baseX(1-u.side)-u.x);
   if(!target&&baseDistance<=u.range+28&&dist>u.range+20)target=enemy;
-  if(target){u.attacking=true;if(u.shot<=0){hit(s,u,target,u.damage*attackMultiplier(u,target,target===enemy)*(u.type==='heavy'&&(target===enemy)?1.35:1)*tacticModifier(p,'damage')*(u.side===1?dd.damage:1),target.mode?'worker':u.side===0&&u.era===3&&u.type==='heavy'?'blast':(u.type==='ranged'||isAir(u.type)||u.side===0&&u.era===3&&u.type==='lancer')?'bolt':'strike');u.shot=u.rate;}}
+  if(target){u.attacking=true;if(u.shot<=0){hit(s,u,target,u.damage*attackMultiplier(u,target,target===enemy)*(u.type==='heavy'&&(target===enemy)?1.35:1)*tacticModifier(p,'damage')*(u.side===1?dd.damage:1),target.mode?'worker':u.side===0&&u.era>=3&&u.type==='heavy'?'blast':(u.type==='ranged'||isAir(u.type)||u.side===0&&u.era>=3&&u.type==='lancer')?'bolt':'strike');u.shot=u.rate;}}
   else {
    let stop=near&&dist<Math.max(13,u.range*.75);
    if(!stop){u.x=clamp(u.x+dir*u.speed*tacticModifier(p,'movement')*dt,18,W-18);}
@@ -653,7 +660,7 @@ function snapshot(s){return JSON.stringify({...s,effects:[]});}
 function restore(raw){try{
  const s=typeof raw==='string'?JSON.parse(raw):JSON.parse(JSON.stringify(raw));
  if(s)s.difficulty=difficultyName(s.difficulty);
- if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,VERSION].includes(s.version)||!Array.isArray(s.sides)||s.sides.length!==2||!Array.isArray(s.units)||!Array.isArray(s.workers)||!Number.isFinite(s.time)||!DIFFICULTY[s.difficulty]||!s.sides.every(p=>Number.isFinite(p.hp)&&Number.isFinite(p.supply)&&Number.isFinite(p.research)&&Number.isInteger(p.era)&&p.era>=0&&p.era<(s.version<5?2:s.version<11?3:s.version<16?4:PLAYABLE_ERAS)&&Array.isArray(p.buildings)&&(s.version<3?p.buildings.length===8:s.version===3?p.buildings.length===12:[6,8,12].includes(p.buildings.length))&&p.buildings.every(b=>!b||!!getBuildingData(b.type,p.era)||(s.version<6&&Object.hasOwn(LEGACY_BUILD_COST,b.type)))))return null;
  if(s.version<3){
   const shift=s.version===1?660:240;
   for(const u of s.units)u.x+=shift;for(const w of s.workers)w.x+=shift;
@@ -731,7 +738,7 @@ function restore(raw){try{
   for(const u of s.units.filter(u=>u.side===1))applyUnitStats(s,u,u.level??1);
   applyWorkerStats(s,1);
  }
- if(s.version<11){for(const p of s.sides){if(!Array.isArray(p.specialCooldowns)||![3,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);}}
+ if(s.version<11){for(const p of s.sides){if(!Array.isArray(p.specialCooldowns)||![3,4,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);}}
  if(s.version<12)refreshCombatStrength(s);
  if(s.sides[1].buildings.some(b=>b?.type==='giant')||s.units.some(u=>u.type==='giant'&&(u.side!==0||u.era!==s.sides[0].era))||s.sides[0].buildings.filter(b=>b?.type==='giant').length>1||s.units.filter(u=>u.type==='giant'&&u.hp>0).length>1)return null;
  if(s.version<14){
@@ -749,6 +756,13 @@ function restore(raw){try{
   for(const b of q.buildings){if(!b||b.type==='gather')continue;const d=getBuildingData(b.type,q.era);if(!d?.role||!Number.isFinite(b.progress))continue;
    const prev=d.period*OLD_RIVAL_PRODUCTION_FACTOR[clamp(b.level,1,3)-1]*DIFFICULTY[s.difficulty].production*(RIVAL_PRODUCTION[d.role]||1)*(1-g*.10);
    b.progress=Math.min(productionPeriod(s,1,b),b.progress*productionPeriod(s,1,b)/prev);
+  }
+ }
+ if(s.version<16){
+  // Preserve all unlocked attacks and remaining cooldowns; only append the new era.
+  for(const p of s.sides){
+   if(!Array.isArray(p.specialCooldowns)||![4,PLAYABLE_ERAS].includes(p.specialCooldowns.length))return null;
+   while(p.specialCooldowns.length<PLAYABLE_ERAS)p.specialCooldowns.push(0);
   }
  }
  s.version=VERSION;
@@ -879,9 +893,9 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(p.lastEvolution&&p.lastEvolution.era===p.era){const e=p.lastEvolution;html+='<div class="defense-note"><strong>Last evolution</strong><div>'+e.sold+' buildings sold · +'+e.refund.toLocaleString('en-US')+' supplies credited</div><div>'+e.troops+' troops and '+e.workers+' foragers retired.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s.':'')+'</div></div>';}
   const r=E.eraRequirement(p.era);
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
-  else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Renaissance and later eras will arrive in future versions.</p></div>';
+  else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Steampunk, Modern and Future will arrive in later versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length (4 eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.5.2 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.0 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  return '<div class="panel-header"><h2>'+t+'</h2><button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'')+html;
 }
 function isArmyPanel(name){return ['build','gather'].includes(name);}
@@ -971,7 +985,7 @@ function drawMount(i,j,m,c,era){
  if(m.type){for(let k=0;k<m.level;k++)ellipse(-13+k*9,5,2.5,2.5,c.light);}
  ctx.restore();
 }
-function drawFieldTurret(i,j,m){if(!m||m.hp<=0||m.x<camera-80||m.x>camera+view+80)return;const p=s.sides[i],c=clans[i];ctx.save();ctx.translate(m.x,312);ellipse(0,5,36,9,'#21382c55');if(i===1){drawColonyTurret(m);bar(0,-112,55,m.hp/m.maxHp,c.main);nameplate(E.factionTurretName(i,m.type,p.era)+' · FIXED',0,18,c.light,'#352746dc',9);ctx.restore();return;}if(p.era===3){drawPirateTurret(m);}else if(p.era===2){masonry(-23,-42,46,42,'#9d9b8b','#414942',3);masonry(-28,-45,56,8,'#b4ad99','#4d5149',1);}else{poly([[-27,0],[-20,-45],[20,-45],[27,0]],p.era===1?'#98744d':'#705437','#483d2a',2);line(-23,0,18,-44,'#caa776',3);line(23,0,-18,-44,'#caa776',3);round(-30,-7,60,8,3,'#7c7952','#4a4830');}if(p.era!==3)drawMount(i,j,m,c,p.era);bar(0,-126,55,m.hp/m.maxHp,c.main);nameplate(E.mountName(m.type,p.era)+' '+m.level,0,18,c.light,'#19322cde',9);if(i===0&&openPanel==='defense'&&j===selectedMount){ctx.strokeStyle='#ffe4a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,4,34,10,0,0,6.283);ctx.stroke();}ctx.restore();}
+function drawFieldTurret(i,j,m){if(!m||m.hp<=0||m.x<camera-80||m.x>camera+view+80)return;const p=s.sides[i],c=clans[i];ctx.save();ctx.translate(m.x,312);ellipse(0,5,36,9,'#21382c55');if(i===1){drawColonyTurret(m);bar(0,-112,55,m.hp/m.maxHp,c.main);nameplate(E.factionTurretName(i,m.type,p.era)+' · FIXED',0,18,c.light,'#352746dc',9);ctx.restore();return;}if(p.era===4){drawRenTurret(m);}else if(p.era===3){drawPirateTurret(m);}else if(p.era===2){masonry(-23,-42,46,42,'#9d9b8b','#414942',3);masonry(-28,-45,56,8,'#b4ad99','#4d5149',1);}else{poly([[-27,0],[-20,-45],[20,-45],[27,0]],p.era===1?'#98744d':'#705437','#483d2a',2);line(-23,0,18,-44,'#caa776',3);line(23,0,-18,-44,'#caa776',3);round(-30,-7,60,8,3,'#7c7952','#4a4830');}if(p.era<3)drawMount(i,j,m,c,p.era);bar(0,-126,55,m.hp/m.maxHp,c.main);nameplate(E.mountName(m.type,p.era)+' '+m.level,0,18,c.light,'#19322cde',9);if(i===0&&openPanel==='defense'&&j===selectedMount){ctx.strokeStyle='#ffe4a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,4,34,10,0,0,6.283);ctx.stroke();}ctx.restore();}
 function masonry(x,y,w,h,color='#a49d89',edge='#4d5149',rows=3){
  round(x,y,w,h,3,color,edge);
  for(let j=1;j<rows;j++){let yy=y+j*h/rows;line(x+3,yy,x+w-3,yy,'#65695e',1.1);}
@@ -1049,6 +1063,176 @@ function drawColonyUnit(u,worker=false){const e=0,a=colonyPalette[0],y=worker?27
  }
  ctx.restore();if(!paintingPortrait&&(!worker||u.hp<u.maxHp))bar(x,fly?y-(bomber?161:147):y-48*size,28*size,u.hp/u.maxHp,'#d3a2eb');
 }
+// Renaissance: ivory masonry, hammered brass, vermilion tile, silk and canvas.
+// Original articulated characters, buildings and early mechanical flight silhouettes.
+const renInk='#352d36',renCream='#ead8b4',renTile='#aa584c',renTrim='#c9953e',renRed='#803b50',renBlue='#36536a',renMetal='#9eafb3',renTeal='#73d6b3',renWood='#876347';
+function renArch(x,y,w,h,fill='#453946',edge=renInk){
+ ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+w/2);ctx.quadraticCurveTo(x,y,x+w/2,y);ctx.quadraticCurveTo(x+w,y,x+w,y+w/2);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fillStyle=material(fill,x,y,w,h);ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1.4;ctx.stroke();
+}
+function renColumn(x,y,h,w=10){
+ round(x-w/2,y-h,w,h,1,renCream,renInk);line(x-2,y-h+4,x-2,y-4,'#fff0d2',1.3);round(x-w*.7,y-h-3,w*1.4,5,1,renTrim,renInk);round(x-w*.7,y-5,w*1.4,5,1,'#cdb891',renInk);
+}
+function renRoof(x,y,w,h){poly([[x-w/2,y],[x-w*.38,y-h],[x+w*.38,y-h],[x+w/2,y]],renTile,renInk,1.7);for(let j=-3;j<=3;j++)line(x+j*w/8,y-1,x+j*w*.095,y-h+2,'#edab866f',1.3);line(x-w/2+1,y,x+w/2-1,y,renTrim,2.5);}
+function renDome(x,y,w,h){
+ ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.bezierCurveTo(x-w*.5,y-h*.7,x-w*.18,y-h,x,y-h);ctx.bezierCurveTo(x+w*.2,y-h,x+w*.5,y-h*.7,x+w*.5,y);ctx.closePath();ctx.fillStyle=material(renTile,x-w/2,y-h,w,h);ctx.fill();ctx.strokeStyle=renInk;ctx.lineWidth=1.8;ctx.stroke();
+ for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(x+j*w*.19,y);ctx.quadraticCurveTo(x+j*w*.17,y-h*.72,x,y-h);ctx.strokeStyle='#e5ab82';ctx.lineWidth=1.1;ctx.stroke();}
+ round(x-w*.53,y-2,w*1.06,5,1,renTrim,renInk);round(x-4,y-h-9,8,9,1,renCream,renInk);ellipse(x,y-h-10,4,4,renTrim,renInk);
+}
+function renWheel(x,y,r){
+ ellipse(x,y,r,r,renWood,renInk);ellipse(x,y,r*.76,r*.76,'#3b3541',renTrim);for(let j=0;j<8;j++){let a=j*Math.PI/4;line(x,y,x+Math.cos(a)*r*.80,y+Math.sin(a)*r*.80,renTrim,1.8);}ellipse(x,y,r*.24,r*.24,renTrim,renInk);
+}
+function renBanner(x,y,h=27){line(x,y,x,y-h,renTrim,2.5);poly([[x,y-h],[x+22,y-h+3],[x+18,y-h+12],[x+24,y-h+18],[x,y-h+16]],renRed,renInk,1);poly([[x+7,y-h+6],[x+12,y-h+9],[x+7,y-h+12],[x+3,y-h+9]],renCream);}
+function renFacade(w,h){round(-w/2,-h,w,h,2,'#daba90',renInk);line(-w/2+2,-h+5,w/2-2,-h+5,renCream,2);for(let y=-h+15;y<0;y+=13)line(-w/2+2,y,w/2-2,y,'#9d785c65',1);}
+function renGun(x,y,len=39,angle=-.12,bore=7){ctx.save();ctx.translate(x,y);ctx.rotate(angle);round(-12,-bore/2,len+12,bore,2,'#977341',renInk);round(len-5,-bore/2-2,7,bore+4,2,'#d7af59',renInk);line(-10,-bore/2+2,len-4,-bore/2+2,'#f4db91',1.5);for(const a of [-6,8,len-11])line(a,-bore/2,a,bore/2,renTrim,2);ctx.restore();}
+function drawRenHQ(){
+ renFacade(158,53);
+ for(const x of [-57,-29,0,29,57]){renColumn(x,0,47,9);if(x!==0)renArch(x-7,-39,14,27,'#4b5860',renInk);}
+ renArch(-17,-43,34,43,'#3b3844',renTrim);line(-20,-8,20,-8,renCream,2);
+ round(-81,-58,162,9,2,renCream,renInk);renFacade(106,97);
+ for(const x of [-36,-12,12,36]){renArch(x-8,-84,16,25,renBlue,renTrim);renColumn(x-11,-57,34,6);}
+ round(-56,-102,112,9,2,renCream,renInk);renDome(0,-100,89,63);
+ for(const x of [-72,72]){round(x-11,-105,22,50,2,renCream,renInk);renArch(x-5,-98,10,23,'#4e5861',renTrim);renDome(x,-105,32,24);}
+ for(const x of [-64,64])renBanner(x,-58,26);
+ for(let i=-3;i<=3;i++)ellipse(i*18,-54,1.6,1.6,renTrim,renInk);
+ poly([[-31,-3],[-23,-10],[23,-10],[31,-3]],renCream,renInk,1);
+}
+function drawRenFacility(type){
+ const hall=(w=68,h=46)=>{renFacade(w,h);renColumn(-w/2+7,0,h-3,7);renColumn(w/2-7,0,h-3,7);renRoof(0,-h,w+12,20);};
+ if(type==='gather'){
+  hall(75,39);for(const x of [-21,0,21])renArch(x-7,-33,14,32,'#71604c',renTrim);
+  for(const x of [-29,-11,7,24]){round(x-6,-12,12,11,2,renWood,renInk);line(x-5,-8,x+5,-8,renTrim,1.7);ellipse(x,-13,5,2.5,'#c7a068',renInk);}
+ }else if(type==='camp'){
+  hall(66,53);renArch(-12,-37,24,37,renBlue,renTrim);for(const x of [-22,22])renBanner(x,-40,24);poly([[-11,-46],[0,-58],[11,-46],[0,-36]],renRed,renTrim);line(-4,-51,5,-41,renCream,2);
+ }else if(type==='perch'){
+  hall(79,54);for(const x of [-23,0,23]){renArch(x-8,-46,16,28,'#383b49',renTrim);renGun(x,-33,15,-.13,4);}
+  line(-33,-20,33,-20,renCream,2);
+ }else if(type==='works'){
+  renFacade(81,42);renColumn(-34,0,53,11);renColumn(34,0,53,11);renRoof(0,-54,88,18);renArch(-24,-39,48,39,'#393741',renTrim);
+  renWheel(-16,-10,10);renWheel(17,-10,10);renGun(-18,-24,42,-.09,9);line(0,-52,0,-29,renTrim,2);
+ }else if(type==='trail'){
+  hall(72,32);renColumn(-30,-32,47,7);renColumn(30,-32,47,7);renRoof(0,-79,75,14);renBanner(23,-37,35);
+  for(const x of [-13,13]){line(x,-18,x+15,-56,renMetal,2.5);ellipse(x,-19,5,3,renTrim,renInk);}
+ }else if(type==='pike'){
+  hall(67,48);renArch(-17,-33,34,33,renBlue,renTrim);
+  for(let j=0;j<4;j++){const x=-29+j*16;line(x,0,x+11,-66,renWood,3);poly([[x+11,-77],[x+4,-66],[x+10,-62],[x+19,-69]],renMetal,renInk,1);}
+ }else if(type==='glide'){
+  renFacade(65,24);for(const x of [-31,31])renColumn(x,-20,48,9);renRoof(0,-68,81,19);
+  const yy=-46;poly([[-41,yy+12],[-23,yy-13],[0,yy-6],[22,yy-17],[40,yy+10],[12,yy+4],[0,yy+10],[-12,yy+4]],renCream,renInk,1.6);
+  for(let j=-1;j<=1;j++)line(0,yy+10,j*21,yy-10,renWood,1.7);renWheel(0,-25,7);
+ }else if(type==='aerie'){
+  renFacade(83,42);for(const x of [-32,32])renColumn(x,0,61,8);renRoof(0,-64,93,18);
+  ellipse(0,-48,27,15,renRed,renTrim);for(const x of [-14,0,14])line(x,-61,x*.6,-34,renCream,1.5);line(-19,-37,-9,-19,renWood,2);line(19,-37,9,-19,renWood,2);round(-16,-24,32,17,3,renWood,renTrim);renGun(6,-18,23,-.22,5);
+ }else if(type==='giant'){
+  renFacade(94,59);for(const x of [-39,39])renColumn(x,0,89,12);
+  renRoof(0,-89,108,24);renArch(-37,-72,74,72,'#3a3943',renTrim);
+  renWheel(-23,-11,12);renWheel(23,-11,12);
+  ellipse(0,-32,37,29,renWood,renTrim);for(let j=-2;j<=2;j++)line(j*9,-55,j*14,-10,renTrim,2.6);
+  round(-13,-46,26,20,3,renMetal,renInk);renGun(12,-31,30,0,9);renBanner(40,-62,32);
+ }
+}
+function drawRenTurret(m){
+ renFacade(55,44);for(const x of [-20,20])renColumn(x,0,43,7);
+ round(-32,-49,64,8,2,renCream,renInk);renArch(-10,-32,20,32,'#3d3e48',renTrim);
+ if(m.type==='repeater'){
+  round(-20,-76,40,27,4,renBlue,renTrim);
+  for(let j=0;j<4;j++)renGun(-11+j*3,-71+j*5,39,-.12,4.2);
+  renWheel(-18,-59,8);
+ }else if(m.type==='ballista'){
+  renWheel(-16,-60,11);renWheel(16,-60,11);renGun(-13,-78,59,-.1,11);
+ }else{
+  round(-22,-71,44,23,4,renWood,renInk);renGun(-7,-74,38,-.82,16);renWheel(-18,-59,9);renWheel(18,-59,9);
+ }
+ for(let i=0;i<m.level;i++)ellipse(-10+i*10,-16,3.2,3.2,renTrim,renInk);
+}
+function renHelmet(x,y,type,tr){
+ const skin='#bf896b';ellipse(x,y+3,8.5,10.5,skin,renInk);poly([[x+4,y-2],[x+11,y+3],[x+6,y+6],[x+2,y+9]],'#e0b28b',renInk,.9);line(x+3,y-2,x+7,y-2,renInk,1.5);
+ if(type==='worker'||type==='runner'||type==='ranged'){
+  ellipse(x-1,y-7,14,4,renInk);poly([[x-9,y-7],[x-5,y-18],[x+9,y-14],[x+12,y-7]],type==='worker'?renWood:renRed,renInk,1.4);line(x-10,y-7,x+12,y-7,renTrim,2);
+  if(type!=='worker')poly([[x-3,y-14],[x-14,y-26],[x-10,y-30],[x-2,y-23],[x+2,y-14]],renCream,renInk,1);
+ }else{poly([[x-10,y+5],[x-11,y-6],[x-4,y-17],[x+7,y-18],[x+12,y-6],[x+9,y+1],[x+1,y+5]],renMetal,renInk,1.5);line(x+1,y-13,x+1,y-3,renCream,2);line(x+1,y-1,x+9,y-3,renInk,2);if(tr.health>=3)poly([[x-6,y-16],[x-10,y-26],[x-4,y-30],[x+3,y-18]],renRed,renInk,1.2);}
+}
+function drawRenUnit(u,worker=false){
+ const v=unitPose(u,worker),t=v.type,m=motion(u,worker,v),tr=worker?(u.upgrades||E.gatherTraining(s.sides[0])):E.trainingOf(u),p=tr.power,h=tr.health,f=tr.speed;
+ const brass=h>=3?'#dfb76d':'#b18e54',metal=h>=2?'#b7c3c6':renMetal;
+ if(v.air){
+  const big=t==='bomber',alt=big?126:93,flap=Math.sin(m.p)*6;startUnit(v,-alt+Math.sin(m.p*.45)*4,big?35:29);
+  if(big){
+   // Tri-plane bombard kite: triangular sail cells, suspended brass carriage.
+   for(const k of [-1,1]){poly([[0,-33],[k*31,-42+flap*k],[k*48,-11+flap*k],[k*21,0],[0,-10]],renCream,renInk,1.4);poly([[k*8,-31],[k*30,-38+flap*k],[k*25,-20],[k*12,-18]],renRed,renInk,1);line(k*31,-39+flap*k,k*18,12,renWood,2.5);}
+   round(-23,4,46,23,4,renWood,renInk);line(-22,9,22,9,renTrim,2);renGun(4,15,33+p*2,-.13,8);for(let k=-1;k<=1;k++)ellipse(k*8,20,3,3,renTrim,renInk);
+  }else{
+   // Articulated bat-wing frame, pilot pod and oscillating spars.
+   for(const k of [-1,1]){poly([[0,-13],[k*17,-34+flap*k],[k*(44+p),-19+flap*k],[k*30,1],[k*14,-3],[0,9]],k===-1?'#cfb58c':renCream,renInk,1.5);for(let j=1;j<=3;j++)line(0,-2,k*(j*12),-24+flap*k+j*3,renWood,1.7);line(k*7,-17,k*(41+p),-18+flap*k,brass,2);}
+   ellipse(0,4,15,11,renBlue,renTrim);renHelmet(3,-3,'ranged',tr);renGun(8,9,24+p*2,-.2,4.5);ellipse(-9,7,4,4,renTrim,renInk);
+  }
+  if(h>1)for(let j=1;j<h;j++)ellipse(-14+j*7,12,2.1,2.1,brass,renInk);
+  ctx.restore();finishUnit(u,worker,v,v.y-alt-51,big?55:43);return;
+ }
+ if(t==='heavy'){
+  startUnit(v,m.bob,36);
+  for(const x of [-24,23]){ctx.save();ctx.translate(x,-12);ctx.rotate(m.p*.27);renWheel(0,0,12+Math.floor(h/2));ctx.restore();}
+  poly([[-40,-21],[-32,-54],[-4,-67],[29,-54],[42,-20]],renMetal,renInk,1.9);
+  poly([[-35,-25],[-27,-50],[-5,-60],[-2,-25]],renBlue,renInk,1);
+  for(let j=-2;j<=2;j++){line(j*12,-50+Math.abs(j)*6,j*14,-23,brass,2);ellipse(j*14,-26,2,2,renTrim,renInk);}
+  round(5,-47,27,14,3,renInk,renTrim);renGun(20-m.hit*4,-41,33+p*3,-.06,9+Math.floor(p/2));
+  for(let i=1;i<h;i++)round(-34+i*9,-22,8,5,1,brass,renInk);
+  renBanner(-25,-51,23);ctx.restore();finishUnit(u,false,v,v.y-80,54);return;
+ }
+ const fast=t==='runner',lean=fast?5:m.hit*2,body=worker?renWood:fast?renRed:renBlue,hip=-24,shoulder=-48;
+ startUnit(v,m.bob,worker?16:20);
+ const sc=worker?.84:fast?.95:1;ctx.scale(sc,sc);
+ for(const j of [-1,1]){
+  const x=j*7,k=x+m.step*j*7,z=x+m.step*j*(fast?15:11),fy=-3-Math.max(0,m.lift*j)*5;
+  limb(x,hip,k,-13,body,'#9c8984',6);limb(k,-13,z,fy,h>=2?metal:renInk,'#c4c6b9',5);ellipse(z+4,fy,8,3,renInk,renTrim);
+  if(f>=2)round(z-3,fy-10,8,7,1,brass,renInk);
+ }
+ // Silhouette: tailored doublet, flared cape or waistcoat, polished chest plate.
+ if(fast){poly([[-9,-48],[-27,-38-m.step*3],[-32,-15],[-6,-23]],renRed,renInk,1.6);line(-11,-46,-26,-18,renTrim,1.5);}
+ poly([[-13,shoulder],[8+lean,shoulder-2],[16+lean,shoulder+7],[11,hip],[-13,hip],[-15,shoulder+7]],body,renInk,1.7);
+ if(!worker){poly([[-11,-45],[4,-47],[12,-39],[7,-27],[-8,-27]],metal,renInk,1.4);for(let j=0;j<h;j++)line(-8,-43+j*3,7,-42+j*3,brass,1.3);line(-8,-44,8,-28,renRed,2.4);}
+ line(-12,hip,11,hip,brass,3);
+ renHelmet(lean,-59,t,tr);
+ if(h>=2&&!worker){ellipse(-10,-47,7+h,6+h*.4,brass,renInk);ellipse(11+lean,-47,6+h*.5,6,brass,renInk);}
+ limb(-9,-44,-19,-34,body,'#bc9d86',6);ellipse(-19,-34,4,4,'#c38d72',renInk);
+ const handX=17+lean+m.hit*(t==='lancer'?12:6),handY=-36-m.hit*5;
+ limb(10+lean,-44,handX-4,-39,body,'#b5a0a2',6);limb(handX-4,-39,handX,handY,metal,'#d1d5c9',5);ellipse(handX,handY,4,4,'#c8906e',renInk);
+ if(worker){
+  round(-28,-42,18,28,3,renWood,renInk);line(-26,-37,-12,-37,renTrim,2);line(-26,-21,-12,-21,renTrim,2);
+  for(let j=0;j<4;j++)line(-25,-33+j*4,-12,-33+j*4,'#d4b38b',1);
+  if(u.mode==='back'||paintingPortrait)for(let i=0;i<3;i++)ellipse(-24+i*5,-43,4,4,'#d6a552',renInk);
+ }else{
+  ctx.save();ctx.translate(handX,handY);
+  if(t==='guard'||fast){
+   ctx.rotate(fast?-.8+m.hit*.75:.55+m.hit*.90);round(-2,-6,4,12,1,renWood,renInk);line(-7,-7,7,-7,brass,3);
+   poly([[-3,-8],[-2,-39-p*3],[1,-48-p*3],[4,-36-p*3],[3,-8]],metal,renInk,1.1);line(0,-10,1,-45-p*3,renCream,1.5);
+  }else if(t==='ranged'){
+   round(-19,-6,27,11,3,renWood,renInk);renGun(0,-4,40+p*3,-.12,6);ellipse(-15,-1,3,3,brass,renInk);
+  }else if(t==='lancer'){
+   ctx.rotate(-.09+m.hit*.09);round(-15,-2,55+p*5,4,1,renWood,renInk);poly([[40+p*5,0],[35+p*5,-11],[48+p*5,-9],[60+p*5,-2],[47+p*5,6],[37+p*5,6]],metal,renInk,1.5);line(39+p*5,-5,52+p*5,-2,renCream,1.5);
+  }
+  ctx.restore();
+  if(t==='guard'){poly([[-24,-39],[-11,-43],[-5,-34],[-8,-21],[-15,-14],[-25,-23]],renRed,renTrim,2);poly([[-19,-35],[-12,-28],[-19,-21],[-22,-28]],renCream);}
+  for(let j=1;j<tr.respawn;j++)round(-11-j*2,-29,4,6,1,renTrim,renInk);
+ }
+ ctx.restore();finishUnit(u,worker,v,v.y-87*sc,34);
+}
+function drawRenGiant(u,v){
+ const tr=E.trainingOf(u),m=motion(u,false,v),h=tr.health,p=tr.power;
+ startUnit(v,m.bob,66);
+ // A massive turtle-shaped armored land fortress. Rotating wheel bogies, plated cupola,
+ // distinctive gilded sunburst ram and side embrasures; no shared pirate ship silhouette.
+ for(const x of [-48,-19,19,48]){ctx.save();ctx.translate(x,-15);ctx.rotate(m.p*.21);renWheel(0,0,14);ctx.restore();}
+ round(-65,-29,130,21,5,renWood,renInk);
+ ctx.beginPath();ctx.moveTo(-65,-30);ctx.bezierCurveTo(-65,-85,-36,-115,0,-115);ctx.bezierCurveTo(37,-115,65,-85,65,-30);ctx.closePath();ctx.fillStyle=material('#8d9c9a',-65,-115,130,85);ctx.fill();ctx.strokeStyle=renInk;ctx.lineWidth=2.5;ctx.stroke();
+ for(let j=-3;j<=3;j++){ctx.beginPath();ctx.moveTo(j*18,-31);ctx.quadraticCurveTo(j*16,-97,0,-114);ctx.strokeStyle=renTrim;ctx.lineWidth=3;ctx.stroke();for(let n=0;n<5;n++)ellipse(j*16,-34-n*9+Math.abs(j)*3,2,2,'#e0c17f',renInk);}
+ round(-22,-123,44,20,3,renBlue,renTrim);renDome(0,-124,45,22);
+ for(const x of [-40,-13,14,40]){round(x-7,-57,14,11,2,renInk,renTrim);renGun(x,-51,16,0,4);}
+ ctx.save();ctx.translate(47,-42);ctx.translate(-m.hit*3,0);poly([[-5,-9],[11,-19],[28,-10],[36,0],[27,10],[10,19],[-5,8]],renTrim,renInk,2);ellipse(11,0,9,9,renRed,renInk);for(let j=0;j<8;j++){let a=j*Math.PI/4;line(11+Math.cos(a)*10,Math.sin(a)*10,11+Math.cos(a)*17,Math.sin(a)*17,renCream,1.6);}ctx.restore();
+ renGun(8-m.hit*6,-106,45+p*4,-.08,10);
+ renBanner(-27,-111,26);for(let j=1;j<h;j++)round(-55+j*23,-31,18,9,1,'#d7b35f',renInk);
+ ctx.restore();finishUnit(u,false,v,v.y-160,83);
+}
+
 // Pirate-era equipment is original: brass fittings, navy canvas and dry-land shipworks.
 const pirateInk='#292d35',pirateOak='#8c563b',pirateGold='#e0b46f',pirateCloth='#304b61',pirateSail='#ebd9b0',pirateAccent='#64c8b5';
 function pirateWheel(x,y,r){ellipse(x,y,r,r,pirateOak,pirateInk);ellipse(x,y,r*.63,r*.63,pirateInk,pirateGold);for(let k=0;k<4;k++){let a=k*Math.PI/2;line(x,y,x+Math.cos(a)*r*.66,y+Math.sin(a)*r*.66,pirateGold,1.8);}ellipse(x,y,2.8,2.8,pirateGold);}
@@ -1134,6 +1318,8 @@ function drawHQ(i,visualEra=null){const p=visualEra===null?s.sides[i]:{...s.side
  poly([[-75,-67],[-49,-97],[-20,-68],[-44,-39]],'#a78b52','#523d29',2);poly([[26,-62],[52,-95],[80,-65],[56,-44]],'#b6a263','#523d29',2);line(-51,-78,48,-78,'#ccab6f',6);line(-35,-59,31,-59,'#5b3c2b',6);ctx.strokeStyle='#d4bd89';ctx.lineWidth=2;for(let t=-25;t<25;t+=5)line(t,-54,t,-6,'#caa77a',1);round(-16,-33,32,32,5,'#302619');
  }else if(p.era===2){
  drawStoneHQ(c);
+ }else if(p.era===4){
+ drawRenHQ();
  }else if(p.era===3){
  drawPirateHQ(c);
  }else{
@@ -1211,6 +1397,7 @@ function facilityReinforcement(i,era,level){
   for(const x of [-36,36]){colonyCrystal(x,0,35+(Math.min(3,level)-2)*16,8+(Math.min(3,level)-2)*4,colonyPalette[2]);line(x,0,x*.7,-21,colonyPalette[1].dark,5);}
   if(level>=3){for(const x of [-22,22])colonyCrystal(x,-47,26,6,colonyPalette[2]);ellipse(0,-15,8,7,'#f6b4ec','#4d405e');}return;
  }
+ if(era===4){for(const x of [-39,39])renColumn(x,0,35+(level-2)*10,9);round(-42,-10,84,9,1,renCream,renTrim);if(level>=3){renBanner(-36,-45,28);renBanner(36,-45,28);}return;}
  if(era===2){for(const x of [-41,33])masonry(x,-32-(Math.min(3,level)-2)*11,9,32+(Math.min(3,level)-2)*11,'#c0bbae','#414942',2);poly([[-12,-30],[0,-43],[12,-30],[0,-17]],'#72cbbb','#465654',2);if(level>=3){masonry(-39,-9,78,9,'#bfbca9','#414942',1);for(const x of [-36,36])poly([[x-6,-42],[x,-56],[x+6,-42]],'#83dbc6','#4d5d55',1.7);}return;}
  const plank=era===3?pirateOak:era===1?'#94613e':'#84613e',ed=era===3?pirateInk:'#4b4231',trim=era===3?pirateGold:'#d8bf82';
  for(const x of [-37,37]){line(x,0,x,-41-(Math.min(3,level)-2)*15,ed,8);line(x,0,x,-41-(Math.min(3,level)-2)*15,plank,5);line(x-4,-16,x+4,-16,trim,3);}
@@ -1271,7 +1458,8 @@ function drawBuilding(i,slot,b){const p=s.sides[i],x=E.slotX(i,slot,b?.type),y=E
  ellipse(0,4,45,8,'#1a33284a');const drawType=E.getBuildingData(b.type,p.era).visualType||b.type,tribal=p.era===1,wood=tribal?'#94613e':'#7c6540',roof=tribal?'#c6a565':'#639166',edge='#42372b';
  ctx.save();ctx.scale(1+.045*(b.level-1),1+.065*(b.level-1));
  if(i===1){drawColonyFacility(drawType);structureDetail(i,p.era,drawType,b);facilityReinforcement(i,p.era,b.level);ctx.restore();if(b.hp<b.maxHp)bar(0,-94,42,b.hp/b.maxHp,c.main);nameplate(E.factionBuildingName(i,b.type,p.era)+' '+b.level,0,13,c.light,'#352746db',9);ctx.restore();return;}
- if(drawType==='giant'){drawGiantFacility(p.era);}
+ if(p.era===4){drawRenFacility(drawType);}
+ else if(drawType==='giant'){drawGiantFacility(p.era);}
  else if(p.era===2){drawStoneFacility(drawType,c);}
  else if(p.era===3){drawPirateFacility(drawType);}
  else if(drawType==='turret'){for(const xx of [-14,14])line(xx,0,xx*.75,-59,wood,6);line(-16,-3,18,-40,wood,3);line(16,-3,-18,-40,wood,3);round(-29,-65,58,14,3,wood,edge);poly([[-33,-65],[0,-93],[33,-65]],roof,edge,2);line(-14,-55,22,-43,c.main,4);ellipse(3,-55,6,6,c.light,edge);
@@ -1472,7 +1660,8 @@ const landscapes=[
  {sky:['#264957','#769b94','#ecce92'],far:'#668f8b',mid:'#4b7970',near:'#305b51',grass:['#71925e','#3a6351'],road:['#bca679','#877956','#514b3e'],sun:'#f8edbb',plant:'jungle',accent:'#84dbc1'},
  {sky:['#514b69','#b78075','#f5d395'],far:'#b39885',mid:'#92715d',near:'#645b48',grass:['#ad9d60','#7b754a'],road:['#d5b27f','#a68151','#726042'],sun:'#ffe2a5',plant:'savanna',accent:'#edb878'},
  {sky:['#233e59','#7198b0','#d3e0da'],far:'#9bb2bd',mid:'#708b9a',near:'#435e68',grass:['#839a90','#526e69'],road:['#a5b0a7','#737f77','#495e60'],sun:'#d9edf0',plant:'quarry',accent:'#9cdde6'},
- {sky:['#26435d','#6f9caa','#e7d2a2'],far:'#82a8ac',mid:'#56878f',near:'#315d67',grass:['#8b9d7c','#4b7169'],road:['#c8ae7e','#9c8460','#605346'],sun:'#ffe3b1',plant:'coast',accent:'#eabe82'}
+ {sky:['#26435d','#6f9caa','#e7d2a2'],far:'#82a8ac',mid:'#56878f',near:'#315d67',grass:['#8b9d7c','#4b7169'],road:['#c8ae7e','#9c8460','#605346'],sun:'#ffe3b1',plant:'coast',accent:'#eabe82'},
+ {sky:['#505e86','#a2b2c5','#f6d9a2'],far:'#9ba8ad',mid:'#859877',near:'#536b56',grass:['#8fa86d','#567044'],road:['#d1bd91','#a28c6d','#696052'],sun:'#ffe7b4',plant:'vineyard',accent:'#efc76b'}
 ];
 const backdropCache=new Map(),terrainCache=new Map(),portraitCache=new Map();
 function artTime(){return visualClock===null?s.time:visualClock;}
@@ -1491,6 +1680,13 @@ function renderSky(w,h,era){const p=landscapes[era],horizon=backgroundHorizon(w,
  for(let i=0;i<Math.ceil(w/198)+1;i++){const x=i*198+seeded(i+34)*65-25,y=h*(.09+seeded(i+62)*.22),z=.65+seeded(i+78)*.62;cloud(x,y,z,'#fff4d633');cloud(x+8,y+2,z*.77,'#fff2d31a');}
  for(let i=0;i<3;i++)ridge(w,h,era,i);
  if(era===3){const seaY=horizon-Math.min(37,h*.12);ctx.fillStyle=grad(0,seaY,0,Math.max(50,h*.22),['#96bdba','#5d93a0','#466f7a']);ctx.fillRect(0,seaY,w,h-seaY);for(let i=0;i<Math.ceil(w/80)*6;i++){let x=seeded(i+21)*w,y=seaY+seeded(i+55)*Math.max(40,h*.22);line(x,y,x+8+seeded(i+17)*34,y,'#d0e2d348',1.1);}for(let i=0;i<3;i++){let x=w*(.18+i*.29),y=seaY+15+i*7;poly([[x-18,y],[x+25,y],[x+15,y+6],[x-12,y+6]],'#34505f');line(x,y,x,y-37,'#576770',2);poly([[x-2,y-34],[x-2,y-7],[x-23,y-7]],'#dae0ba');poly([[x+3,y-31],[x+23,y-8],[x+3,y-8]],'#b8cec3');}}
+ else if(era===4){
+  for(let i=0;i<Math.ceil(w/100);i++){const x=i*100+seeded(i+63)*27,y=horizon+3,rh=23+seeded(i+8)*23;
+   round(x-24,y-rh,48,rh,2,'#b29b83','#8d8678');poly([[x-29,y-rh],[x,y-rh-15],[x+29,y-rh]],'#865653');for(let q=-1;q<=1;q++)round(x+q*13-3,y-rh+9,6,11,1,'#736f70');
+   for(const k of [-1,1]){const xx=x+k*36;ellipse(xx,y-21,5.5,21,p.near);ellipse(xx-1,y-28,3.5,19,'#72886b');}
+   if(i%3===1){round(x-10,y-rh-22,20,20,1,'#a99e89');ellipse(x,y-rh-22,15,10,'#987267');}
+  }
+ }
  else if(era===0){for(let i=0;i<Math.ceil(w/23);i++){let x=i*23+seeded(i+3)*12,y=horizon+6+seeded(i+9)*17,rh=18+seeded(i+34)*41;line(x,y,x+3,y-rh*.67,p.near,3);for(let j=-1;j<=1;j++)ellipse(x+j*8,y-rh+(j===0?-4:3),14+seeded(i+j+5)*7,7+seeded(i+j+8)*6,p.near);}}
  else if(era===1){for(let i=0;i<Math.ceil(w/119);i++){let x=i*119+seeded(i+3)*48,y=horizon+3+seeded(i+9)*7,rh=25+seeded(i+34)*34;line(x,y,x+4,y-rh,p.near,3);line(x+2,y-rh*.65,x-17,y-rh*.9,p.near,2);ellipse(x+1,y-rh-2,23,6,p.near);}}
  else{for(let i=0;i<Math.ceil(w/90);i++){let x=i*90+seeded(i+19)*33,y=horizon+7;poly([[x-15,y],[x-6,y-19-seeded(i+10)*21],[x+7,y-15],[x+14,y]],p.near);}}
@@ -1509,6 +1705,7 @@ function scenicPlant(x,y,era,i){const p=landscapes[era],z=.55+seeded(i+15)*.65;c
  if(era===0){const h=63+seeded(i+8)*53;ellipse(5,0,31,6,'#22392d45');poly([[-8,2],[-4,-h*.65],[4,-h],[14,-h*.73],[8,1]],grad(-7,-h,16,h,['#897353','#574638','#3c3c30']),'#384b37',1);line(-1,-16,4,-h*.65,'#ad986351',2);for(let j=0;j<5;j++){let a=j*1.36+i*.8,xx=Math.sin(a)*25,yy=-h+Math.cos(a)*12;ellipse(xx,yy,25,14,j%2?'#315c44':'#48734d');ellipse(xx-4,yy-6,19,8,j%2?'#5d895a':'#75945a');for(let k=0;k<3;k++)leafShape(xx+k*4-7,yy+2,6,15,-.8+k*.75,'#91ae6a90');}line(8,-h*.35,-9,-h*.7,'#544f37',3);for(let j=0;j<3;j++)leafShape(-7+j*9,-9,5,24,j*.7-.8,'#83a95e');
  }else if(era===1){const h=48+seeded(i+8)*39;poly([[-4,0],[-1,-h*.75],[9,-h],[12,-h*.7],[5,0]],'#665039');line(4,-h*.62,-22,-h*.93,'#665039',4);line(5,-h*.7,29,-h*.91,'#665039',4);for(let j=-2;j<=2;j++){ellipse(j*14,-h+(Math.abs(j)*5),22,8,j%2?'#6c7647':'#858850');ellipse(j*14-3,-h+Math.abs(j)*5-3,16,5,'#a59e5b');}for(let j=0;j<4;j++)line(j*5-12,1,j*7-14,-13-seeded(i+j)*9,'#caba6a',1.8);
  }else if(era===2){const h=20+seeded(i+14)*50;poly([[-26,2],[-24,-h*.65],[-7,-h],[11,-h*.88],[29,-h*.27],[22,2]],'#697d7b','#465d62',1.2);poly([[-24,-h*.65],[-7,-h],[11,-h*.88],[1,-h*.33]],'#b0bab0');poly([[1,-h*.33],[11,-h*.88],[29,-h*.27],[22,2]],'#4c676b');line(-10,-h*.68,-1,-h*.36,'#d8ded0',1);if(i%4===0){poly([[8,-h*.7],[15,-h-9],[22,-h*.66],[15,-h*.37]],'#7ed9d0','#476a6a');line(15,-h-8,15,-h*.4,'#c7fbdf',1.5);}}
+ else if(era===4){const h=48+seeded(i+8)*42;line(0,1,0,-h*.8,'#765841',5);ellipse(0,-h*.54,12,h*.46,'#46664a','#3c5544');ellipse(-3,-h*.61,7,h*.34,'#729269');ellipse(4,-h*.49,6,h*.3,'#3f5b42');for(let j=-1;j<=1;j++){line(j*11,1,j*11,-13,'#8c6945',2);ellipse(j*11,-14,9,5,'#81945a');if(i%3===0)ellipse(j*11+2,-10,3,3,'#90575c');}}
  else{const h=58+seeded(i+8)*38;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-12,-h*.48,8,-h);ctx.strokeStyle='#735544';ctx.lineWidth=9;ctx.stroke();for(let j=0;j<7;j++){let a=(j-3)*.52;leafShape(8,-h,10,36,a-.7,'#547856');leafShape(9,-h-1,7,30,a-.6,'#8aa56c');}ellipse(4,-h+4,6,7,'#bda37a');}
  ctx.restore();
 }
@@ -1610,6 +1807,7 @@ function drawBattleUnit(u,worker=false){const e=worker?s.sides[u.side].era:u.era
  if(!paintingPortrait&&s.effects.some(f=>f.side!==u.side&&!f.targetTower&&Math.abs(f.x-u.x)<6&&f.life/f.total>.78)){ctx.translate(u.side===0?-2.5:2.5,0);}
  troopUpgradeGear(u,worker,v,lv);
  if(u.side===1)insectUnit(u,worker,v);
+ else if(e===4){if(u.type==='giant')drawRenGiant(u,v);else drawRenUnit(u,worker);}
  else if(u.type==='giant'){drawGiantUnit(u);if(quality>0)giantDetail(u,v);}
  else if(e===0&&!v.air||e===1&&!v.air&&(worker||['guard','ranged','lancer'].includes(u.type))||e===3&&!v.air&&['guard','ranged'].includes(u.type))detailBiped(u,worker,v);
  else {if(v.air){const alt=u.type==='bomber'?126:93;ctx.translate(v.x,v.y-alt);ctx.rotate(Math.sin(m.p*.42)*.035);ctx.translate(-v.x,-v.y+alt);}[drawCanopyUnit,drawClanUnit,drawStoneUnit,drawPirateUnit][e]?.(u,worker);}
@@ -1639,7 +1837,7 @@ function draw(){background();atmosphericMotion();world();drawEvolution();if(fram
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){previousPositions.clear();for(const u of s.units)previousPositions.set(u.id,u.x);for(const w of s.workers)previousPositions.set(w.id,w.x);E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  updateVisualClock(now,dt);uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}if(mode!=='intro'||frame%4===0||!hasBattleFrame){draw();hasBattleFrame=true;}frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=052',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=060',{updateViaCache:'none'}).catch(()=>{});
 })();
 
 </script>
