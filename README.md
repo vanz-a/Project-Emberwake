@@ -2,17 +2,25 @@
 
 Original mobile strategy game by VANZ-A Game Design.
 
+**V0.6.3 — Articulated units**
+
+Play: https://vanz-a.github.io/Project-Emberwake/?v=063
+
+V0.6.3 adds articulated animation to the 45 playable unit designs and 8 Thornveil designs. The artist-defined pivots include hips, knees, ankles, shoulders, elbows, weapons, claws, wings and wheels where appropriate. The 50 ms simulation is unchanged. The renderer computes the pose for each display frame, blends in and out of strides, and finishes swings even after a target falls. The combat spacing is visual and does not move the simulation's hit points or change damage, cooldowns, costs or saves.
+
+For a quick check, start a battle at 1×, build a Branch Lodge, tap FRONT and pinch to zoom in. A fully loaded game uses six animation atlases (one per faction or era), cached by the service worker. If the new assets are unavailable it can still use the previous sprite animations or the vector fallback. A single terrain cache avoids resampling scenery while the camera stands still.
+
+**Animation maintenance:** Run `node test-motion.cjs` for per-pose bounds, joint motion and pause checks. The checked-in animation sheets and joint data are ready to play. Only after a change to art or pivots, install `@napi-rs/canvas` and `sharp` in the build environment, run `node pack-motion.cjs` to repack and update the embedded motion table in `game.js`, then run `node build.cjs`. Never load the packer in a browser.
+
 **V0.6.2 — Painted battlefields**
 
-Play: https://vanz-a.github.io/Project-Emberwake/?v=062
-
-This release upgrades the graphics without changing the V0.6.1 simulation or save format. The five playable eras have their own panoramic landscapes, roads, troop and facility portraits, giants, citadels, turret sets and special effects. Thornveil has its own colony artwork and territory. Animated 2.5D sprites use the existing combat state, including flight, attack timing, training levels and construction progress.
+V0.6.2 upgraded the graphics without changing the V0.6.1 simulation or save format. The five playable eras have their own panoramic landscapes, roads, troop and facility portraits, giants, citadels, turret sets and special effects. Thornveil has its own colony artwork and territory. Animated 2.5D sprites use the existing combat state, including flight, attack timing, training levels and construction progress.
 
 Five playable eras: Monkeys, Tribal, Stone, Pirate and Renaissance. Steampunk, Modern and Future are planned. The current five-era match-length targets at 1× are Easy 13–25 min, Normal 19–38 min, Hard 25–56 min, Extreme 38–75 min. These are design goals, not minimums or promises; strategies and early victories vary.
 
 Renaissance unlocks for 9,000 supplies, 1,700 research and 100 rival unit defeats. Its nine distinct units include the Gilded Juggernaut, plus three era-exclusive turrets and the Gilded Salvo special attack. Existing ongoing saves retain their progress; a zeroed fifth special cooldown is appended. Pirate's special now costs 425 research (25% of its newly available evolution).
 
-The self-contained HTML shell has a vector fallback. For the full painted version, serve the repository over HTTP(S), including the art/ folder. The 14 WebP files are optional for startup; the service worker caches them for offline play. Layouts for the sprite sheets are embedded in the paint renderer in game.js. Factions 0–4 are the five playable eras; 5 is Thornveil. Each atlas uses frame indices 0–8 for units, 9–17 for troop facilities, 18–20 for turrets and 21 for the headquarters. The two unused giant frames in the rival atlas contain resource art.
+The self-contained HTML shell has a vector fallback. For the full painted version, serve the repository over HTTP(S), including the art/ folder. The 20 WebP files are optional for startup; the service worker caches them for offline play. Layouts for the sprite sheets are embedded in the paint renderer in game.js. Factions 0–4 are the five playable eras; 5 is Thornveil. Each atlas uses frame indices 0–8 for units, 9–17 for troop facilities, 18–20 for turrets and 21 for the headquarters. The two unused giant frames in the rival atlas contain resource art.
 
 Edit `engine.js`, `game.js`, `style.css`, and `index.template.html`, then run `node build.cjs` to regenerate `index.html`. The service worker updates the verified complete game shell and supports offline replay after initial loading.
 

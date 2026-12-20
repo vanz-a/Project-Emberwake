@@ -18,7 +18,7 @@ function save(manual=false){if(mode!=='battle'||s.result)return false;try{const 
 function stats(){try{return JSON.parse(localStorage.getItem(KEYS.stats)||'{"victories":0,"defeats":0,"played":0}')}catch{return{victories:0,defeats:0,played:0}}}
 function gameEnd(){if(mode!=='battle')return;cancelPlacement(false);mode='ended';running=false;paused=true;openPanel='';renderPanel();let totals=stats();totals.played=(totals.played||0)+1;totals[s.result==='victory'?'victories':'defeats']=(totals[s.result==='victory'?'victories':'defeats']||0)+1;try{localStorage.setItem(KEYS.stats,JSON.stringify(totals));localStorage.removeItem(KEYS.main);localStorage.removeItem(KEYS.backup)}catch{}showDialog('<h2 class="outcome">'+(s.result==='victory'?'VICTORY':'DEFEAT')+'</h2><p>'+(s.result==='victory'?'Your armies destroyed the rival headquarters.':'The Thornveil Colony overtook your settlement.')+'</p><div class="detail"><div class="objective"><span>Battle duration</span><b>'+fmtTime(s.time)+'</b></div><div class="objective"><span>Era reached</span><b>'+E.ERA_NAMES[s.sides[0].era]+'</b></div><div class="objective"><span>Enemy forces defeated</span><b>'+s.sides[0].kills+'</b></div><div class="objective"><span>Structures constructed</span><b>'+s.stats.built+'</b></div></div><button class="primary" data-dialog="title">RETURN TO COMMAND</button>');}
 function refreshTitle(){const saved=loadSave();$('resumeGame').disabled=!saved;$('saveSummary').textContent=saved?E.ERA_NAMES[saved.sides[0].era]+' era • '+fmtTime(saved.time)+' • '+saved.difficulty:'No saved battle yet.';}
-function startBattle(saved){s=saved||E.create($('difficulty').value,Date.now());paint.load(s.sides[0].era);previousPositions.clear();reviewSpecial=-1;lastSpecialResult=s.sides[0].lastSpecialResult||null;lastEra=s.sides[0].era;transitionFrom=-1;transitionElapsed=0;mode='battle';running=true;paused=false;speed=1;acc=0;selectedSlot=-1;selectedMount=0;armyPage='build';cancelPlacement(false);buildTier='tier1';openPanel='';camera=0;zoom=1;recalc();moveCamera(E.baseX(0)-125);tipDismissed=false;lastEvent=s.events.find(e=>e.side===0)?.message||'';toastUntil=0;$('status').classList.remove('show');$('overlay').hidden=true;$('dialog').hidden=true;$('tip').hidden=false;renderPanel();updateUI();save();}
+function startBattle(saved){s=saved||E.create($('difficulty').value,Date.now());paint.resetMotion();paint.load(s.sides[0].era);previousPositions.clear();reviewSpecial=-1;lastSpecialResult=s.sides[0].lastSpecialResult||null;lastEra=s.sides[0].era;transitionFrom=-1;transitionElapsed=0;mode='battle';running=true;paused=false;speed=1;acc=0;selectedSlot=-1;selectedMount=0;armyPage='build';cancelPlacement(false);buildTier='tier1';openPanel='';camera=0;zoom=1;recalc();moveCamera(E.baseX(0)-125);tipDismissed=false;lastEvent=s.events.find(e=>e.side===0)?.message||'';toastUntil=0;$('status').classList.remove('show');$('overlay').hidden=true;$('dialog').hidden=true;$('tip').hidden=false;renderPanel();updateUI();save();}
 function title(){cancelPlacement(false);mode='intro';running=false;paused=true;openPanel='';renderPanel();$('overlay').hidden=false;$('dialog').hidden=true;refreshTitle();}
 function showDialog(html){$('dialogBody').innerHTML=html;$('dialog').hidden=false;}
 function closeDialog(){$('dialog').hidden=true;}
@@ -111,7 +111,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Steampunk, Modern and Future will arrive in later versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.2 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.3 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  const heading=(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'<h2>'+t+'</h2>');
  return '<div class="panel-header">'+heading+'<button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+html;
 }
@@ -881,7 +881,7 @@ const landscapes=[
  {sky:['#505e86','#a2b2c5','#f6d9a2'],far:'#9ba8ad',mid:'#859877',near:'#536b56',grass:['#8fa86d','#567044'],road:['#d1bd91','#a28c6d','#696052'],sun:'#ffe7b4',plant:'vineyard',accent:'#efc76b'}
 ];
 const backdropCache=new Map(),terrainCache=new Map(),portraitCache=new Map();
-// V0.6.2 • Painted battlefield. Atlas data = source x,y,width,height in pixels.
+// V0.6.3 • Painted battlefield. Atlas data = source x,y,width,height in pixels.
 // Rows: troops 0..8, production 9..17, turrets 18..20, citadel 21. Faction 5 is Thornveil.
 // Deliberately no dependency on these assets to boot, load a battle or run the simulation.
 const paint=(()=>{
@@ -901,7 +901,7 @@ const paint=(()=>{
    if(!image.naturalWidth)return;
    pic[id]=image;
    if(id==='items')document.documentElement.classList.add('painted-icons');
-   cards.clear();
+   if(!id.startsWith('motion'))cards.clear();
   };
   image.src='art/'+id+'.webp';
  }
@@ -909,16 +909,16 @@ const paint=(()=>{
   if(typeof Image==='undefined')return;
   if(activeEra!==e){
    const keep=new Set([activeEra,e,5]);
-   for(let i=0;i<5;i++)if(!keep.has(i)){delete pic['clan'+i];delete pic['sky'+i];}
-   activeEra=e;
+   for(let i=0;i<5;i++)if(!keep.has(i)){delete pic['clan'+i];delete pic['sky'+i];delete pic['motion'+i];}
+   activeEra=e;skeleton.reset();
   }
-  for(const key of ['clan'+e,'sky'+e,'items','paths','clan5','sky5'])request(key);
+  for(const key of ['clan'+e,'sky'+e,'motion'+e,'items','paths','clan5','motion5','sky5'])request(key);
   lastCheck=performance.now();
  }
  function prepare(){
   const e=s.sides[0].era;
   if(activeEra!==e||performance.now()-lastCheck>15000)load(e);
-  if(openPanel==='era'&&e+1<E.PLAYABLE_ERAS){request('sky'+(e+1));request('clan'+(e+1));}
+  if(openPanel==='era'&&e+1<E.PLAYABLE_ERAS){request('sky'+(e+1));request('clan'+(e+1));request('motion'+(e+1));}
  }
  function stamp(image,box,x,y,w,h){
   if(image&&box&&w>0&&h>0)ctx.drawImage(image,box[0],box[1],box[2],box[3],x,y,w,h);
@@ -951,8 +951,8 @@ const paint=(()=>{
  }
  // The ground stays locked to simulation coordinates; distant landscape tracks the camera
  // more slowly. Approaching the colony blends into its own valley independently of era.
- function backdrop(){
-  prepare();const e=s.sides[0].era;
+ function backdrop(bake=false){
+  const e=s.sides[0].era;
   if(!sky(e)||!pic.paths)return false;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const ratio=(camera+view*.5)/E.W,front=Math.max(0,Math.min(1,(ratio-.49)/.22)),hive=sky(5)?front*front*(3-2*front):0;
@@ -968,6 +968,10 @@ const paint=(()=>{
   const a=visualFade();if(a<1&&sky(transitionFrom)){vista(transitionFrom,1);vista(e,a)}else vista(e,1);
   if(hive>0)vista(5,hive);
   edgeFade(0,0,width,Math.min(74,height*.28),'#020a1e56','#10273900');
+  if(!bake)motes(dh,hive);
+  return true;
+ }
+ function motes(dh,hive){
   if(quality>0){
    const time=artTime();for(let k=0;k<(quality===2?21:8);k++){
     const phase=seeded(k+419)*8,timeK=time*(.15+phase*.025);
@@ -977,6 +981,32 @@ const paint=(()=>{
     ctx.globalAlpha=.22+.18*Math.cos(phase+timeK*4);ellipse(x,y,1.6,.95,hive>.5?'#ffa0ff':'#fff9bf');
    }ctx.globalAlpha=1;
   }
+ }
+ // Cache only settled terrain. A single screen-sized backing store prevents
+ // gradients, foliage and full panorama resampling from competing with joint
+ // animation. Bypass it during drags, pinch zoom and evolution.
+ let still=null,stillKey='',lastView='';
+ function environment(){
+  const e=s.sides[0].era;
+  prepare();
+  if(!sky(e)||!pic.paths||!pic.items||visualFade()<1||pointers.size||!canvas.width||!canvas.height)return false;
+  const id=[e,camera,view,width,height,dpr,quality,!!sky(5)].join('/');
+  if(id!==lastView){lastView=id;return false}
+  if(id!==stillKey||!still){
+   if(!still||still.width!==canvas.width||still.height!==canvas.height){
+    if(still)still.width=still.height=1;
+    still=makeSurface(canvas.width,canvas.height);
+    if(!still)return false;
+   }
+   withSurface(still,()=>{
+    ctx.save();backdrop(true);
+    ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);lane();ctx.restore();
+   });
+   stillKey=id;
+  }
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(still,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  motes(Math.max(height*.68,Math.min(height,offsetY+258*scale)),(camera+view*.5)/E.W>.60?1:0);
   return true;
  }
  function strip(e){
@@ -1119,7 +1149,7 @@ const paint=(()=>{
   const j=guns.indexOf(m.type);if(j<0)return false;
   const a=frames[f][18+j],x=m.x,y=311,d=side?-1:1,l=m.level;
   const h=(side?122:105)+6*(l-1),w=h*a[2]/a[3],stat=side?E.rivalTurretStats(s,m.type):E.playerTurretStats(s,m.type,l);
-  const recoil=Math.max(0,Math.min(1,1-((stat.rate-m.shot)/.16)));
+  const recoil=Math.max(0,Math.min(1,1-((stat.rate-m.shot+Math.max(0,Math.min(.05,artTime()-s.time+.05)))/.16)));
   shadow(x,y,w*.64,13);
   if(!side&&selectedMount===slot&&openPanel==='defense')activeRing(x,y,w*.53);
   ctx.save();ctx.translate(x,y);ctx.scale(d,1);
@@ -1175,51 +1205,230 @@ const paint=(()=>{
    if(tr.respawn>=4&&!vehicle)halo(-w*.29,-h*.4,size*.16,'#da7fff',.6);
   }
  }
+
+// Motion recipes and rig atlas bounds. Angles are in radians. Frames are
+// percentages of the neutral pose, independent of world scale and camera zoom.
+const skeleton=(()=>{
+ const data=/* JOINTS */[[{"arms":[{"kind":"carry","p":[52,48,48,59],"top":{"x":39.5,"y":43.5,"w":26,"h":20,"u":3,"v":572},"mid":{"x":39.5,"y":45.5,"w":35,"h":26,"u":633,"v":439}}],"legs":[{"kind":"leg","p":[47,71,37,83,23,93],"top":{"x":29.5,"y":65.5,"w":24,"h":22.5,"u":556,"v":516},"mid":{"x":17.5,"y":78,"w":27,"h":19,"u":111,"v":572},"end":{"x":17.5,"y":89,"w":15.5,"h":9.5,"u":976,"v":572}},{"kind":"leg","p":[62,70,74,79,76,94],"top":{"x":56,"y":65,"w":24.5,"h":19,"u":171,"v":572},"mid":{"x":66.5,"y":74,"w":15.5,"h":24,"u":111,"v":516},"end":{"x":70.5,"y":90,"w":17,"h":10,"u":805,"v":572}}],"torso":{"x":0,"y":0,"w":100,"h":82,"u":169,"v":3},"cx":55,"cy":59},{"arms":[{"kind":"club","p":[27,32,17,55],"top":{"x":2.5,"y":18.5,"w":39,"h":42.5,"u":658,"v":319},"mid":{"x":2.5,"y":41.5,"w":97.5,"h":49,"u":367,"v":319}}],"legs":[{"kind":"leg","p":[33,62,22,78,16,92],"top":{"x":13,"y":54,"w":29,"h":29,"u":381,"v":439},"mid":{"x":8,"y":73,"w":25.5,"h":23,"u":458,"v":516},"end":{"x":8,"y":88,"w":18.5,"h":12,"u":459,"v":572}},{"kind":"leg","p":[51,63,57,76,55,92],"top":{"x":41.5,"y":55,"w":25.5,"h":26,"u":709,"v":439},"mid":{"x":45.5,"y":71,"w":21.5,"h":25,"u":3,"v":516},"end":{"x":45,"y":88,"w":22,"h":10,"u":845,"v":572}}],"torso":{"x":20,"y":0,"w":58,"h":73.5,"u":888,"v":3},"cx":43,"cy":44},{"arms":[{"kind":"pull","p":[27,48,15,54],"top":{"x":10,"y":40.5,"w":23.5,"h":18.5,"u":226,"v":572},"mid":{"x":7.5,"y":47.5,"w":15,"h":11.5,"u":680,"v":572}},{"kind":"sling","p":[47,45,64,46],"top":{"x":41.5,"y":38,"w":26,"h":14.5,"u":401,"v":572},"mid":{"x":59.5,"y":0.5,"w":40.5,"h":57,"u":3,"v":319}}],"legs":[{"kind":"leg","p":[36,69,25,79,15,94],"top":{"x":17,"y":63.5,"w":25,"h":20.5,"u":832,"v":516},"mid":{"x":9,"y":74,"w":23.5,"h":24,"u":148,"v":516},"end":{"x":8.5,"y":90,"w":16.5,"h":8,"u":60,"v":618}},{"kind":"leg","p":[50,69,66,77,78,94],"top":{"x":43,"y":63.5,"w":31,"h":18.5,"u":279,"v":572},"mid":{"x":58.5,"y":72,"w":25.5,"h":26,"u":766,"v":439},"end":{"x":72,"y":90,"w":18,"h":10,"u":895,"v":572}}],"torso":{"x":0,"y":8.5,"w":71,"h":67,"u":385,"v":177},"cx":39,"cy":54},{"arms":[{"kind":"log","p":[73,35],"top":{"x":58,"y":5,"w":42,"h":46.5,"u":568,"v":319}},{"kind":"fist","p":[31,39,18,54],"top":{"x":7.5,"y":22.5,"w":38,"h":40,"u":873,"v":319},"mid":{"x":0,"y":26.5,"w":45.5,"h":55,"u":90,"v":319}}],"legs":[{"kind":"leg","p":[35,67,17,80,10,92],"top":{"x":4,"y":58,"w":41,"h":27,"u":490,"v":439},"mid":{"x":0.5,"y":75,"w":29.5,"h":21,"u":767,"v":516},"end":{"x":0.5,"y":88,"w":25,"h":12,"u":502,"v":572}},{"kind":"leg","p":[55,67,67,79,68,92],"top":{"x":45,"y":58,"w":33,"h":26,"u":823,"v":439},"mid":{"x":54,"y":74,"w":25,"h":22,"u":610,"v":516},"end":{"x":58,"y":88,"w":31,"h":12,"u":558,"v":572}}],"torso":{"x":0,"y":0,"w":80,"h":84,"u":3,"v":3},"cx":50,"cy":47},{"arms":[{"kind":"slash","p":[57,41,64,53],"top":{"x":53.5,"y":37.5,"w":18,"h":20.5,"u":938,"v":516},"mid":{"x":55.5,"y":39,"w":44.5,"h":33,"u":163,"v":439}},{"kind":"reverse","p":[46,32,32,35],"top":{"x":28.5,"y":23.5,"w":22,"h":20.5,"u":888,"v":516},"mid":{"x":10,"y":23.5,"w":28.5,"h":60,"u":944,"v":177}}],"legs":[{"kind":"leg","p":[48,58,34,73,25,92],"top":{"x":29,"y":52.5,"w":23.5,"h":25.5,"u":961,"v":439},"mid":{"x":20.5,"y":68,"w":19.5,"h":28,"u":445,"v":439},"end":{"x":20.5,"y":88,"w":10,"h":9.5,"u":3,"v":618}},{"kind":"leg","p":[56,58,66,69,46,84],"top":{"x":51.5,"y":52.5,"w":19,"h":21.5,"u":723,"v":516},"mid":{"x":42,"y":64,"w":28.5,"h":24,"u":201,"v":516},"end":{"x":41.5,"y":80,"w":12.5,"h":9.5,"u":29,"v":618}}],"torso":{"x":0,"y":0,"w":85,"h":67.5,"u":209,"v":177},"cx":53,"cy":43},{"arms":[{"kind":"pike","p":[22,31,12,50],"top":{"x":1,"y":22.5,"w":31.5,"h":33.5,"u":94,"v":439},"mid":{"x":0,"y":25,"w":100,"h":64,"u":533,"v":177}}],"legs":[{"kind":"leg","p":[34,66,24,77,10,94],"top":{"x":15,"y":60,"w":25.5,"h":22,"u":666,"v":516},"mid":{"x":3,"y":72,"w":30,"h":26,"u":895,"v":439},"end":{"x":2.5,"y":90,"w":16.5,"h":10,"u":937,"v":572}},{"kind":"leg","p":[50,65,56,78,53,92],"top":{"x":43.5,"y":59,"w":20.5,"h":24,"u":264,"v":516},"mid":{"x":46,"y":73,"w":17.5,"h":23,"u":515,"v":516},"end":{"x":45.5,"y":88,"w":21.5,"h":10.5,"u":756,"v":572}}],"torso":{"x":2.5,"y":0,"w":57.5,"h":76.5,"u":561,"v":3},"cx":39,"cy":43},{"arms":[{"kind":"sail","p":[49,50],"top":{"x":0,"y":0,"w":100,"h":75.5,"u":682,"v":3}},{"kind":"dangle","p":[45,78,35,84],"top":{"x":29.5,"y":73.5,"w":24,"h":18,"u":347,"v":572},"mid":{"x":22,"y":75.5,"w":26.5,"h":24.5,"u":52,"v":516}}],"legs":[],"torso":{"x":11.5,"y":43,"w":62.5,"h":42.5,"u":742,"v":319},"cx":50,"cy":66},{"arms":[{"kind":"basket","p":[63,65],"top":{"x":41.5,"y":66.5,"w":58.5,"h":30.5,"u":258,"v":439}},{"kind":"balloon","p":[61,55],"top":{"x":0,"y":0,"w":99.5,"h":63.5,"u":739,"v":177}}],"legs":[],"torso":{"x":6.5,"y":48,"w":87,"h":52,"u":187,"v":319},"cx":65,"cy":77},{"arms":[{"kind":"maul","p":[24,37,17,58],"top":{"x":0,"y":27.5,"w":42.5,"h":35.5,"u":3,"v":439},"mid":{"x":0,"y":30.5,"w":100,"h":68,"u":3,"v":177}}],"legs":[{"kind":"leg","p":[32,67,14,77,9,92],"top":{"x":0.5,"y":58,"w":40.5,"h":24,"u":311,"v":516},"mid":{"x":0,"y":72,"w":27,"h":24,"u":398,"v":516},"end":{"x":0,"y":88,"w":24,"h":12,"u":626,"v":572}},{"kind":"leg","p":[54,68,58,81,57,92],"top":{"x":42.5,"y":59,"w":24.5,"h":27,"u":578,"v":439},"mid":{"x":45,"y":76,"w":22,"h":20,"u":61,"v":572},"end":{"x":47.5,"y":88,"w":17,"h":11,"u":716,"v":572}}],"torso":{"x":0,"y":0,"w":90,"h":80,"u":375,"v":3},"cx":47,"cy":49}],[{"arms":[{"kind":"carry","p":[61,34,46,42],"top":{"x":40.5,"y":27.5,"w":40,"h":25,"u":656,"v":447},"mid":{"x":36.5,"y":31,"w":44.5,"h":21.5,"u":744,"v":519}}],"legs":[{"kind":"leg","p":[47,64,34,76,14,77],"top":{"x":27,"y":58.5,"w":25.5,"h":22.5,"u":520,"v":519},"mid":{"x":9.5,"y":71,"w":31,"h":10,"u":744,"v":573},"end":{"x":9.5,"y":73,"w":15,"h":10,"u":812,"v":573}},{"kind":"leg","p":[61,63,73,74,81,94],"top":{"x":55,"y":57.5,"w":25,"h":21.5,"u":839,"v":519},"mid":{"x":66.5,"y":69,"w":20,"h":29,"u":164,"v":447},"end":{"x":76,"y":90,"w":15.5,"h":9.5,"u":908,"v":573}}],"torso":{"x":0,"y":0,"w":91.5,"h":70.5,"u":3,"v":194},"cx":55,"cy":43},{"arms":[{"kind":"shield","p":[63,39],"top":{"x":56.5,"y":4,"w":43.5,"h":92.5,"u":3,"v":3}},{"kind":"axe","p":[37,31,24,40],"top":{"x":17.5,"y":21,"w":28,"h":27,"u":281,"v":447},"mid":{"x":0,"y":18.5,"w":32,"h":52,"u":938,"v":194}}],"legs":[{"kind":"leg","p":[41,64,27,77,14,94],"top":{"x":19,"y":58.5,"w":27.5,"h":23.5,"u":151,"v":519},"mid":{"x":8,"y":72,"w":27,"h":26,"u":468,"v":447},"end":{"x":7.5,"y":90,"w":15,"h":10,"u":848,"v":573}},{"kind":"leg","p":[57,64,68,78,59,93],"top":{"x":51,"y":58.5,"w":22.5,"h":24.5,"u":792,"v":447},"mid":{"x":54.5,"y":73,"w":19,"h":24,"u":3,"v":519},"end":{"x":54.5,"y":89,"w":17,"h":9,"u":66,"v":621}}],"torso":{"x":19,"y":0,"w":51,"h":77.5,"u":544,"v":3},"cx":45,"cy":44},{"arms":[{"kind":"draw","p":[34,39,11,39],"top":{"x":7.5,"y":32.5,"w":38,"h":12,"u":403,"v":573},"mid":{"x":6,"y":34.5,"w":9,"h":10,"u":884,"v":573}},{"kind":"bow","p":[53,40,68,41],"top":{"x":47.5,"y":33.5,"w":24,"h":12,"u":349,"v":573},"mid":{"x":60,"y":0,"w":40,"h":76,"u":811,"v":3}}],"legs":[{"kind":"leg","p":[34,67,20,79,10,94],"top":{"x":14,"y":61.5,"w":26,"h":22.5,"u":577,"v":519},"mid":{"x":5,"y":74,"w":21,"h":24,"u":47,"v":519},"end":{"x":5,"y":90,"w":11,"h":9.5,"u":945,"v":573}},{"kind":"leg","p":[54,65,65,78,76,94],"top":{"x":49.5,"y":59.5,"w":21.5,"h":23.5,"u":212,"v":519},"mid":{"x":59,"y":73,"w":22,"h":25,"u":742,"v":447},"end":{"x":71,"y":90,"w":14.5,"h":9,"u":106,"v":621}}],"torso":{"x":0,"y":1,"w":66.5,"h":78.5,"u":405,"v":3},"cx":45,"cy":44},{"arms":[{"kind":"maul","p":[26,30,17,46],"top":{"x":4.5,"y":14.5,"w":35,"h":37.5,"u":677,"v":341},"mid":{"x":3.5,"y":6.5,"w":96.5,"h":67,"u":533,"v":194}}],"legs":[{"kind":"leg","p":[33,65,18,77,10,92],"top":{"x":8,"y":58.5,"w":31.5,"h":23.5,"u":261,"v":519},"mid":{"x":2.5,"y":72,"w":25,"h":24,"u":95,"v":519},"end":{"x":2,"y":88,"w":21,"h":12,"u":485,"v":573}},{"kind":"leg","p":[54,66,63,79,69,93],"top":{"x":46.5,"y":59.5,"w":26.5,"h":24.5,"u":843,"v":447},"mid":{"x":53.5,"y":74,"w":23,"h":23,"u":330,"v":519},"end":{"x":61,"y":89,"w":23.5,"h":11,"u":615,"v":573}}],"torso":{"x":4,"y":0,"w":63,"h":82.5,"u":273,"v":3},"cx":40,"cy":48},{"arms":[{"kind":"slash","p":[58,40,73,50],"top":{"x":53.5,"y":37,"w":25.5,"h":17,"u":243,"v":573},"mid":{"x":68,"y":41.5,"w":32,"h":49,"u":248,"v":341}},{"kind":"reverse","p":[46,35,33,33],"top":{"x":29,"y":26.5,"w":21.5,"h":14,"u":300,"v":573},"mid":{"x":0,"y":26.5,"w":40,"h":44,"u":524,"v":341}}],"legs":[{"kind":"leg","p":[44,63,25,77,9,94],"top":{"x":19.5,"y":57.5,"w":28,"h":24.5,"u":902,"v":447},"mid":{"x":5,"y":72,"w":25,"h":26,"u":528,"v":447},"end":{"x":4.5,"y":90,"w":10,"h":9,"u":141,"v":621}},{"kind":"leg","p":[55,60,65,68,40,80],"top":{"x":49.5,"y":54.5,"w":21,"h":18.5,"u":195,"v":573},"mid":{"x":36,"y":63,"w":34,"h":21,"u":3,"v":573},"end":{"x":36,"y":76,"w":11.5,"h":8.5,"u":167,"v":621}}],"torso":{"x":10,"y":0,"w":64.5,"h":70,"u":192,"v":194},"cx":48,"cy":47},{"arms":[{"kind":"pike","p":[26,34,13,47],"top":{"x":4,"y":21.5,"w":42.5,"h":34.5,"u":822,"v":341},"mid":{"x":0,"y":23.5,"w":100,"h":46,"u":318,"v":341}}],"legs":[{"kind":"leg","p":[32,68,17,79,8,93],"top":{"x":8.5,"y":62.5,"w":30,"h":21.5,"u":895,"v":519},"mid":{"x":1.5,"y":74,"w":23.5,"h":23,"u":382,"v":519},"end":{"x":1,"y":89,"w":14.5,"h":11,"u":668,"v":573}},{"kind":"leg","p":[51,68,57,78,56,92],"top":{"x":45.5,"y":62.5,"w":20,"h":20.5,"u":149,"v":573},"mid":{"x":49,"y":73,"w":16,"h":23,"u":435,"v":519},"end":{"x":51.5,"y":88,"w":17.5,"h":11,"u":703,"v":573}}],"torso":{"x":2,"y":0,"w":85.5,"h":84.5,"u":96,"v":3},"cx":40,"cy":44},{"arms":[{"kind":"wing","p":[67,33],"top":{"x":1,"y":0,"w":75.5,"h":50,"u":3,"v":341}},{"kind":"dangle","p":[51,70,31,79],"top":{"x":25.5,"y":64,"w":33,"h":25.5,"u":584,"v":447},"mid":{"x":9,"y":64,"w":31.5,"h":36,"u":753,"v":341}}],"legs":[],"torso":{"x":0,"y":20.5,"w":100,"h":69,"u":327,"v":194},"cx":58,"cy":65},{"arms":[{"kind":"basket","p":[59,75],"top":{"x":10,"y":67,"w":77.5,"h":33,"u":3,"v":447}},{"kind":"balloon","p":[56,49],"top":{"x":0,"y":0,"w":100,"h":66.5,"u":732,"v":194}}],"legs":[],"torso":{"x":40.5,"y":42,"w":41,"h":49.5,"u":160,"v":341},"cx":61,"cy":81},{"arms":[{"kind":"tusk","p":[70,43,69,64],"top":{"x":57.5,"y":29.5,"w":30.5,"h":38,"u":610,"v":341},"mid":{"x":59,"y":51,"w":41,"h":33.5,"u":913,"v":341}}],"legs":[{"kind":"leg","p":[23,65,17,80,13,93],"top":{"x":0,"y":56.5,"w":32.5,"h":28.5,"u":210,"v":447},"mid":{"x":2,"y":75,"w":30.5,"h":22,"u":635,"v":519},"end":{"x":2,"y":89,"w":18,"h":9.5,"u":973,"v":573}},{"kind":"leg","p":[59,64,72,79,78,91],"top":{"x":52,"y":57,"w":36,"h":27,"u":343,"v":447},"mid":{"x":57,"y":74,"w":33,"h":21,"u":77,"v":573},"end":{"x":61.5,"y":87,"w":28.5,"h":9.5,"u":3,"v":621}},{"kind":"leg","p":[34,67,34,79,33,92],"top":{"x":24.5,"y":59.5,"w":18,"h":24.5,"u":964,"v":447},"mid":{"x":26,"y":74,"w":18,"h":22,"u":702,"v":519},"end":{"x":26,"y":88,"w":18.5,"h":12,"u":533,"v":573}},{"kind":"leg","p":[49,64,49,78,50,92],"top":{"x":38.5,"y":56.5,"w":20.5,"h":26.5,"u":421,"v":447},"mid":{"x":38.5,"y":73,"w":20.5,"h":23,"u":473,"v":519},"end":{"x":42,"y":88,"w":16.5,"h":12,"u":576,"v":573}}],"torso":{"x":5,"y":0,"w":76.5,"h":77.5,"u":652,"v":3},"cx":45,"cy":54}],[{"arms":[{"kind":"carry","p":[42,45,29,56],"top":{"x":22.5,"y":37.5,"w":33,"h":28,"u":424,"v":452},"mid":{"x":13.5,"y":46,"w":48,"h":36.5,"u":704,"v":351}},{"kind":"off","p":[81,52,84,65],"top":{"x":71.5,"y":46.5,"w":23.5,"h":22.5,"u":65,"v":582},"mid":{"x":71.5,"y":56.5,"w":28.5,"h":27.5,"u":496,"v":452}}],"legs":[{"kind":"leg","p":[43,67,24,81,11,93],"top":{"x":14,"y":60.5,"w":35.5,"h":25.5,"u":129,"v":523},"mid":{"x":3.5,"y":76,"w":30,"h":21,"u":404,"v":582},"end":{"x":3,"y":89,"w":22,"h":9.5,"u":297,"v":634}},{"kind":"leg","p":[64,67,75,79,66,92],"top":{"x":57.5,"y":60.5,"w":24,"h":23.5,"u":670,"v":523},"mid":{"x":58.5,"y":74,"w":23,"h":22,"u":239,"v":582},"end":{"x":58,"y":88,"w":23.5,"h":12,"u":737,"v":582}}],"torso":{"x":0.5,"y":0,"w":95.5,"h":74,"u":3,"v":197},"cx":57,"cy":56},{"arms":[{"kind":"shield","p":[70,39],"top":{"x":56.5,"y":1.5,"w":43.5,"h":94,"u":3,"v":3}},{"kind":"slash","p":[25,33,18,49],"top":{"x":6.5,"y":26.5,"w":26,"h":27.5,"u":559,"v":452},"mid":{"x":0,"y":38.5,"w":61,"h":48,"u":887,"v":197}}],"legs":[{"kind":"leg","p":[39,64,26,77,19,92],"top":{"x":15,"y":56.5,"w":32.5,"h":25.5,"u":206,"v":523},"mid":{"x":10.5,"y":72,"w":26,"h":24,"u":564,"v":523},"end":{"x":10.5,"y":88,"w":24,"h":12,"u":790,"v":582}},{"kind":"leg","p":[54,65,66,78,68,92],"top":{"x":46.5,"y":57.5,"w":27,"h":25.5,"u":277,"v":523},"mid":{"x":55.5,"y":73,"w":21,"h":23,"u":882,"v":523},"end":{"x":59,"y":88,"w":21,"h":10,"u":3,"v":634}}],"torso":{"x":11.5,"y":0,"w":65.5,"h":73,"u":200,"v":197},"cx":50,"cy":46},{"arms":[{"kind":"off","p":[61,49,66,66],"top":{"x":57,"y":45,"w":17,"h":25,"u":408,"v":523},"mid":{"x":61,"y":59,"w":19.5,"h":23.5,"u":724,"v":523}},{"kind":"whip","p":[41,39,39,25],"top":{"x":24.5,"y":21,"w":27,"h":26.5,"u":860,"v":452},"mid":{"x":22.5,"y":0,"w":77.5,"h":37.5,"u":543,"v":351}}],"legs":[{"kind":"leg","p":[40,64,23,77,6,94],"top":{"x":16,"y":58.5,"w":28.5,"h":23.5,"u":769,"v":523},"mid":{"x":1,"y":72,"w":28.5,"h":26,"u":66,"v":523},"end":{"x":0.5,"y":90,"w":13.5,"h":10,"u":51,"v":634}},{"kind":"leg","p":[49,64,58,76,49,92],"top":{"x":42.5,"y":58.5,"w":21.5,"h":22.5,"u":118,"v":582},"mid":{"x":43.5,"y":71,"w":20.5,"h":25,"u":448,"v":523},"end":{"x":43.5,"y":88,"w":15.5,"h":10,"u":84,"v":634}}],"torso":{"x":7.5,"y":15,"w":68.5,"h":55.5,"u":478,"v":197},"cx":49,"cy":50},{"arms":[{"kind":"off","p":[72,46,76,61],"top":{"x":63,"y":38.5,"w":26,"h":26.5,"u":920,"v":452},"mid":{"x":62.5,"y":48.5,"w":37.5,"h":39.5,"u":380,"v":351}},{"kind":"fist","p":[24,37,12,48],"top":{"x":4,"y":24.5,"w":37.5,"h":32.5,"u":870,"v":351},"mid":{"x":0,"y":30.5,"w":41.5,"h":42,"u":136,"v":351}}],"legs":[{"kind":"leg","p":[31,68,19,80,12,89],"top":{"x":7,"y":59.5,"w":32.5,"h":25.5,"u":337,"v":523},"mid":{"x":3.5,"y":75,"w":28,"h":18,"u":568,"v":582},"end":{"x":3.5,"y":85,"w":23.5,"h":14.5,"u":684,"v":582}},{"kind":"leg","p":[44,69,38,80,35,94],"top":{"x":26,"y":60.5,"w":31.5,"h":24.5,"u":495,"v":523},"mid":{"x":25,"y":75,"w":25.5,"h":23,"u":930,"v":523},"end":{"x":24.5,"y":90,"w":28.5,"h":10,"u":121,"v":634}}],"torso":{"x":14,"y":0,"w":76,"h":86,"u":255,"v":3},"cx":48,"cy":50},{"arms":[{"kind":"slash","p":[60,40,69,48],"top":{"x":56,"y":36,"w":18,"h":19,"u":526,"v":582},"mid":{"x":60.5,"y":42.5,"w":39.5,"h":41.5,"u":225,"v":351}},{"kind":"reverse","p":[40,27,21,36],"top":{"x":15.5,"y":19,"w":28.5,"h":27,"u":741,"v":452},"mid":{"x":0,"y":25,"w":26.5,"h":52.5,"u":712,"v":197}}],"legs":[{"kind":"leg","p":[42,60,28,79,11,93],"top":{"x":21.5,"y":54.5,"w":26,"h":29.5,"u":366,"v":452},"mid":{"x":6.5,"y":74,"w":28,"h":23,"u":3,"v":582},"end":{"x":6,"y":89,"w":14,"h":10,"u":184,"v":634}},{"kind":"leg","p":[52,59,65,68,47,93],"top":{"x":47,"y":53.5,"w":25,"h":19.5,"u":470,"v":582},"mid":{"x":42.5,"y":63,"w":29,"h":34,"u":806,"v":351},"end":{"x":42.5,"y":89,"w":15,"h":10,"u":218,"v":634}}],"torso":{"x":26,"y":0,"w":59,"h":85.5,"u":413,"v":3},"cx":48,"cy":42},{"arms":[{"kind":"pike","p":[23,37,12,48],"top":{"x":5.5,"y":28.5,"w":25,"h":27,"u":804,"v":452},"mid":{"x":0,"y":39.5,"w":100,"h":32.5,"u":3,"v":452}}],"legs":[{"kind":"leg","p":[38,70,24,81,14,94],"top":{"x":14,"y":63.5,"w":33,"h":22.5,"u":167,"v":582},"mid":{"x":6.5,"y":76,"w":27,"h":22,"u":291,"v":582},"end":{"x":6,"y":90,"w":18.5,"h":10,"u":254,"v":634}},{"kind":"leg","p":[57,64,66,76,59,91],"top":{"x":50.5,"y":57.5,"w":22,"h":23.5,"u":832,"v":523},"mid":{"x":51.5,"y":71,"w":21,"h":24,"u":622,"v":523},"end":{"x":51,"y":87,"w":22,"h":11.5,"u":844,"v":582}}],"torso":{"x":8,"y":0,"w":66.5,"h":77.5,"u":537,"v":3},"cx":46,"cy":48},{"arms":[{"kind":"tail","p":[45,74],"top":{"x":0.5,"y":63,"w":48,"h":31.5,"u":209,"v":452}},{"kind":"wing","p":[63,55],"top":{"x":0,"y":0,"w":67.5,"h":66.5,"u":337,"v":197}}],"legs":[],"torso":{"x":23,"y":23,"w":77,"h":77,"u":676,"v":3},"cx":62,"cy":59},{"arms":[{"kind":"claw","p":[46,49,35,57],"top":{"x":29.5,"y":38.5,"w":29,"h":27.5,"u":617,"v":452},"mid":{"x":3.5,"y":41,"w":55,"h":48.5,"u":771,"v":197}},{"kind":"wing","p":[54,40],"top":{"x":0,"y":0,"w":63.5,"h":47.5,"u":3,"v":351}}],"legs":[],"torso":{"x":23.5,"y":13,"w":76.5,"h":87,"u":96,"v":3},"cx":58,"cy":66},{"arms":[{"kind":"off","p":[75,43,83,61],"top":{"x":67.5,"y":35.5,"w":24.5,"h":31,"u":311,"v":452},"mid":{"x":68,"y":51.5,"w":32,"h":41.5,"u":310,"v":351}},{"kind":"fist","p":[24,36,13,54],"top":{"x":1,"y":21.5,"w":38,"h":39.5,"u":461,"v":351},"mid":{"x":0,"y":35.5,"w":42.5,"h":53,"u":621,"v":197}}],"legs":[{"kind":"leg","p":[27,68,17,82,15,89],"top":{"x":8.5,"y":59.5,"w":27,"h":27.5,"u":681,"v":452},"mid":{"x":5,"y":77,"w":24,"h":16,"u":630,"v":582},"end":{"x":4.5,"y":85,"w":22,"h":10.5,"u":962,"v":582}},{"kind":"leg","p":[50,67,46,80,47,93],"top":{"x":35,"y":58.5,"w":28.5,"h":26.5,"u":3,"v":523},"mid":{"x":35,"y":75,"w":23.5,"h":22,"u":351,"v":582},"end":{"x":36.5,"y":89,"w":31,"h":11,"u":894,"v":582}}],"torso":{"x":15,"y":0,"w":76,"h":77,"u":836,"v":3},"cx":51,"cy":48}],[{"arms":[{"kind":"crate","p":[40,33,49,49],"top":{"x":25,"y":14.5,"w":37,"h":40,"u":104,"v":464},"mid":{"x":34.5,"y":14,"w":65.5,"h":52,"u":209,"v":351}}],"legs":[{"kind":"leg","p":[42,57,23,73,6,88],"top":{"x":14.5,"y":51.5,"w":33,"h":26.5,"u":886,"v":464},"mid":{"x":0.5,"y":68,"w":30.5,"h":24,"u":376,"v":558},"end":{"x":0.5,"y":84,"w":17.5,"h":11,"u":769,"v":617}},{"kind":"leg","p":[54,56,55,74,59,92],"top":{"x":46,"y":50.5,"w":17.5,"h":28.5,"u":546,"v":464},"mid":{"x":47,"y":69,"w":18.5,"h":27,"u":717,"v":464},"end":{"x":52,"y":88,"w":19.5,"h":11,"u":810,"v":617}}],"torso":{"x":3,"y":0,"w":61.5,"h":71.5,"u":198,"v":199},"cx":46,"cy":43},{"arms":[{"kind":"guard","p":[61,37,64,47],"top":{"x":56,"y":32,"w":13.5,"h":19,"u":355,"v":617},"mid":{"x":58,"y":41,"w":20,"h":19.5,"u":244,"v":617}},{"kind":"slash","p":[38,34,31,45],"top":{"x":24,"y":29,"w":26,"h":21.5,"u":767,"v":558},"mid":{"x":22.5,"y":13.5,"w":77.5,"h":48,"u":626,"v":351}}],"legs":[{"kind":"leg","p":[39,62,23,75,8,93],"top":{"x":14.5,"y":56.5,"w":31,"h":23.5,"u":497,"v":558},"mid":{"x":2.5,"y":70,"w":28.5,"h":27,"u":760,"v":464},"end":{"x":2.5,"y":89,"w":14.5,"h":10,"u":935,"v":617}},{"kind":"leg","p":[56,61,72,70,75,94],"top":{"x":48,"y":54.5,"w":32.5,"h":20.5,"u":42,"v":617},"mid":{"x":64,"y":65,"w":17.5,"h":33,"u":240,"v":464},"end":{"x":70,"y":90,"w":18,"h":10,"u":970,"v":617}}],"torso":{"x":0,"y":0,"w":74.5,"h":80,"u":523,"v":3},"cx":49,"cy":43},{"arms":[{"kind":"off","p":[28,32,20,41],"top":{"x":12.5,"y":24.5,"w":19,"h":22.5,"u":672,"v":558},"mid":{"x":10.5,"y":30,"w":16.5,"h":21,"u":3,"v":617}},{"kind":"gun","p":[49,28,62,25],"top":{"x":40.5,"y":17.5,"w":25.5,"h":18,"u":530,"v":617},"mid":{"x":56,"y":8,"w":44,"h":25,"u":182,"v":558}}],"legs":[{"kind":"leg","p":[30,66,21,77,8,94],"top":{"x":15,"y":60.5,"w":20,"h":21.5,"u":825,"v":558},"mid":{"x":3.5,"y":72,"w":23,"h":26,"u":74,"v":558},"end":{"x":3.5,"y":90,"w":10.5,"h":9,"u":102,"v":665}},{"kind":"leg","p":[56,71,65,78,79,93],"top":{"x":51,"y":65.5,"w":20,"h":17.5,"u":587,"v":617},"mid":{"x":59.5,"y":73,"w":24,"h":24,"u":443,"v":558},"end":{"x":74,"y":89,"w":13,"h":9.5,"u":70,"v":665}}],"torso":{"x":0,"y":0,"w":89,"h":85.5,"u":194,"v":3},"cx":37,"cy":44},{"arms":[{"kind":"cannon","p":[38,34],"top":{"x":6.5,"y":1,"w":93.5,"h":45.5,"u":787,"v":351}},{"kind":"wheel","p":[60,83],"top":{"x":45,"y":66.5,"w":30,"h":33,"u":281,"v":464}},{"kind":"wheel","p":[19,83],"top":{"x":2.5,"y":66,"w":33,"h":32,"u":347,"v":464}}],"legs":[],"torso":{"x":0,"y":27,"w":94.5,"h":73,"u":3,"v":199},"cx":43,"cy":54},{"arms":[{"kind":"slash","p":[66,33,74,45],"top":{"x":58.5,"y":29,"w":21,"h":21.5,"u":943,"v":558},"mid":{"x":64.5,"y":12,"w":35.5,"h":48.5,"u":346,"v":351}},{"kind":"reverse","p":[46,21,28,27],"top":{"x":23.5,"y":11.5,"w":33,"h":21.5,"u":871,"v":558},"mid":{"x":0,"y":19,"w":33,"h":60.5,"u":762,"v":199}}],"legs":[{"kind":"leg","p":[42,55,24,75,14,89],"top":{"x":17,"y":49.5,"w":29.5,"h":30.5,"u":419,"v":464},"mid":{"x":9.5,"y":70,"w":21,"h":23,"u":624,"v":558},"end":{"x":9.5,"y":85,"w":11.5,"h":10,"u":3,"v":665}},{"kind":"leg","p":[53,57,67,67,54,93],"top":{"x":47,"y":51.5,"w":27,"h":20.5,"u":113,"v":617},"mid":{"x":48.5,"y":62,"w":25,"h":35,"u":184,"v":464},"end":{"x":48.5,"y":89,"w":16,"h":10,"u":32,"v":665}}],"torso":{"x":19.5,"y":0,"w":61,"h":67,"u":482,"v":199},"cx":52,"cy":39},{"arms":[{"kind":"pike","p":[26,27,18,39],"top":{"x":10,"y":14.5,"w":28,"h":30.5,"u":484,"v":464},"mid":{"x":1.5,"y":19,"w":98.5,"h":48.5,"u":423,"v":351}}],"legs":[{"kind":"leg","p":[32,62,20,77,10,90],"top":{"x":12.5,"y":56.5,"w":25,"h":25.5,"u":126,"v":558},"mid":{"x":5,"y":72,"w":22.5,"h":22,"u":716,"v":558},"end":{"x":5,"y":86,"w":16,"h":10.5,"u":855,"v":617}},{"kind":"leg","p":[48,61,61,74,68,93],"top":{"x":42,"y":55.5,"w":26.5,"h":23.5,"u":565,"v":558},"mid":{"x":53.5,"y":69,"w":20.5,"h":28,"u":670,"v":464},"end":{"x":62,"y":89,"w":18,"h":10.5,"u":893,"v":617}}],"torso":{"x":0,"y":0,"w":85,"h":73.5,"u":678,"v":3},"cx":41,"cy":42},{"arms":[{"kind":"tail","p":[34,74],"top":{"x":13,"y":73,"w":28.5,"h":27,"u":823,"v":464}},{"kind":"sail","p":[52,67],"top":{"x":0,"y":0,"w":69.5,"h":81.5,"u":378,"v":3}}],"legs":[],"torso":{"x":27,"y":27.5,"w":73,"h":65,"u":610,"v":199},"cx":56,"cy":69},{"arms":[{"kind":"cannon","p":[62,67],"top":{"x":59.5,"y":54.5,"w":34,"h":19,"u":388,"v":617}},{"kind":"balloon","p":[56,38],"top":{"x":0,"y":0,"w":100,"h":53.5,"u":3,"v":351}}],"legs":[],"torso":{"x":5.5,"y":31,"w":74.5,"h":68.5,"u":327,"v":199},"cx":51,"cy":75},{"arms":[{"kind":"jaw","p":[70,58],"top":{"x":52.5,"y":29.5,"w":47.5,"h":44,"u":3,"v":464}}],"legs":[{"kind":"leg","p":[26,68,16,74,13,85],"top":{"x":0,"y":52.5,"w":32.5,"h":26.5,"u":3,"v":558},"mid":{"x":0,"y":69,"w":32.5,"h":20,"u":173,"v":617},"end":{"x":8,"y":81,"w":22,"h":9,"u":129,"v":665}},{"kind":"leg","p":[75,68,83,76,91,86],"top":{"x":67.5,"y":61.5,"w":29.5,"h":19.5,"u":290,"v":617},"mid":{"x":68,"y":71,"w":31,"h":19,"u":462,"v":617},"end":{"x":74,"y":82,"w":25,"h":11.5,"u":713,"v":617}},{"kind":"leg","p":[30,62,37,74,51,90],"top":{"x":19,"y":50.5,"w":38.5,"h":28.5,"u":587,"v":464},"mid":{"x":19,"y":69,"w":47,"h":25,"u":276,"v":558},"end":{"x":29.5,"y":86,"w":37,"h":14,"u":633,"v":617}}],"torso":{"x":5,"y":0,"w":92.5,"h":95,"u":3,"v":3},"cx":49,"cy":60}],[{"arms":[{"kind":"carry","p":[43,33,36,47],"top":{"x":24.5,"y":27.5,"w":36.5,"h":25,"u":3,"v":570},"mid":{"x":24.5,"y":33.5,"w":41,"h":24,"u":132,"v":570}}],"legs":[{"kind":"leg","p":[44,69,27,80,24,94],"top":{"x":19,"y":63.5,"w":30,"h":21.5,"u":792,"v":570},"mid":{"x":18,"y":75,"w":16.5,"h":23,"u":490,"v":570},"end":{"x":17.5,"y":90,"w":16.5,"h":10,"u":819,"v":626}},{"kind":"leg","p":[61,68,74,81,83,93],"top":{"x":54.5,"y":62.5,"w":27,"h":23.5,"u":317,"v":570},"mid":{"x":66.5,"y":76,"w":22.5,"h":21,"u":50,"v":626},"end":{"x":76.5,"y":89,"w":18,"h":10.5,"u":731,"v":626}}],"torso":{"x":0,"y":0,"w":90,"h":81.5,"u":541,"v":3},"cx":54,"cy":48},{"arms":[{"kind":"shield","p":[72,40],"top":{"x":63.5,"y":22.5,"w":36.5,"h":63,"u":595,"v":209}},{"kind":"slash","p":[32,32,22,43],"top":{"x":16,"y":26.5,"w":21.5,"h":23,"u":529,"v":570},"mid":{"x":5.5,"y":32,"w":87.5,"h":65,"u":414,"v":209}}],"legs":[{"kind":"leg","p":[41,65,29,75,17,94],"top":{"x":19.5,"y":58.5,"w":28,"h":21.5,"u":858,"v":570},"mid":{"x":10,"y":70,"w":28,"h":28,"u":443,"v":490},"end":{"x":10,"y":90,"w":15.5,"h":10,"u":858,"v":626}},{"kind":"leg","p":[58,66,68,76,74,91],"top":{"x":51.5,"y":59.5,"w":26,"h":21.5,"u":920,"v":570},"mid":{"x":59,"y":71,"w":21.5,"h":24,"u":220,"v":570},"end":{"x":67,"y":87,"w":20,"h":10.5,"u":773,"v":626}}],"torso":{"x":0,"y":0,"w":79,"h":76,"u":3,"v":209},"cx":51,"cy":46},{"arms":[{"kind":"musket","p":[20,37,21,45],"top":{"x":10,"y":27.5,"w":22,"h":21,"u":101,"v":626},"mid":{"x":10,"y":22.5,"w":90,"h":28,"u":505,"v":490}}],"legs":[{"kind":"leg","p":[33,67,25,78,15,94],"top":{"x":18,"y":61.5,"w":19.5,"h":21.5,"u":978,"v":570},"mid":{"x":9.5,"y":73,"w":22,"h":25,"u":82,"v":570},"end":{"x":9.5,"y":90,"w":12,"h":9.5,"u":967,"v":626}},{"kind":"leg","p":[49,66,60,74,60,92],"top":{"x":44.5,"y":60.5,"w":22.5,"h":18.5,"u":460,"v":626},"mid":{"x":53.5,"y":69,"w":13,"h":27,"u":841,"v":490},"end":{"x":55,"y":88,"w":15.5,"h":10,"u":895,"v":626}}],"torso":{"x":0,"y":0,"w":72.5,"h":82.5,"u":390,"v":3},"cx":39,"cy":48},{"arms":[{"kind":"cannon","p":[58,37],"top":{"x":46.5,"y":22,"w":46,"h":27.5,"u":691,"v":490}},{"kind":"wheel","p":[9,84],"top":{"x":0.5,"y":68.5,"w":17,"h":29.5,"u":299,"v":490}},{"kind":"wheel","p":[26,86],"top":{"x":15,"y":71,"w":22,"h":29,"u":339,"v":490}}],"legs":[{"kind":"leg","p":[61,73,57,83,52,95],"top":{"x":47,"y":64.5,"w":23.5,"h":23.5,"u":377,"v":570},"mid":{"x":44.5,"y":78,"w":22,"h":21,"u":151,"v":626},"end":{"x":44,"y":91,"w":22,"h":9,"u":92,"v":675}},{"kind":"leg","p":[81,73,85,80,86,91],"top":{"x":74.5,"y":66.5,"w":20,"h":18.5,"u":511,"v":626},"mid":{"x":75.5,"y":75,"w":19,"h":20,"u":261,"v":626},"end":{"x":78,"y":87,"w":19.5,"h":9.5,"u":3,"v":675}}],"torso":{"x":0,"y":0,"w":100,"h":100,"u":3,"v":3},"cx":45,"cy":59},{"arms":[{"kind":"cape","p":[42,39],"top":{"x":0,"y":33.5,"w":43.5,"h":38,"u":812,"v":367}},{"kind":"rapier","p":[46,32,61,40],"top":{"x":40.5,"y":25.5,"w":26,"h":20,"u":305,"v":626},"mid":{"x":54.5,"y":25.5,"w":45.5,"h":20,"u":363,"v":626}}],"legs":[{"kind":"leg","p":[42,57,28,74,13,94],"top":{"x":22.5,"y":51.5,"w":23,"h":27.5,"u":789,"v":490},"mid":{"x":9,"y":69,"w":24,"h":29,"u":389,"v":490},"end":{"x":8.5,"y":90,"w":9.5,"h":9,"u":142,"v":675}},{"kind":"leg","p":[51,56,63,67,72,93],"top":{"x":47.5,"y":50.5,"w":20.5,"h":21.5,"u":3,"v":626},"mid":{"x":58,"y":62,"w":18,"h":35,"u":135,"v":490},"end":{"x":68,"y":89,"w":11.5,"h":9,"u":167,"v":675}}],"torso":{"x":18.5,"y":0,"w":49,"h":65.5,"u":167,"v":209},"cx":45,"cy":43},{"arms":[{"kind":"pike","p":[23,32,15,44],"top":{"x":8,"y":27,"w":20.5,"h":23,"u":578,"v":570},"mid":{"x":0,"y":10,"w":100,"h":60,"u":674,"v":209}}],"legs":[{"kind":"leg","p":[34,70,23,80,12,94],"top":{"x":14.5,"y":64.5,"w":27,"h":20.5,"u":201,"v":626},"mid":{"x":6,"y":75,"w":25,"h":23,"u":625,"v":570},"end":{"x":6,"y":90,"w":14.5,"h":10,"u":932,"v":626}},{"kind":"leg","p":[53,69,67,75,71,93],"top":{"x":47.5,"y":63.5,"w":26.5,"h":16.5,"u":557,"v":626},"mid":{"x":59,"y":70,"w":18.5,"h":27,"u":873,"v":490},"end":{"x":64,"y":89,"w":19,"h":9.5,"u":48,"v":675}}],"torso":{"x":7.5,"y":0,"w":66.5,"h":81.5,"u":727,"v":3},"cx":49,"cy":45},{"arms":[{"kind":"tail","p":[50,75],"top":{"x":2,"y":62.5,"w":53.5,"h":37.5,"u":905,"v":367}},{"kind":"wingFar","p":[72,57],"top":{"x":68.5,"y":23.5,"w":30.5,"h":37,"u":3,"v":490}},{"kind":"wing","p":[68,62],"top":{"x":0,"y":0,"w":68.5,"h":65.5,"u":271,"v":209}}],"legs":[],"torso":{"x":4,"y":36,"w":96,"h":51,"u":380,"v":367},"cx":68,"cy":63},{"arms":[{"kind":"basket","p":[55,65],"top":{"x":19.5,"y":58,"w":72,"h":42,"u":662,"v":367}},{"kind":"balloon","p":[56,34],"top":{"x":0,"y":0,"w":100,"h":58,"u":174,"v":367}},{"kind":"rotor","p":[12,48],"top":{"x":0,"y":31.5,"w":24.5,"h":32,"u":177,"v":490}}],"legs":[],"torso":{"x":3.5,"y":27,"w":82.5,"h":58.5,"u":3,"v":367},"cx":58,"cy":73},{"arms":[{"kind":"off","p":[78,42,84,53],"top":{"x":70.5,"y":35.5,"w":21.5,"h":22.5,"u":681,"v":570},"mid":{"x":70.5,"y":45,"w":29.5,"h":36,"u":70,"v":490}},{"kind":"fist","p":[23,34,13,47],"top":{"x":3.5,"y":23.5,"w":30.5,"h":30.5,"u":232,"v":490},"mid":{"x":0.5,"y":32.5,"w":39,"h":43,"u":578,"v":367}}],"legs":[{"kind":"leg","p":[43,66,31,79,22,92],"top":{"x":20,"y":58.5,"w":30.5,"h":25.5,"u":916,"v":490},"mid":{"x":14,"y":74,"w":28,"h":22,"u":730,"v":570},"end":{"x":13.5,"y":88,"w":25,"h":11,"u":675,"v":626}},{"kind":"leg","p":[55,66,64,77,63,92],"top":{"x":47.5,"y":58.5,"w":27,"h":23.5,"u":430,"v":570},"mid":{"x":53.5,"y":72,"w":21,"h":24,"u":269,"v":570},"end":{"x":54,"y":88,"w":26.5,"h":12,"u":616,"v":626}}],"torso":{"x":0,"y":0,"w":87.5,"h":85.5,"u":209,"v":3},"cx":50,"cy":48}],[{"arms":[{"kind":"mandible","p":[75,44],"top":{"x":68.5,"y":29.5,"w":16.5,"h":32.5,"u":533,"v":333}}],"legs":[{"kind":"bug","p":[24,54,14,80,3,92],"top":{"x":7,"y":45.5,"w":23.5,"h":38.5,"u":141,"v":333},"mid":{"x":0,"y":76,"w":17,"h":19,"u":629,"v":491},"end":{"x":0,"y":88,"w":10,"h":7,"u":561,"v":547}},{"kind":"bug","p":[57,54,66,77,70,87],"top":{"x":49.5,"y":48.5,"w":19.5,"h":32.5,"u":572,"v":333},"mid":{"x":62.5,"y":73,"w":11,"h":18,"u":669,"v":491},"end":{"x":65,"y":83,"w":8.5,"h":8,"u":462,"v":547}},{"kind":"bug","p":[36,53,29,74,22,91],"top":{"x":25,"y":46.5,"w":18.5,"h":31.5,"u":869,"v":333},"mid":{"x":18.5,"y":70,"w":16,"h":25,"u":3,"v":491},"end":{"x":18.5,"y":87,"w":10,"h":9.5,"u":377,"v":547}},{"kind":"bug","p":[67,56,74,75,86,91],"top":{"x":65.5,"y":51.5,"w":16.5,"h":27.5,"u":553,"v":423},"mid":{"x":71,"y":71,"w":19.5,"h":23.5,"u":72,"v":491},"end":{"x":79.5,"y":87,"w":11,"h":7.5,"u":506,"v":547}},{"kind":"bug","p":[49,55,45,74,42,95],"top":{"x":40,"y":45.5,"w":15,"h":32.5,"u":617,"v":333},"mid":{"x":39.5,"y":70,"w":11,"h":29,"u":146,"v":423},"end":{"x":39.5,"y":91,"w":7.5,"h":9,"u":403,"v":547}}],"torso":{"x":9,"y":0,"w":91,"h":60.5,"u":3,"v":206},"cx":42,"cy":48},{"arms":[{"kind":"horn","p":[66,43],"top":{"x":57.5,"y":0,"w":42.5,"h":52.5,"u":514,"v":206}}],"legs":[{"kind":"bug","p":[15,56,6,78,2,92],"top":{"x":0.5,"y":48.5,"w":21,"h":33.5,"u":405,"v":333},"mid":{"x":0,"y":74,"w":14,"h":22,"u":199,"v":491},"end":{"x":0,"y":88,"w":6,"h":10.5,"u":166,"v":547}},{"kind":"bug","p":[65,60,78,65,90,91],"top":{"x":56.5,"y":51,"w":28,"h":18,"u":697,"v":491},"mid":{"x":59,"y":61,"w":37,"h":33.5,"u":453,"v":333},"end":{"x":85.5,"y":87,"w":10.5,"h":7.5,"u":534,"v":547}},{"kind":"bug","p":[30,59,22,76,17,94],"top":{"x":18.5,"y":52.5,"w":18,"h":27.5,"u":592,"v":423},"mid":{"x":15,"y":72,"w":18.5,"h":26,"u":840,"v":423},"end":{"x":15,"y":90,"w":8.5,"h":10,"u":236,"v":547}},{"kind":"bug","p":[48,58,53,74,59,94],"top":{"x":39.5,"y":50.5,"w":19,"h":27.5,"u":634,"v":423},"mid":{"x":45.5,"y":70,"w":15.5,"h":28,"u":442,"v":423},"end":{"x":55,"y":90,"w":6,"h":10,"u":259,"v":547}}],"torso":{"x":4.5,"y":8,"w":75,"h":67,"u":765,"v":3},"cx":38,"cy":50},{"arms":[{"kind":"sting","p":[23,55,21,23],"top":{"x":8,"y":19.5,"w":24.5,"h":40,"u":86,"v":333},"mid":{"x":11.5,"y":0,"w":57,"h":35.5,"u":194,"v":333}},{"kind":"claw","p":[50,69,59,77],"top":{"x":40.5,"y":63.5,"w":25,"h":21,"u":418,"v":491},"mid":{"x":41.5,"y":67.5,"w":42,"h":32.5,"u":653,"v":333}}],"legs":[{"kind":"bug","p":[23,64,9,69,2,83],"top":{"x":3.5,"y":57,"w":26,"h":16,"u":894,"v":491},"mid":{"x":0,"y":65,"w":26.5,"h":22,"u":233,"v":491},"end":{"x":0,"y":79,"w":7,"h":11.5,"u":81,"v":547}},{"kind":"bug","p":[29,68,18,76,10,95],"top":{"x":13,"y":59.5,"w":22.5,"h":20.5,"u":474,"v":491},"mid":{"x":8.5,"y":72,"w":27,"h":27,"u":678,"v":423},"end":{"x":8.5,"y":91,"w":5,"h":8.5,"u":424,"v":547}},{"kind":"bug","p":[40,69,37,78,35,95],"top":{"x":26.5,"y":65.5,"w":18,"h":16.5,"u":852,"v":491},"mid":{"x":32,"y":74,"w":12.5,"h":24,"u":41,"v":491},"end":{"x":32,"y":91,"w":5.5,"h":7,"u":587,"v":547}}],"torso":{"x":16,"y":43.5,"w":84,"h":51,"u":605,"v":206},"cx":49,"cy":61},{"arms":[{"kind":"horn","p":[68,42],"top":{"x":68.5,"y":0.5,"w":31.5,"h":54.5,"u":296,"v":206}}],"legs":[{"kind":"bug","p":[13,62,7,72,3,86],"top":{"x":0,"y":53.5,"w":20.5,"h":22.5,"u":117,"v":491},"mid":{"x":0.5,"y":68,"w":20,"h":22,"u":292,"v":491},"end":{"x":0.5,"y":82,"w":10.5,"h":12,"u":54,"v":547}},{"kind":"bug","p":[26,60,22,75,20,85],"top":{"x":14,"y":50.5,"w":20.5,"h":28.5,"u":174,"v":423},"mid":{"x":13.5,"y":71,"w":19.5,"h":18,"u":759,"v":491},"end":{"x":17.5,"y":81,"w":8,"h":8.5,"u":440,"v":547}},{"kind":"bug","p":[45,61,54,70,61,94],"top":{"x":30.5,"y":48.5,"w":32.5,"h":25.5,"u":883,"v":423},"mid":{"x":34.5,"y":66,"w":29.5,"h":32,"u":804,"v":333},"end":{"x":56,"y":90,"w":8,"h":10,"u":277,"v":547}},{"kind":"bug","p":[69,63,84,67,95,87],"top":{"x":63.5,"y":59.5,"w":29.5,"h":11.5,"u":101,"v":547},"mid":{"x":63.5,"y":63,"w":34,"h":28,"u":479,"v":423},"end":{"x":88,"y":83,"w":9.5,"h":10.5,"u":184,"v":547}}],"torso":{"x":1,"y":1.5,"w":88.5,"h":81,"u":427,"v":3},"cx":33,"cy":53},{"arms":[{"kind":"reverse","p":[48,30,25,41],"top":{"x":22,"y":24.5,"w":32,"h":30,"u":76,"v":423},"mid":{"x":22,"y":35,"w":26,"h":19.5,"u":571,"v":491}},{"kind":"claw","p":[58,51,86,39],"top":{"x":56,"y":32,"w":36,"h":28.5,"u":221,"v":423},"mid":{"x":80.5,"y":31,"w":19.5,"h":63,"u":921,"v":3}}],"legs":[{"kind":"bug","p":[32,55,13,64,3,87],"top":{"x":1.5,"y":46,"w":37,"h":22,"u":338,"v":491},"mid":{"x":1,"y":60,"w":33.5,"h":31,"u":3,"v":423},"end":{"x":0.5,"y":83,"w":10.5,"h":10.5,"u":209,"v":547}},{"kind":"bug","p":[42,61,60,58,57,84],"top":{"x":40,"y":48.5,"w":28,"h":13.5,"u":952,"v":491},"mid":{"x":38.5,"y":54,"w":32,"h":34,"u":335,"v":333},"end":{"x":55.5,"y":80,"w":7.5,"h":8,"u":485,"v":547}},{"kind":"bug","p":[36,56,29,74,26,94],"top":{"x":15.5,"y":46.5,"w":27,"h":31.5,"u":912,"v":333},"mid":{"x":11,"y":70,"w":25.5,"h":25.5,"u":954,"v":423},"end":{"x":0.5,"y":90,"w":27.5,"h":10,"u":299,"v":547}},{"kind":"bug","p":[52,64,68,59,87,93],"top":{"x":51,"y":50.5,"w":22.5,"h":12.5,"u":3,"v":547},"mid":{"x":50,"y":55,"w":38.5,"h":42,"u":3,"v":333},"end":{"x":83,"y":89,"w":5.5,"h":10,"u":360,"v":547}}],"torso":{"x":0,"y":0,"w":84.5,"h":98.5,"u":3,"v":3},"cx":45,"cy":41},{"arms":[{"kind":"cape","p":[45,25],"top":{"x":5.5,"y":10.5,"w":43,"h":50.5,"u":779,"v":206}},{"kind":"pike","p":[51,31,61,42],"top":{"x":48.5,"y":28.5,"w":20,"h":20,"u":525,"v":491},"mid":{"x":52,"y":33.5,"w":48,"h":27,"u":738,"v":423}}],"legs":[{"kind":"leg","p":[35,52,27,67,6,93],"top":{"x":23.5,"y":48,"w":14.5,"h":22.5,"u":164,"v":491},"mid":{"x":3,"y":63.5,"w":27.5,"h":32.5,"u":743,"v":333},"end":{"x":3,"y":90,"w":8,"h":7,"u":604,"v":547}},{"kind":"leg","p":[48,51,62,61,61,90],"top":{"x":44.5,"y":47,"w":21,"h":18,"u":804,"v":491},"mid":{"x":58,"y":57.5,"w":7.5,"h":35.5,"u":314,"v":333},"end":{"x":58.5,"y":87,"w":8,"h":7,"u":626,"v":547}}],"torso":{"x":21,"y":0,"w":49.5,"h":58.5,"u":191,"v":206},"cx":44,"cy":43},{"arms":[{"kind":"tail","p":[65,68],"top":{"x":3,"y":64.5,"w":68.5,"h":28.5,"u":299,"v":423}},{"kind":"wing","p":[69,57],"top":{"x":0,"y":0,"w":74.5,"h":69,"u":610,"v":3}}],"legs":[],"torso":{"x":43,"y":12.5,"w":57,"h":87.5,"u":178,"v":3},"cx":71,"cy":64},{"arms":[{"kind":"wingDown","p":[66,49],"top":{"x":0,"y":43.5,"w":71.5,"h":53,"u":365,"v":206}},{"kind":"wing","p":[65,47],"top":{"x":1.5,"y":0,"w":68,"h":47.5,"u":871,"v":206}}],"legs":[],"torso":{"x":38.5,"y":17.5,"w":61.5,"h":82.5,"u":298,"v":3},"cx":70,"cy":51}]]/* END JOINTS */;
+ const tracks=new Map(),tau=2*Math.PI;
+ const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const ease=t=>(t=clamp(t),t*t*(3-2*t));
+ const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+ const norm=(x,y)=>Math.hypot(x,y);
+ function stampPart(sheet,d){ctx.drawImage(sheet,d.u,d.v,d.w*2,d.h*2,d.x,d.y,d.w,d.h)}
+ function rotateAt(x,y,a){ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y)}
+ // Relative segment angles, not a deformation of the entire character. Joint
+ // transforms are inherited so elbows stay connected to shoulders and wrists.
+ function arm(sheet,b,A,B=0){
+  const [x,y,e,k]=b.p;
+  ctx.save();rotateAt(x,y,A);stampPart(sheet,b.top);
+  if(b.mid){rotateAt(e,k,B);stampPart(sheet,b.mid)}
+  ctx.restore();
+ }
+ // Two-link leg IK: forward recovery with a bent knee, flat foot in the
+ // loaded half of the stride. Reduce step size for insects and quadrupeds.
+ function stepLeg(sheet,b,index,pose,n,giant,pCentre){
+  const [hx,hy,kx,ky,ax,ay]=b.p;
+  const bug=b.kind==='bug',multi=n>2;
+  const angle=pose.phase+(index%2?Math.PI:0)+Math.floor(index/2)*1.35;
+  const cycle=((angle/tau)%1+1)%1,plant=cycle<.52;
+  const swing=plant?0:(cycle-.52)/.48;
+  const reach=plant?1-2*cycle/.52:2*ease(swing)-1;
+  const lift=plant?0:Math.sin(swing*Math.PI)**1.6;
+  const stride=giant?13:17;
+  const {walk,bob,hit,wind}=pose;
+  let tx=mix(ax,hx+stride*reach,walk),ty=mix(ay,clamp(ay+3,91,96)-lift*(giant?8:10),walk)-bob;
+  if(!index)tx-=hit*2;
+  const shift=multi?0:clamp((pCentre-hx)*.58,-10,10)*walk;
+  if(multi){
+   const scuttle=(bug?.30:.21)*walk*Math.cos(angle);
+   ctx.save();rotateAt(hx,hy,scuttle);stampPart(sheet,b.top);
+   rotateAt(kx,ky,-scuttle*.46+lift*walk*.37);stampPart(sheet,b.mid);
+   rotateAt(ax,ay,-scuttle*.52);stampPart(sheet,b.end);ctx.restore();return;
+  }
+  const dx=tx-hx,dy=ty-hy,d=Math.max(1,norm(dx,dy));
+  const up=norm(kx-hx,ky-hy),low=norm(ax-kx,ay-ky);
+  const a=Math.atan2(ky-hy,kx-hx),c=Math.atan2(ay-ky,ax-kx);
+  
+  const bend=Math.acos(clamp((d*d-up*up-low*low)/(2*up*low),-.15,.998));
+  const top=Math.atan2(dy,dx)-Math.atan2(low*Math.sin(bend),up+low*Math.cos(bend));
+  const weight=clamp(walk*1.6+Math.abs(bob)*.08+hit*.08+wind*.06);
+  const A=delta(top,a)*weight,B=delta(top+bend,c)*weight;
+  const scale=clamp(d/Math.max(1,Math.sqrt(up*up+low*low+2*up*low*Math.cos(bend))),.76,1.32);
+  ctx.save();ctx.translate(hx+shift,hy);ctx.rotate(A);const stretch=mix(1,scale,weight);
+  ctx.scale(stretch,stretch);ctx.translate(-hx,-hy);stampPart(sheet,b.top);
+  rotateAt(kx,ky,B-A);stampPart(sheet,b.mid);
+  const roll=walk*(plant?0:.33*Math.sin(swing*tau)*Math.sin(swing*Math.PI));
+  rotateAt(ax,ay,roll-B*.88);stampPart(sheet,b.end);ctx.restore();
+ }
+ // Track elapsed travel rather than restarting a time sine when speed changes.
+ // The rendered clock is continuous between the fixed 50 ms simulation ticks.
+ function poseFor(u,v,j,f,w,worker){
+  const key=u.id,now=artTime(),giant=j===8,heavy=j===3;
+  let q=tracks.get(key);
+  const moving=v.moving&&!v.air?1:0;
+  const ranged=j===2||v.air||(heavy||j===5)&&f>2&&f!==5;
+  // Lead the first blow as a unit enters reach, including the first strike of
+  // a kill. This is visual anticipation only; the engine decides actual hits.
+  let nearest=Infinity;
+  if(!worker&&!v.air){
+   for(const t of s.units)if(t.side!==u.side&&t.hp>0&&(j===2||!E.isAir(t.type)))nearest=Math.min(nearest,Math.abs(t.x-u.x));
+   for(const t of s.sides[1-u.side].mounts)if(t&&t.hp>0)nearest=Math.min(nearest,Math.abs(t.x-u.x)-28);
+   nearest=Math.min(nearest,Math.abs(E.baseX(1-u.side)-u.x));
+  }
+  const lead=moving&&!worker&&u.shot<=.05?ease(1-(nearest-u.range)/Math.max(11,u.speed*.28)):0;
+  const space=!worker&&!ranged?clamp(w*.39-u.range*.5,0,w*.26)*ease(1-(nearest-u.range)/67):0;
+  if(!q||now<q.clock||now-q.clock>.3||q.f!==f||q.j!==j){
+   q={f,j,clock:now,x:u.x,phase:(u.phase||key*.71),walk:moving,attack:u.attacking?1:0,lead,space,strikeAt:-100};tracks.set(key,q);
+  }
+  const dt=clamp(now-q.clock,0,.15),distance=Math.abs(u.x-q.x);
+  if(dt>0){
+   const speed=clamp(distance/dt,0,165),length=w*(f===5?.45:.655);
+   const hz=clamp(speed/length,giant?.49:heavy?.64:.79,worker?2.05:1.95);
+   q.walk+=(moving-q.walk)*(1-Math.exp(-dt*17));
+   q.attack+=((u.attacking?1:0)-q.attack)*(1-Math.exp(-dt*25));
+   q.space+=(space-q.space)*(1-Math.exp(-dt*13));
+   q.lead+=(lead-q.lead)*(1-Math.exp(-dt*25));
+   q.phase=(q.phase+tau*dt*hz*q.walk)%tau;
+   q.clock=now;q.x=u.x;
+  }
+  if(tracks.size>115)for(const [id,tr] of tracks)if(now-tr.clock>1)tracks.delete(id);
+  const beat=now*(giant?2.7:3.6)+(u.phase||key*.73);
+  const still=Math.sin(beat),breathe=Math.cos(beat);
+  const period=u.rate||1;
+  const elapsed=period-(u.shot||0)+clamp(now-s.time+.05,0,.05);
+  const contact=Math.min(.124,period*.135),release=Math.min(period*.44,.43);
+  if(u.attacking&&elapsed<contact+.12)q.strikeAt=now-elapsed;
+  const since=now-q.strikeAt;
+  const prep=q.attack*ease(1-(period-elapsed)/Math.min(period*.34,.4));
+  const wind=Math.max(prep,q.lead,(1-ease(since/contact))*Math.max(q.attack,q.lead));
+  const hit=ease(since/contact)*(1-ease((since-contact)/release));
+  const brace=1-ease(since/.245);
+  const fly=v.air,walk=q.walk;
+  const sway=Math.cos(q.phase)*walk;
+  const bob=fly?3.6*Math.sin(beat)+hit*3:walk*(Math.cos(q.phase*2)*1.9-1.3)+.69*still*(1-walk)+wind*1.45+hit*1.6;
+  const power=hit-wind*.62;
+  const lean=ranged?-.06*hit+.035*wind:.16*hit-.11*wind;
+  return {phase:q.phase,space:q.space,beat,walk,sway,still,breathe,bob,wind,hit,brace,power,lean,attack:q.attack,ranged};
+ }
+ function limb(sheet,b,p){
+  const {sway:s,still:i,wind:w,hit:h,power:k,brace:z,beat:t}=p;
+  const walk=p.walk,flex=Math.sin(p.phase+.81)*walk;
+  const relax=.033*i;
+  switch(b.kind){
+   case 'carry':return arm(sheet,b,s*.37+relax,-s*.19+flex*.15);
+   case 'crate':return arm(sheet,b,s*.12+relax,-s*.07);
+   case 'club':return arm(sheet,b,s*.27-.69*w-.34*h+relax,-.29*w+.34*h-.14*flex);
+   case 'axe':return arm(sheet,b,s*.35+.72*w-1.28*h+relax,.3*w-.61*h-.23*flex);
+   case 'reverse':return arm(sheet,b,s*.32+.28*w-.83*h+relax,-flex*.14-.48*h-.12*w);
+   case 'slash':return arm(sheet,b,s*.3-.46*w-.58*h+relax,-.14*flex-.97*w+.68*h);
+   case 'rapier':return arm(sheet,b,s*.27+.6*w-.44*h+relax,-.15*flex-.68*w+.65*h);
+   case 'shield':return arm(sheet,b,-s*.17+.18*w-.2*h+relax);
+   case 'guard':return arm(sheet,b,-s*.48+.46*k+relax,.11*flex+.25*k);
+   case 'fist':return arm(sheet,b,s*.38+.28*w-.93*h+relax,-.13*flex-.42*w-.49*h);
+   case 'off':return arm(sheet,b,-s*.41+.28*w-.82*h-relax,.23*flex-.32*w-.25*h);
+   case 'log':return arm(sheet,b,-s*.1-.85*w+.6*h+relax);
+   case 'maul':return arm(sheet,b,s*.23-.55*w-.46*h+relax,-flex*.11-.29*w+.59*h);
+   case 'pike':return arm(sheet,b,s*.27+.32*w-.65*h+relax,-.21*s-.46*w+.68*h);
+   case 'draw':case 'pull':return arm(sheet,b,s*.28+.41*w-.46*h+relax,-.23*flex-.7*w+.34*h);
+   case 'bow':case 'sling':return arm(sheet,b,-s*.12+.16*w-.22*z+.04*h+relax,.07*s+.22*h);
+   case 'musket':case 'gun':return arm(sheet,b,s*.18+.36*walk-.08*w-.31*h+relax,-.16*s-.09*z+.13*h);
+   case 'whip':return arm(sheet,b,-s*.31-.98*w+.49*h+relax,-.24*flex-.31*w+.41*h);
+   case 'claw':return arm(sheet,b,-s*.29-.91*w+.49*h+relax,-.12*flex-.61*w+.29*h);
+   case 'mandible':return arm(sheet,b,-s*.32+.14*i);
+   case 'horn':return arm(sheet,b,-s*.18-.57*w+.42*h+relax);
+   case 'sting':return arm(sheet,b,.18*s-.21*w+.39*h+relax,.34*flex-.44*w+.64*h);
+   case 'tusk':return arm(sheet,b,-.15*s+.48*w-.33*h+relax,.15*flex-.51*k);
+   case 'jaw':return arm(sheet,b,-s*.1+.45*w-.22*h+relax);
+   case 'cape':case 'tail':return arm(sheet,b,.13*Math.sin(t*2.6)+.16*s+.16*k);
+   case 'dangle':return arm(sheet,b,.29*Math.sin(t*1.8)-.24*h,.2*Math.cos(t*1.8));
+   case 'rotor':return arm(sheet,b,t*3.2);
+   case 'wheel':return arm(sheet,b,p.phase*2);
+   case 'sail':return arm(sheet,b,.093*Math.sin(t*1.66)+.18*k);
+   case 'balloon':return arm(sheet,b,.045*i+.05*k);
+   case 'basket':return arm(sheet,b,.047*Math.sin(t-.5)+.18*h-.14*w);
+   case 'cannon':ctx.save();ctx.translate(-5*h+1.7*w,0);arm(sheet,b,-.18*h-.09*w+relax*.5);ctx.restore();return;
+   case 'wing':case 'wingFar':case 'wingDown':{
+    const far=b.kind==='wingFar',d=b.kind==='wingDown'?-1:1;
+    const wave=Math.sin(t*3.4+(far?.63:0)),[x,y]=b.p;
+    ctx.save();ctx.translate(x,y);ctx.rotate((far?-1:1)*d*wave*.45+.16*k);
+    ctx.scale(1,.83+.27*wave);ctx.translate(-x,-y);stampPart(sheet,b.top);ctx.restore();
+   }
+  }
+ }
+ function draw(f,j,w,h,p,lv,tr){
+  const {arms,legs,torso,cx,cy}=data[f][j],sheet=pic['motion'+f];
+  ctx.save();ctx.scale(w/100,h/100);ctx.translate(-50,-100+p.bob);
+  const middle=legs.length===2?(legs[0].p[0]+legs[1].p[0])/2:cx;
+  for(let k=0;k<legs.length;k++)stepLeg(sheet,legs[k],k,p,legs.length,j===8,middle);
+  const pivot=cy+14;
+  rotateAt(cx,pivot,p.lean+.018*p.sway+.008*p.still);
+  stampPart(sheet,torso);
+  for(const part of arms)limb(sheet,part,p);
+  if(lv>1){ctx.translate(50,100);ctx.scale(100/w,100/h);regalia(f,j,w,h,lv,tr)}
+  ctx.restore();
+ }
+ return {draw,poseFor,reset:()=>tracks.clear()};
+})();
  function fighter(u,worker){
   const f=u.side?5:worker?s.sides[0].era:u.era,atlas=clan(f);if(!atlas)return false;
-  const v=unitPose(u,worker),m=motion(u,worker,v),j=roles.indexOf(v.type);
+  const v=unitPose(u,worker),j=roles.indexOf(v.type);
   if(j<0||j===8&&u.side===1)return false;
   const tr=u.side?null:worker?E.gatherTraining(s.sides[0]):u.upgrades;
   const lv=u.side?(worker?E.gatherLevel(s.sides[1]):u.level||1):tr?E.trainingLevel(tr):u.level||1;
-  const giant=j===8,heavy=j===3,weights=giant||heavy;
-  const mounted=(heavy&&(f===3||f===4)),winged=j===6&&(f!==3)||f===5&&j===7;
-  const dir=(u.side?-1:1)*(worker&&u.mode==='back'?-1:1);
+  const giant=j===8,heavy=j===3,dir=(u.side?-1:1)*(worker&&u.mode==='back'?-1:1);
   const lane=u.lane||0,scaleRank=(1+.062*(lv-1))*(worker?1:1+lane*.042);
-  const base=[43,60,56,79,55,64,70,83,136][j]*scaleRank;
+  const base=[46,65,60,81,60,69,71,84,136][j]*scaleRank;
   const a=frames[f][j],factor=base/Math.max(a[3],a[2]*.90),w=a[2]*factor,h=a[3]*factor;
-  const at=artTime(),phase=m.p*(giant?.53:heavy?.76:1),t=u.attacking?Math.max(0,Math.min(1,1-u.shot/u.rate)):0;
-  const thrust=u.attacking?Math.sin(Math.min(1,t*3.3)*Math.PI):0,wind=u.attacking?Math.max(0,t-.76)*4:0;
-  const recoil=(j===2||mounted||v.air)?-1:1;
-  const hit=m.hit*recoil,impact=quality>0&&s.effects.some(e=>e.side!==u.side&&e.targetAir===v.air&&!e.targetTower&&Math.abs(e.x-u.x)<5&&e.life/e.total>.83);
-  const x=v.x+(worker?0:(lane-1)*3),feet=worker?281:333+12*lane,alt=v.air?(j===7?122:92):0;
-  const bob=v.air?Math.sin(phase*.41)*5:v.moving&&!mounted?-Math.abs(Math.sin(phase))*Math.min(5,h*.06):Math.sin(at*3+(u.phase||0))*.85;
-  const y=feet-alt+bob;
-  shadow(x-2,feet+1,w*(v.air?.43:.57),v.air?5:Math.max(5,h*.103),v.air?.36:.88);
-  if(quality>0&&!worker&&s.sides[u.side].signal>0){const spell=E.specialData(u.side,s.sides[u.side].activeSpecial);if(spell){halo(x,y-h*.42,h*.77,spell.color,.29);flares(x,y,h*.38,3,spell.color);}}
-  if(quality===2&&v.moving&&!v.air&&!worker){
-   const k=(phase/Math.PI)%1;
-   ellipse(x-dir*w*(.22+k*.29),feet-k*9,3+k*3,1.5+k,'#fff4c449');
-   if((tr?.speed||0)>2){line(x-dir*w*.2,y-h*.29,x-dir*w*.73,y-h*.24,'#aaf6ff95',1.5)}
+  const p=skeleton.poseFor(u,v,j,f,w,worker);
+  const impact=quality>0&&s.effects.some(e=>e.side!==u.side&&!!e.targetAir===v.air&&!e.targetTower&&Math.abs(e.x-u.x)<5&&e.life/e.total>.78);
+  const x=v.x+(worker?0:(lane-1)*4)-dir*p.space,feet=worker?281:333+12*lane,alt=v.air?(j===7?122:92):0;
+  const y=feet-alt;
+  shadow(x-2,feet+1,w*(v.air?.43:.54),v.air?5:Math.max(5,h*.103),v.air?.36:.88);
+  if(quality>0&&!worker&&s.sides[u.side].signal>0){
+   const spell=E.specialData(u.side,s.sides[u.side].activeSpecial);
+   if(spell){halo(x,y-h*.42,h*.77,spell.color,.29);flares(x,y,h*.38,3,spell.color)}
   }
-  ctx.save();ctx.translate(x+dir*((thrust*recoil-wind*.4)*w*.09-(impact?4:0)),y);ctx.scale(dir,1);
-  ctx.rotate((v.air?Math.sin(phase*.4)*.047:v.moving&&!mounted?Math.cos(phase)*.034:0)+hit*.16-wind*.09-(impact?.065:0));
-  ctx.scale(1+.035*thrust,1+.014*Math.sin(phase*.68)-.052*thrust);
-  if(quality>0&&winged)wings(atlas,a,w,h,phase);
-  else if(quality>0&&!v.air&&!mounted&&v.moving)stride(atlas,a,w,h,phase,giant?.14:worker?.25:.32,(f===0&&j===0)?.61:.50);
-  else stamp(atlas,a,-w/2,-h,w,h);
-  regalia(f,j,w,h,lv,tr);
-  if(impact)halo(w*.1,-h*.5,w*.53,'#ffc37e',.55);
-  if(quality>0&&u.attacking&&m.hit>.18){
-   if(recoil===-1)halo(w*.46,-h*.59,w*.31,u.side?'#ed65ff':'#ffbb55',m.hit);
-   else{
-    ctx.save();ctx.globalAlpha*=m.hit;ctx.rotate(-.7+thrust*.85);
-    ctx.beginPath();ctx.arc(w*.04,-h*.21,h*.52,-1.55,.21);ctx.lineWidth=giant?6:3;ctx.strokeStyle=u.side?'#f28aff':'#fff1ac';ctx.stroke();ctx.restore();
+  if(quality===2&&p.walk>.42&&!v.air&&!worker){
+   const k=(p.phase/Math.PI)%1;
+   ctx.save();ctx.globalAlpha*=p.walk*Math.sin(k*Math.PI)*.4;
+   for(let n=0;n<3;n++){
+    const px=x-dir*w*(.11+k*(.2+n*.04));
+    ellipse(px,feet-k*(3+n*3),1.1+k*(2+n),.8+k,'#fee1aaa0');
+   }
+   ctx.restore();
+   if((tr?.speed||0)>2)line(x-dir*w*.2,y-h*.29,x-dir*w*.73,y-h*.24,'#aaf6ff95',1.5);
+  }
+  // Leave room for opposing weapons at contact; displace only the drawing,
+  // never the simulation coordinate, collision distance or targeting.
+  const step=p.ranged?-.052*p.hit:(p.power*.095-p.attack*.021);
+  ctx.save();ctx.translate(x+dir*(step*w-(impact?2.2:0)),y);ctx.scale(dir,1);
+  if(pic['motion'+f]){
+   skeleton.draw(f,j,w,h,p,lv,tr);
+  }else{
+   // A slow connection or an older offline installation must remain playable.
+   ctx.save();ctx.rotate(p.lean);ctx.translate(0,h*.01*p.bob);
+   if(v.air&&j===6)wings(atlas,a,w,h,artTime()*7);
+   else if(!v.air&&p.walk>.42&&!(j===3&&(f===3||f===4)))stride(atlas,a,w,h,p.phase,.24,.5);
+   else stamp(atlas,a,-w/2,-h,w,h);
+   regalia(f,j,w,h,lv,tr);ctx.restore();
+  }
+  if(impact)halo(w*.1,-h*.5,w*.53,'#ffc37e',.46);
+  if(quality>0&&p.hit>.26){
+   const hitColor=u.side?'#f28aff':'#fff1ac';
+   if(p.ranged)halo(w*.44,-h*(v.air?.24:.58),w*.32,hitColor,p.hit*.85);
+   else if(j===5||j===4&&f===4){
+    ctx.save();ctx.globalAlpha*=p.hit*.78;
+    line(w*.23,-h*.38,w*.63,-h*.52,hitColor,1.7);ctx.restore();
+   }else{
+    ctx.save();ctx.globalAlpha*=p.hit*.73;
+    const sweep=(p.brace>.01?1-p.brace:.99)*1.45;
+    ctx.beginPath();ctx.arc(w*.075,-h*.29,h*.5,-2.16+sweep,-.99+sweep);ctx.lineWidth=giant?4:2;ctx.strokeStyle=hitColor;ctx.stroke();ctx.restore();
    }
   }
   ctx.restore();
-  if(u.hp<u.maxHp||(!worker&&u.attacking)||giant){
-   health(x,y-h-9,giant?67:heavy?43:34,u.hp/u.maxHp,!!u.side,lv);
-  }
+  if(u.hp<u.maxHp||(!worker&&u.attacking)||giant)health(x,y-h-9,giant?67:heavy?43:34,u.hp/u.maxHp,!!u.side,lv);
   return true;
  }
  function portrait(e,role,level=1,tr=null){
@@ -1262,7 +1471,7 @@ const paint=(()=>{
   if(pendingTurret){const r=E.turretBounds(0);m.fillStyle='#81ff9580';m.fillRect(px(r.min),1,px(r.max-r.min),39)}
   m.strokeStyle='#fff2c1';m.lineWidth=2;m.strokeRect(Math.max(1,px(camera)),2,Math.min(318,px(view)-1),38);return true;
  }
- return {load,prepare,backdrop,lane,grove,headquarters,facility,turret,fighter,portrait,banner,miniMap,halo,flares,item};
+ return {load,environment,resetMotion:skeleton.reset,prepare,backdrop,lane,grove,headquarters,facility,turret,fighter,portrait,banner,miniMap,halo,flares,item};
 })();
 // Effects use the simulation's existing source/target, radius and lifetime. No game state writes.
 function paintEffects(){
@@ -1329,7 +1538,7 @@ function paintEffects(){
   ctx.restore();
  }
  for(const f of s.effects){
-  const t=Math.max(0,Math.min(1,1-f.life/f.total));
+  const t=Math.max(0,Math.min(1,1-(f.life-Math.max(0,Math.min(.05,artTime()-s.time+.05)))/f.total));
   if(f.kind==='specialZone'){if(f.x+f.radius>=camera&&f.x-f.radius<=camera+view)zone(f,t);continue}
   if(Math.max(f.x,f.fromX)<camera-75||Math.min(f.x,f.fromX)>camera+view+75)continue;
   const d=f.side?-1:1,a=f.fromX+d*(f.sourceTower?23:11),b=f.x;
@@ -1434,7 +1643,7 @@ function hqDetail(side,era){if(quality===0)return;const ink='#303c38';
  else if(era===2){for(let i=-3;i<=3;i++){let x=i*17;line(x,-4,x,-9,'#cddbcf',2);ellipse(x,-10,2,2,'#98ded6');}}
  else{line(-67,-21,66,-21,'#d8b370',2);for(let i=-4;i<=4;i++)ellipse(i*14,-13,2.4,2.4,'#d3ae6f',ink);}
 }
-function blendedUnit(u){if(paused||!running||!previousPositions.has(u.id))return u;const x=previousPositions.get(u.id)+(u.x-previousPositions.get(u.id))*Math.max(0,Math.min(1,acc/.05));return {...u,x,_moving:Math.abs(u.x-previousPositions.get(u.id))>.001&&!u.attacking};}
+function blendedUnit(u){if(!running||!previousPositions.has(u.id))return u;const x=previousPositions.get(u.id)+(u.x-previousPositions.get(u.id))*Math.max(0,Math.min(1,acc/.05));return {...u,x,_moving:Math.abs(u.x-previousPositions.get(u.id))>.001&&!u.attacking};}
 function motion(u,worker,v){const n=artTime(),p=n*(v.moving?Math.max(6,Math.min(15,(u.speed||24)*.30)):3)+(u.phase||0);const cycle=u.attacking?Math.max(0,Math.min(1,1-(u.shot||0)/(u.rate||1))):0;const strike=u.attacking?(.86*Math.exp(-cycle*7)+.14*Math.sin(Math.PI*cycle)):0;return{p,step:v.moving?Math.sin(p):0,lift:v.moving?Math.cos(p):0,hit:strike,bob:v.moving?Math.sin(p*2)*1.4:Math.sin(p)*.55};}
 function limb(a,b,c,d,base,shine,w){line(a,b,c,d,'#302c2d',w+2);line(a,b,c,d,base,w);if(quality>0)line(a-.8,b-.7,c-.8,d-.7,shine,Math.max(1,w*.23));}
 function seam(x,y,w,ink){for(let i=0;i<Math.floor(w/4);i++)line(x+4*i,y-1,x+4*i+1.5,y+1,ink,.9);}
@@ -1506,11 +1715,11 @@ function portraitMarkup(era,role,level,tracks){const painted=paint.portrait(era,
 function drawEvolution(){const p=s.sides[0];if(transitionFrom<0||transitionElapsed>=2.5)return;const t=transitionElapsed/2.5,alpha=Math.sin(Math.PI*Math.min(1,t));ctx.setTransform(dpr,0,0,dpr,0,0);const x=(E.baseX(0)-camera)*scale,y=offsetY+230*scale;if(x>=-100&&x<=width+100){ctx.globalAlpha=alpha*.67;for(let j=0;j<3;j++){const r=(25+t*115+j*16)*scale;ctx.beginPath();ctx.ellipse(x,y,r,r*.48,0,0,Math.PI*2);ctx.strokeStyle=landscapes[p.era].accent;ctx.lineWidth=2;ctx.stroke();}ctx.globalAlpha=1;}ctx.globalAlpha=alpha*.15;ctx.fillStyle=landscapes[p.era].accent;ctx.fillRect(0,0,width,height);ctx.globalAlpha=1;ctx.font='800 14px system-ui';ctx.textAlign='center';round(width/2-99,Math.max(8,height*.17),198,44,7,'#17232ddc',landscapes[p.era].accent);ctx.fillStyle='#f6e8cd';ctx.fillText('ERA '+rom[p.era]+' · '+E.ERA_NAMES[p.era].toUpperCase(),width/2,Math.max(8,height*.17)+19);ctx.font='11px system-ui';ctx.fillText('Settlement transformed',width/2,Math.max(8,height*.17)+34);}
 let prevVisualNow=null;
 function updateVisualClock(now,dt){if(lastEra!==s.sides[0].era){if(lastEra>=0&&mode==='battle'){transitionFrom=lastEra;transitionElapsed=0;}lastEra=s.sides[0].era;}if(transitionFrom>=0){transitionElapsed+=dt;if(transitionElapsed>=2.5)transitionFrom=-1;}
- visualClock=running&&!paused?Math.max(0,s.time-.05+acc):s.time;
+ visualClock=running?Math.max(0,s.time-.05+acc):s.time;
  if(prevVisualNow!==null&&graphics==='Auto'&&mode==='battle'){let real=now-prevVisualNow;if(real>0&&real<180){recentFrame=recentFrame*.96+real*.04;qualityTimer+=real/1000;if(qualityTimer>=4&&recentFrame>25&&quality>0){quality--;qualityTimer=0;resize();}else if(qualityTimer>=14&&recentFrame<17.4&&quality<2){quality++;qualityTimer=0;resize();}else if(qualityTimer>18)qualityTimer=0;}}prevVisualNow=now;}
 
-function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
- drawTerrain();
+function world(groundCached){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
+ if(!groundCached)drawTerrain();
  if(pendingTurret){const b=E.turretBounds(0);ctx.fillStyle='#7cf2a647';ctx.fillRect(b.min,223,b.max-b.min,145);ctx.strokeStyle='#d1ffc3';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(b.min,223,b.max-b.min,145);ctx.setLineDash([]);nameplate('TURRET ZONE · NEAREST 35%',(b.min+b.max)/2,155,'#e2ffd2','#27563fdc',11);for(const m of s.sides[0].mounts)if(m){ctx.fillStyle='#e9786950';ctx.fillRect(m.x-E.TURRET_GAP,223,E.TURRET_GAP*2,145);}}
  for(let i=0;i<2;i++){for(let j=0;j<3;j++)drawGrove(i,j);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&!E.slotRow(j))architecture(()=>drawBuilding(i,j,s.sides[i].buildings[j]));architecture(()=>drawEvolvingHQ(i));for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&E.slotRow(j))architecture(()=>drawBuilding(i,j,s.sides[i].buildings[j]));}
  for(let i=0;i<2;i++)s.sides[i].mounts.forEach((m,j)=>architecture(()=>drawFieldTurret(i,j,m)));
@@ -1520,9 +1729,9 @@ function world(){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale
  ctx.restore();
 }
 function drawMini(){if(paint.miniMap())return;mctx.clearRect(0,0,320,42);mctx.fillStyle='#314b39';mctx.fillRect(4,8,312,28);mctx.fillStyle='#a49a60';mctx.fillRect(4,25,312,7);let sx=x=>4+x/E.W*312;if(pendingTurret){const b=E.turretBounds(0);mctx.fillStyle='#83e9a071';mctx.fillRect(sx(b.min),8,sx(b.max)-sx(b.min),28);}for(let i=0;i<2;i++)for(const m of s.sides[i].mounts)if(m&&m.hp>0){mctx.fillStyle=clans[i].main;mctx.fillRect(sx(m.x)-2,12,4,11);}for(const u of s.units){mctx.fillStyle=clans[u.side].main;mctx.fillRect(sx(u.x),19+(u.lane??0)*3,2,3)}for(let i=0;i<2;i++){mctx.fillStyle=clans[i].main;mctx.fillRect(sx(E.baseX(i))-3,11,7,20);}mctx.strokeStyle='#f7e4af';mctx.lineWidth=1.6;mctx.strokeRect(sx(camera),4,Math.min(312,view/E.W*312),34)}
-function draw(){background();atmosphericMotion();world();drawEvolution();if(frame%3===0||pointers.size||pendingTurret)drawMini();}
+function draw(){const cached=paint.environment();if(!cached)background();atmosphericMotion();world(cached);drawEvolution();if(frame%3===0||pointers.size||pendingTurret)drawMini();}
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){previousPositions.clear();for(const u of s.units)previousPositions.set(u.id,u.x);for(const w of s.workers)previousPositions.set(w.id,w.x);E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  updateVisualClock(now,dt);uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}if(mode!=='intro'||!hasBattleFrame){draw();hasBattleFrame=true;}frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=062',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=063',{updateViaCache:'none'}).catch(()=>{});
 })();
