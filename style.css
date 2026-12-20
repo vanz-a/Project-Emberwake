@@ -179,3 +179,30 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 
 :root[data-era="4"]{--trim:#efc76b;--trim-dim:#64513c}
 .era-badge.renaissance{color:#f0cf8d;border-color:#b08b52;background:#544031}
+/* VANZ-A • Emberwake */
+:root{--ink:#eff8ff;--gold:#ffb65a;--muted:#bbcee0;--green:#61e3fc;--line:#354f68;--bg:#061329}
+#overlay{background:radial-gradient(ellipse at 32% 40%,#183851,#061329 75%);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.intro{width:min(1100px,100%);max-width:none;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:0;padding:0;border:1px solid #39526b;background:#09182d;box-shadow:0 24px 90px #0008;border-radius:22px}
+.intro-left{background:linear-gradient(0deg,#041122 0%,#041122d9 18%,transparent 58%),url('cover.webp') center 32% /cover,#10233c;display:flex;flex-direction:column;justify-content:space-between;align-items:start;padding:clamp(18px,3vw,38px);min-height:clamp(320px,64vh,540px)}
+.signature{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;letter-spacing:1.8px;background:#051329dc;color:#f1fbff;border-radius:10px;font-size:10px;font-weight:800}
+.signature img,.crest{width:34px;height:34px;border-radius:7px}
+.intro h1{font:1000 italic clamp(34px,5.65vw,70px)/1 system-ui;letter-spacing:-.055em;color:#fff;text-shadow:0 3px 15px #030b18;margin:0 0 10px}
+.intro h1 span{color:#52ddff}.intro p{margin:0;max-width:37ch;font-size:clamp(13px,1.3vw,17px);text-shadow:0 1px 4px #000}
+.intro-right{border:none;padding:clamp(16px,3vw,38px);gap:14px;background:linear-gradient(145deg,#112943,#071427)}
+.intro-right label{color:#adcee6;font-size:12px;text-transform:uppercase}.intro-right select{background-color:#06142a;border-color:#385675;color:white;font-size:15px}
+#newGame,#resumeGame{font-size:16px;font-weight:800;letter-spacing:.2px;min-height:50px}
+#newGame{background:linear-gradient(115deg,#ffbd5d,#ff893d);color:#20150b;border:1px solid #ffd082;box-shadow:0 4px 19px #ff872621}
+#resumeGame{background:#10344a;color:#65e8ff;border:1px solid #389abd}
+#resumeGame:disabled,#resumeGame:disabled+#saveSummary{display:none}.phone-note,#saveSummary{font-size:12px;color:#bed1e2;text-align:center}
+.hud,.camera-bar,.dock,.panel .panel-header{background:linear-gradient(#12283f,#09182b);border-color:#304d67}
+.panel,.modal{background:#09182b}.panel .detail,.panel .action-card,.dock button,.view-tools button,.timebox button{background:linear-gradient(145deg,#19344e,#0e2036);border-color:#354f69;color:#edf6ff}
+.dock button span,.metric.research strong,.panel .action-card strong{color:#69e4fe}
+.metric.supply strong,.dock button[data-panel=special] span{color:#ffb45d}
+.dock button.active,.panel .selected{background:linear-gradient(#16455d,#103049);border-color:#50dbfb;box-shadow:inset 0 -3px #50dbfb}
+.dock button.ready{color:#ffca72;border-color:#ffab44}.dock button.ready span{color:#ffbd52}
+.era-chip,.toast,.tip{background:#06152bea;border-color:#5786a6}.panel .unit-portrait{background:radial-gradient(ellipse at 50% 80%,#3b6074,#0c1c33);border-color:#375976}
+.panel .action-card:disabled{opacity:.74}.panel .action-card:disabled strong{color:#cfdfed}.progress i{background:linear-gradient(90deg,#168bbf,#52e5f9)}
+@media(orientation:portrait),(max-width:620px) and (min-height:500px){
+.intro{grid-template-columns:1fr;max-width:510px}.intro-left{min-height:clamp(255px,46dvh,460px);padding:20px}.intro h1{font-size:clamp(32px,10.8vw,54px)}.intro-right{padding:20px;gap:11px}}
+@media(orientation:landscape) and (max-height:500px){
+.intro{grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);border-radius:14px}.intro-left{min-height:clamp(235px,84dvh,400px);padding:16px}.intro-right{padding:14px;gap:8px}.intro h1{font-size:5.4vw}#newGame,#resumeGame{min-height:44px}.phone-note{font-size:11px}.intro p{font-size:13px}}
