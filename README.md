@@ -2,15 +2,19 @@
 
 Original mobile strategy game by VANZ-A Game Design.
 
-**V0.6.1 — VANZ-A visual and balance update**
+**V0.6.2 — Painted battlefields**
 
-Play: https://vanz-a.github.io/Project-Emberwake/
+Play: https://vanz-a.github.io/Project-Emberwake/?v=062
+
+This release upgrades the graphics without changing the V0.6.1 simulation or save format. The five playable eras have their own panoramic landscapes, roads, troop and facility portraits, giants, citadels, turret sets and special effects. Thornveil has its own colony artwork and territory. Animated 2.5D sprites use the existing combat state, including flight, attack timing, training levels and construction progress.
 
 Five playable eras: Monkeys, Tribal, Stone, Pirate and Renaissance. Steampunk, Modern and Future are planned. The current five-era match-length targets at 1× are Easy 13–25 min, Normal 19–38 min, Hard 25–56 min, Extreme 38–75 min. These are design goals, not minimums or promises; strategies and early victories vary.
 
 Renaissance unlocks for 9,000 supplies, 1,700 research and 100 rival unit defeats. Its nine distinct units include the Gilded Juggernaut, plus three era-exclusive turrets and the Gilded Salvo special attack. Existing ongoing saves retain their progress; a zeroed fifth special cooldown is appended. Pirate's special now costs 425 research (25% of its newly available evolution).
 
-The HTML game is self-contained. Edit `engine.js`, `game.js`, `style.css`, and `index.template.html`, then run `node build.cjs` to regenerate `index.html`. The service worker updates the verified complete game shell and supports offline replay after initial loading.
+The self-contained HTML shell has a vector fallback. For the full painted version, serve the repository over HTTP(S), including the art/ folder. The 14 WebP files are optional for startup; the service worker caches them for offline play. Layouts for the sprite sheets are embedded in the paint renderer in game.js. Factions 0–4 are the five playable eras; 5 is Thornveil. Each atlas uses frame indices 0–8 for units, 9–17 for troop facilities, 18–20 for turrets and 21 for the headquarters. The two unused giant frames in the rival atlas contain resource art.
+
+Edit `engine.js`, `game.js`, `style.css`, and `index.template.html`, then run `node build.cjs` to regenerate `index.html`. The service worker updates the verified complete game shell and supports offline replay after initial loading.
 
 V0.6.1: new app icons, key art, HUD, objective hints, improved lighting, attack impacts and low-health feedback. The optional artwork and icons are cached outside the self-contained playable shell. After the first evolution, income multipliers are 0.87 / 0.415 / 0.28 / 0.205 by difficulty. Towers compound base HP and firing frequency by 20% each era, with 150 base damage per shot and 87 secondary splash. Existing towers migrate at the same HP fraction. Rival towers retain 1.5x equivalent level-one HP. Player +10% applies to comparable starting HP and damage before difficulty, training, counters or special effects.
 

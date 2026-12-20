@@ -1,7 +1,8 @@
 'use strict';
-const CACHE='emberwake-v061-shell-1';
+const CACHE='emberwake-v062-shell-1';
 const ROOT=new URL('./',self.location.href),SHELL=new URL('index.html',ROOT).href;
-const RELEASE='name="emberwake-release" content="0.6.1"';
+const RELEASE='name="emberwake-release" content="0.6.2"';
+const assets=["manifest.json", "icon-180.png", "icon-192.png", "icon-512.png", "cover.webp", "art/clan0.webp", "art/clan1.webp", "art/clan2.webp", "art/clan3.webp", "art/clan4.webp", "art/clan5.webp", "art/items.webp", "art/paths.webp", "art/sky0.webp", "art/sky1.webp", "art/sky2.webp", "art/sky3.webp", "art/sky4.webp", "art/sky5.webp"];
 const validShell=async r=>{
  if(!r||!r.ok)return false;
  const html=await r.clone().text();
@@ -11,8 +12,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  const response=await fetch(SHELL,{cache:'reload'});
  if(!await validShell(response)||!(await response.clone().text()).includes(RELEASE))throw Error('Incomplete or stale Emberwake shell');
  const cache=await caches.open(CACHE);await cache.put(SHELL,response);
- // Manifest/icon are optional for loading the actual game. Never block installation on them.
- await Promise.all(['manifest.json','icon-180.png','icon-192.png','icon-512.png','cover.webp'].map(async path=>{try{const url=new URL(path,ROOT).href,r=await fetch(url,{cache:'reload'});if(r.ok)await cache.put(url,r);}catch{}}));
+ // Visuals and manifest are optional for loading the actual game. Never block installation on them.
+ await Promise.all(assets.map(async path=>{try{const url=new URL(path,ROOT).href,r=await fetch(url,{cache:'reload'});if(r.ok)await cache.put(url,r);}catch{}}));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -28,7 +29,7 @@ self.addEventListener('fetch',event=>{
    try{const r=await fetch(event.request,{cache:'reload'});if(await validShell(r)){await cache.put(SHELL,r.clone());return r;}}catch{}
    const cached=await cache.match(SHELL);return cached||new Response('Emberwake needs an internet connection for its initial load. Please reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   })());
- }else if(['manifest.json','icon-180.png','icon-192.png','icon-512.png','cover.webp'].some(path=>url.pathname===new URL(path,ROOT).pathname)){
-  event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const r=await fetch(event.request);if(r.ok){await cache.put(url.href,r.clone());return r;}}catch{}return await cache.match(url.href)||new Response('',{status:503});})());
+ }else if(assets.some(path=>url.pathname===new URL(path,ROOT).pathname)){
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);const hit=await cache.match(url.href);if(hit&&url.pathname.includes('/art/'))return hit;try{const r=await fetch(event.request);if(r.ok){await cache.put(url.href,r.clone());return r;}}catch{}return await cache.match(url.href)||new Response('',{status:503});})());
  }
 });

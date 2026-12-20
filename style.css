@@ -206,3 +206,104 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 .intro{grid-template-columns:1fr;max-width:510px}.intro-left{min-height:clamp(255px,46dvh,460px);padding:20px}.intro h1{font-size:clamp(32px,10.8vw,54px)}.intro-right{padding:20px;gap:11px}}
 @media(orientation:landscape) and (max-height:500px){
 .intro{grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);border-radius:14px}.intro-left{min-height:clamp(235px,84dvh,400px);padding:16px}.intro-right{padding:14px;gap:8px}.intro h1{font-size:5.4vw}#newGame,#resumeGame{min-height:44px}.phone-note{font-size:11px}.intro p{font-size:13px}}
+
+/* V0.6.2 — Battle controls and painted insignia. Keep text and native symbols if art is unavailable. */
+#game{background:var(--bg)}
+.painted-icons .dock button span,.painted-icons .metric:nth-child(-n+3) strong::before{
+ display:inline-block;flex:none;background:url('art/items.webp') no-repeat 0 0 / 500% 400%;
+ width:29px;height:29px;font-size:0!important;vertical-align:middle;filter:drop-shadow(0 1px 2px #020916)
+}
+.painted-icons .dock button:nth-child(2) span{background-position-x:25%}
+.painted-icons .dock button:nth-child(3) span{background-position-x:50%}
+.painted-icons .dock button:nth-child(4) span{background-position-x:75%}
+.painted-icons .dock button:nth-child(5) span{background-position-x:100%}
+@media(min-width:960px){
+ .painted-icons .metric:nth-child(-n+3) strong::before{content:"";width:21px;height:21px;margin-right:5px;background-position-y:33.333%}
+ .painted-icons .metric:nth-child(2) strong::before{background-position-x:25%}
+ .painted-icons .metric:nth-child(3) strong::before{background-position-x:50%}
+}
+@media(orientation:portrait),(max-width:760px){
+ .painted-icons .dock button span{width:25px;height:25px}
+ .dock button{padding-inline:2px}
+}
+@media(orientation:landscape) and (max-width:850px){
+ .dock button{font-size:12px;gap:4px;padding-inline:3px}
+ .dock button b{font-size:12px}
+}
+@media(orientation:landscape) and (max-width:670px){
+ .painted-icons .dock button span{width:19px;height:19px}
+ .dock button b{font-size:10px}
+}
+#field .tip,#field .toast,#field.command-open .toast{right:8px;left:auto;top:8px;bottom:auto;max-width:min(344px,calc(100% - 173px));transform:none;line-height:1.35}
+#field .tip{font-size:11px;padding:8px 34px 8px 10px}
+#field .toast{font-size:12px;text-align:left;border-color:var(--trim)}
+#field .toast.show~.tip{visibility:hidden}
+#field .era-chip{min-width:0;border-color:#9cbac681;background:linear-gradient(135deg,#071326f7,#0a2038e3)}
+#field .era-chip span{color:var(--trim)}
+#field .era-chip small{white-space:nowrap}
+#field>.panel{background:linear-gradient(155deg,#10283f,#071526 62%);border-color:#466980;scrollbar-width:thin;scrollbar-color:#4e7085 #071527;overscroll-behavior:contain}
+#field>.panel .panel-header{background:linear-gradient(#132e49,#0d1d31);gap:7px;padding-block:5px;border-color:#3b586b;margin-bottom:6px}
+#field>.panel .panel-header h2{font-size:17px;color:var(--ink)}
+#field>.panel .panel-header .close{background:#122d46;color:#daeeff;border-color:#395876;flex:none}
+#field>.panel .tier-tabs{margin:0 0 6px;gap:4px;padding:2px;background:#041226;border-color:#334d63}
+#field>.panel .tier-tabs button{min-height:38px;font-weight:700;border-radius:6px;color:#b7d1e4;background:#11253a}
+#field>.panel .tier-tabs .selected{background:#173f54;color:#fff;border-color:#498eaa;box-shadow:inset 0 -2px var(--trim)}
+#field>.panel .army-tabs{flex:1;margin:0;min-width:0}
+#field>.panel .slots.vacant,#field>.panel .empty-plot,#field>.panel .tier-note{display:none}
+#field>.panel .objective:has(+.slots.vacant){float:left;display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin:5px 12px 3px 2px;font-size:11px}
+#field>.panel .objective:has(+.slots.vacant) b{color:var(--trim);font-size:13px}
+#field>.panel .slots:not(.vacant){gap:4px;margin:0 0 6px}
+#field>.panel .slot{position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:center;background:#112238;border-color:#456179}
+#field>.panel .slot.selected{border-color:var(--trim);box-shadow:0 0 0 1px var(--trim)}
+#field>.panel .slot .unit-portrait{height:53px;width:100%;object-fit:cover;border:0;border-radius:0}
+#field>.panel .slot span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px auto 1px;padding:0 3px;font-weight:700;font-size:10px}
+#field>.panel .slot small{font-size:10px;margin:0 0 4px;color:#a4cee4}
+#field>.panel .shop-grid{clear:both;grid-auto-rows:minmax(219px,auto);gap:7px;margin:0}
+#field>.panel .shop-card{position:relative;min-height:219px;border-color:#3f6580;background:linear-gradient(125deg,#15324a,#091a2e);padding:0}
+#field>.panel .shop-card:not(:disabled){border-color:#7caca9}
+#field>.panel .shop-card .unit-portrait{height:97px;border:0;border-bottom:1px solid #385473;border-radius:0;object-fit:contain;background:#10263a}
+#field>.panel .shop-card .shop-copy{gap:3px;padding:7px 8px 9px;min-height:max-content}
+#field>.panel .shop-card strong{color:#f8fbff}
+#field>.panel .shop-card .shop-role{color:#bfdaeb;font-size:11px;line-height:1.2}
+#field>.panel .shop-card:not(.giant-card) em{position:absolute;top:5px;left:5px;color:#ffce82;font-size:11px;background:#06101be8;border:1px solid #a07540;padding:3px 6px;border-radius:6px;text-shadow:0 1px 2px #000}
+#field>.panel .shop-card.giant-card{background:linear-gradient(120deg,#413225,#1d273a);border-color:#c0a063;gap:1px}
+#field>.panel .shop-card.giant-card .unit-portrait{height:100%;object-fit:contain}
+#field>.panel .turret-shop .action-card{position:relative;min-height:97px;padding-left:102px;justify-content:center}
+#field>.panel .turret-shop .unit-portrait{position:absolute;left:7px;width:86px;top:7px;height:calc(100% - 14px);object-fit:contain}
+#field>.panel .turret-shop .action-card:not(:has(.unit-portrait)){padding-left:8px}
+#field>.panel .era-art{border:1px solid #475d74;background-position:center;background-size:cover;height:96px;border-radius:9px;display:flex;align-items:center;padding:15px;font-size:21px;text-shadow:0 2px 5px #000}
+#field>.panel .training-card{background:linear-gradient(#1c344d,#122338);border-color:#405971}
+#field>.panel .training-title span{color:#8edbfa}
+@media(max-width:370px){
+ #field .tip,#field .toast,#field.command-open .toast{max-width:calc(100% - 154px);font-size:10px}
+ #field>.panel .shop-card .shop-copy{padding-inline:6px}
+ #field .era-chip small{font-size:9px}
+}
+#field>.panel .shop-grid{grid-auto-rows:minmax(188px,auto)}
+#field>.panel .shop-card{min-height:188px}
+@media(orientation:portrait) and (min-height:660px){#field>.panel{flex-basis:49%;max-height:49%}}
+@media(orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:430px){
+ #field>.panel .shop-card:not(.giant-card) .unit-portrait{height:83px}
+ #field>.panel .shop-card .shop-copy{padding-top:5px}
+}
+/* Limit the era counter and status independently, even late in a battle. */
+#field .battle-viewport{container:scene / inline-size}
+@container scene (max-width:550px){
+ #field .battle-viewport .era-chip{max-width:148px}
+ #field .battle-viewport .era-chip small{white-space:normal;line-height:1.25;font-size:10px}
+ #field .battle-viewport .toast,#field .battle-viewport .tip{max-width:calc(100% - 171px);font-size:11px}
+}
+@container scene (max-width:350px){
+ #field .battle-viewport .era-chip{max-width:129px}
+ #field .battle-viewport .era-chip strong{font-size:11px}
+ #field .battle-viewport .era-chip small{font-size:9px}
+ #field .battle-viewport .toast,#field .battle-viewport .tip{max-width:calc(100% - 149px);font-size:10px}
+}
+/* Retain left/right positions when one card is purchased. Do not show a screen of empty rows. */
+#field>.panel .shop-gap:nth-child(odd):has(+.shop-gap:not(.giant-card)),
+#field>.panel .shop-gap:nth-child(odd)+.shop-gap:not(.giant-card),
+#field>.panel .shop-gap.giant-card{display:none}
+#field>.panel .shop-grid:not(:has(.shop-card)){display:none}
+#field .battle-viewport .era-chip small{font-variant-numeric:tabular-nums}
+@container scene (max-width:550px){#field .battle-viewport .era-chip small{font-size:9px;text-wrap:balance}}
+#field .tip button{min-width:34px;min-height:34px}
