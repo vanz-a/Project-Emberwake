@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='emberwake-v063-shell-1';
+const CACHE='emberwake-v064-shell-1';
 const ROOT=new URL('./',self.location.href),SHELL=new URL('index.html',ROOT).href;
-const RELEASE='name="emberwake-release" content="0.6.3"';
+const RELEASE='name="emberwake-release" content="0.6.4"';
 const assets=["manifest.json", "icon-180.png", "icon-192.png", "icon-512.png", "cover.webp", "art/clan0.webp", "art/clan1.webp", "art/clan2.webp", "art/clan3.webp", "art/clan4.webp", "art/clan5.webp", "art/items.webp", "art/motion0.webp","art/motion1.webp","art/motion2.webp","art/motion3.webp","art/motion4.webp","art/motion5.webp", "art/paths.webp", "art/sky0.webp", "art/sky1.webp", "art/sky2.webp", "art/sky3.webp", "art/sky4.webp", "art/sky5.webp"];
 const validShell=async r=>{
  if(!r||!r.ok)return false;

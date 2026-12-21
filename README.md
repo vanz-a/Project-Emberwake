@@ -2,9 +2,13 @@
 
 Original mobile strategy game by VANZ-A Game Design.
 
-**V0.6.3 — Articulated units**
+**V0.6.4 — HQ deliveries**
 
-Play: https://vanz-a.github.io/Project-Emberwake/?v=063
+Play: https://vanz-a.github.io/Project-Emberwake/?v=064
+
+Player gatherers walk behind the headquarters, unload out of sight and emerge for their next trip. Only rendering changed. Payouts, route lengths, worker speed, combat, and the save format remain unchanged.
+
+**V0.6.3 — Articulated units**
 
 V0.6.3 adds articulated animation to the 45 playable unit designs and 8 Thornveil designs. The artist-defined pivots include hips, knees, ankles, shoulders, elbows, weapons, claws, wings and wheels where appropriate. The 50 ms simulation is unchanged. The renderer computes the pose for each display frame, blends in and out of strides, and finishes swings even after a target falls. The combat spacing is visual and does not move the simulation's hit points or change damage, cooldowns, costs or saves.
 

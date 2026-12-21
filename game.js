@@ -111,7 +111,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Steampunk, Modern and Future will arrive in later versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.3 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.4 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  const heading=(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'<h2>'+t+'</h2>');
  return '<div class="panel-header">'+heading+'<button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+html;
 }
@@ -881,7 +881,7 @@ const landscapes=[
  {sky:['#505e86','#a2b2c5','#f6d9a2'],far:'#9ba8ad',mid:'#859877',near:'#536b56',grass:['#8fa86d','#567044'],road:['#d1bd91','#a28c6d','#696052'],sun:'#ffe7b4',plant:'vineyard',accent:'#efc76b'}
 ];
 const backdropCache=new Map(),terrainCache=new Map(),portraitCache=new Map();
-// V0.6.3 • Painted battlefield. Atlas data = source x,y,width,height in pixels.
+// V0.6.4 • Painted battlefield. Atlas data = source x,y,width,height in pixels.
 // Rows: troops 0..8, production 9..17, turrets 18..20, citadel 21. Faction 5 is Thornveil.
 // Deliberately no dependency on these assets to boot, load a battle or run the simulation.
 const paint=(()=>{
@@ -1718,12 +1718,42 @@ function updateVisualClock(now,dt){if(lastEra!==s.sides[0].era){if(lastEra>=0&&m
  visualClock=running?Math.max(0,s.time-.05+acc):s.time;
  if(prevVisualNow!==null&&graphics==='Auto'&&mode==='battle'){let real=now-prevVisualNow;if(real>0&&real<180){recentFrame=recentFrame*.96+real*.04;qualityTimer+=real/1000;if(qualityTimer>=4&&recentFrame>25&&quality>0){quality--;qualityTimer=0;resize();}else if(qualityTimer>=14&&recentFrame<17.4&&quality<2){quality++;qualityTimer=0;resize();}else if(qualityTimer>18)qualityTimer=0;}}prevVisualNow=now;}
 
+// The delivery lane passes behind the player HQ. Keep the turn and unload
+// inside its footprint, regardless of era, zoom or the artwork available.
+function deliveryLaneEnd(){
+ // Change layers in open ground, not midway across a nearby turret.
+ let edge=E.baseX(0)+170;
+ for(const m of s.sides[0].mounts.filter(m=>m&&m.hp>0).sort((a,b)=>a.x-b.x)){
+  if(m.x>edge+110)break;
+  edge=Math.max(edge,m.x+110);
+ }
+ return edge;
+}
+function drawGatherers(homeLane,edge){
+ for(const w of s.workers){
+  if(w.x<=camera-80||w.x>=camera+view+80)continue;
+  const atHome=w.side===0&&w.x<edge;
+  if(atHome!==homeLane)continue;
+  const worker=blendedUnit(w);
+  // Occlude the last few steps even through transparent windows or doorways.
+  if(atHome&&worker.x<=E.baseX(0)+8)continue;
+  drawBattleUnit(worker,true);
+ }
+}
 function world(groundCached){ctx.save();ctx.translate(-camera*scale,offsetY);ctx.scale(scale,scale);
  if(!groundCached)drawTerrain();
  if(pendingTurret){const b=E.turretBounds(0);ctx.fillStyle='#7cf2a647';ctx.fillRect(b.min,223,b.max-b.min,145);ctx.strokeStyle='#d1ffc3';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(b.min,223,b.max-b.min,145);ctx.setLineDash([]);nameplate('TURRET ZONE · NEAREST 35%',(b.min+b.max)/2,155,'#e2ffd2','#27563fdc',11);for(const m of s.sides[0].mounts)if(m){ctx.fillStyle='#e9786950';ctx.fillRect(m.x-E.TURRET_GAP,223,E.TURRET_GAP*2,145);}}
- for(let i=0;i<2;i++){for(let j=0;j<3;j++)drawGrove(i,j);for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&!E.slotRow(j))architecture(()=>drawBuilding(i,j,s.sides[i].buildings[j]));architecture(()=>drawEvolvingHQ(i));for(let j=0;j<s.sides[i].buildings.length;j++)if((j<E.PLOTS||s.sides[i].buildings[j])&&E.slotRow(j))architecture(()=>drawBuilding(i,j,s.sides[i].buildings[j]));}
+ const deliveryEnd=deliveryLaneEnd();
+ for(let i=0;i<2;i++){
+  for(let j=0;j<3;j++)drawGrove(i,j);
+  const buildings=s.sides[i].buildings;
+  for(let j=0;j<buildings.length;j++)if((j<E.PLOTS||buildings[j])&&!E.slotRow(j))architecture(()=>drawBuilding(i,j,buildings[j]));
+  if(i===0)drawGatherers(true,deliveryEnd);
+  architecture(()=>drawEvolvingHQ(i));
+  for(let j=0;j<buildings.length;j++)if((j<E.PLOTS||buildings[j])&&E.slotRow(j))architecture(()=>drawBuilding(i,j,buildings[j]));
+ }
  for(let i=0;i<2;i++)s.sides[i].mounts.forEach((m,j)=>architecture(()=>drawFieldTurret(i,j,m)));
- for(const w of s.workers)if(w.x>camera-80&&w.x<camera+view+80)drawBattleUnit(blendedUnit(w),true);
+ drawGatherers(false,deliveryEnd);
  for(const u of [...s.units].sort((a,b)=>a.lane-b.lane))if(u.x>camera-(u.type==='giant'?150:100)&&u.x<camera+view+(u.type==='giant'?150:100))drawBattleUnit(blendedUnit(u));
  paintEffects();
  ctx.restore();
@@ -1733,5 +1763,5 @@ function draw(){const cached=paint.environment();if(!cached)background();atmosph
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){previousPositions.clear();for(const u of s.units)previousPositions.set(u.id,u.x);for(const w of s.workers)previousPositions.set(w.id,w.x);E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  updateVisualClock(now,dt);uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}if(mode!=='intro'||!hasBattleFrame){draw();hasBattleFrame=true;}frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=063',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=064',{updateViaCache:'none'}).catch(()=>{});
 })();
