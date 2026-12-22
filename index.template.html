@@ -3,14 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#061329"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Project Emberwake – V0.6.4</title><meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><meta name="emberwake-release" content="0.6.4">
+<title>Siege of Eons</title>
+<meta name="application-name" content="Siege of Eons">
+<meta name="apple-mobile-web-app-title" content="Siege of Eons">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Original real-time civilization strategy prototype by VANZ-A Game Design.">
+<link rel="manifest" href="siege-of-eons-v065.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="siege-of-eons-v065-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="siege-of-eons-v065-180.png">
+<meta name="emberwake-release" content="0.6.5">
 <!-- EMBERWAKE_STYLES -->
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>EMBERWAKE</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=064" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite"><div class="boot-card"><strong>SIEGE OF EONS</strong><p id="bootMessage">Loading the battlefield…</p><a href="./?v=065" id="bootRetry" hidden>Reload game</a><noscript><p>Enable JavaScript to play. Your saved battle has not been changed.</p></noscript></div></div>
 <main id="game">
   <header class="hud">
-    <div class="brand"><img class="crest" src="icon-180.png" alt=""><div><strong>EMBERWAKE</strong><small>VANZ-A · V0.6.4</small></div></div>
+    <div class="brand"><img class="crest" src="siege-of-eons-v065-180.png" alt=""><div><strong>SIEGE OF EONS</strong><small>VANZ-A · V0.6.5</small></div></div>
     <div class="metrics">
       <div class="metric supply"><span>SUPPLIES</span><strong id="sup">250</strong></div>
       <div class="metric research"><span>RESEARCH</span><strong id="res">0</strong></div>
@@ -43,7 +51,7 @@
   </nav>
   <div id="overlay" class="overlay">
     <article class="intro">
-      <div class="intro-left"><div class="signature"><img src="icon-180.png" alt=""> VANZ-A GAME DESIGN</div><div><h1>EMBER<span>WAKE</span></h1><p>Break through three towers and destroy the Thornveil HQ.</p></div></div>
+      <div class="intro-left"><div class="intro-heading"><div class="signature"><img src="siege-of-eons-v065-180.png" alt=""><span>VANZ-A<span class="brand-detail"> GAME DESIGN</span></span></div><button id="transferSave">Save transfer</button></div><div><h1>SIEGE <em>OF</em> <span>EONS</span></h1><p>Break through three towers and destroy the Thornveil HQ.</p></div></div>
       <div class="intro-right"><label for="difficulty">Battle difficulty</label><select id="difficulty"><option value="Easy">Easy · 13–25 min</option><option value="Normal" selected>Normal · 19–38 min</option><option value="Hard">Hard · 25–56 min</option><option value="Extreme">Extreme · 38–75 min</option></select><button id="newGame" class="primary">Start skirmish</button><button id="resumeGame" class="secondary" disabled>Resume battle</button><div id="saveSummary" class="small">No saved battle yet.</div><div class="phone-note">Five eras · Match estimates at 1× speed</div></div>
     </article>
   </div>

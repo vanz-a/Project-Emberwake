@@ -179,7 +179,7 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 
 :root[data-era="4"]{--trim:#efc76b;--trim-dim:#64513c}
 .era-badge.renaissance{color:#f0cf8d;border-color:#b08b52;background:#544031}
-/* VANZ-A • Emberwake */
+/* VANZ-A • Siege of Eons */
 :root{--ink:#eff8ff;--gold:#ffb65a;--muted:#bbcee0;--green:#61e3fc;--line:#354f68;--bg:#061329}
 #overlay{background:radial-gradient(ellipse at 32% 40%,#183851,#061329 75%);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .intro{width:min(1100px,100%);max-width:none;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:0;padding:0;border:1px solid #39526b;background:#09182d;box-shadow:0 24px 90px #0008;border-radius:22px}
@@ -307,3 +307,15 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 #field .battle-viewport .era-chip small{font-variant-numeric:tabular-nums}
 @container scene (max-width:550px){#field .battle-viewport .era-chip small{font-size:9px;text-wrap:balance}}
 #field .tip button{min-width:34px;min-height:34px}
+
+/* Keep the wordmark clear in narrow iPhone landscape and portrait layouts. */
+.intro h1 em{font-size:.56em;color:#ffcd86;letter-spacing:.02em;vertical-align:.19em}
+.brand strong{white-space:nowrap;font-size:clamp(10px,1.48vw,14px);letter-spacing:.45px}
+@media (orientation:portrait){
+ .intro h1{font-size:clamp(26px,9.5vw,54px)}
+ .brand strong{font-size:12px}
+}
+
+.intro-heading{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px}
+#transferSave{min-height:42px;padding:5px 11px;border-radius:10px;background:#051329e8;border:1px solid #7ec8e7;color:#d1efff;font-size:12px;white-space:nowrap}
+@media(max-width:740px){.signature .brand-detail{display:none}}

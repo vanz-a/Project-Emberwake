@@ -1,4 +1,4 @@
-/* Project Emberwake — mobile battlefield, original painted artwork and UI */
+/* Siege of Eons — mobile battlefield, original painted artwork and UI */
 (()=>{'use strict';
 const E=window.EmberEngine,$=id=>document.getElementById(id),canvas=$('battle'),mini=$('mini'),mctx=mini.getContext('2d');
 let ctx=canvas.getContext('2d',{alpha:false});
@@ -22,6 +22,90 @@ function startBattle(saved){s=saved||E.create($('difficulty').value,Date.now());
 function title(){cancelPlacement(false);mode='intro';running=false;paused=true;openPanel='';renderPanel();$('overlay').hidden=false;$('dialog').hidden=true;refreshTitle();}
 function showDialog(html){$('dialogBody').innerHTML=html;$('dialog').hidden=false;}
 function closeDialog(){$('dialog').hidden=true;}
+// A fresh Home Screen installation can have a separate localStorage area.
+// Only transfer a validated battle and lifetime counters, never an entire origin.
+function counters(value) {
+ const {victories,defeats,played}=value;
+ if(![victories,defeats,played].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid battle counts');
+ return {victories,defeats,played};
+}
+function readTransfer(text) {
+ const data=JSON.parse(text,(k,v)=>{
+  if(['__proto__','constructor','prototype'].includes(k)||typeof v==='number'&&!Number.isFinite(v)||
+     typeof v==='string'&&/[<>"]/u.test(v))throw Error('Unexpected save data');
+  return v;
+ });
+ if(data?.game!=='siege-of-eons'||data.format!==1)throw Error('Not a Siege of Eons save');
+ const totals=counters(data.stats);
+ if(data.battle===null)return {totals,battle:null};
+ const battle=E.restore(data.battle);
+ if(!battle||battle.result!==null||!Object.hasOwn(E.DIFFICULTY,battle.difficulty)||battle.time<0||
+    !Array.isArray(battle.events)||!battle.stats||!Number.isSafeInteger(battle.nextId)||
+    !battle.sides.every((p,i)=>p.id===i&&p.hp>0&&p.target>=0&&p.target<=2)||
+    battle.units.length>1000||battle.workers.length>100)throw Error('Invalid battle');
+ // Test a throwaway copy, preserving the exact saved time and random seed.
+ E.step(E.restore(E.snapshot(battle)),.05);
+ return {totals,battle};
+}
+function restoreTransfer({totals,battle}) {
+ const updates=[[KEYS.stats,JSON.stringify(totals)]];
+ if(battle)updates.push([KEYS.main,E.snapshot(battle)]);
+ const before=updates.map(([key])=>[key,localStorage.getItem(key)]);
+ let written=0;
+ try {
+  for(const [key,value] of updates){localStorage.setItem(key,value);written++;}
+  if(battle)localStorage.removeItem(KEYS.backup);
+ }catch(err){
+  for(const [key,value] of before.slice(0,written).reverse()){
+   if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+  }
+  throw err;
+ }
+}
+$('transferSave').onclick=()=>{
+ if(mode!=='intro')return;
+ showDialog(`<h2>Save transfer</h2><p>Export progress to Files before switching Home Screen apps. Import that file on the new title screen.</p>
+ <button id="exportSave" class="primary">Export save</button>
+ <button id="shareSave" hidden>Share or save to Files</button>
+ <button id="importSave">Import save</button>
+ <input id="transferFile" type="file" accept=".json,application/json" hidden>
+ <p id="transferStatus" role="status"></p><button data-dialog="close">Back</button>`);
+ const input=$('transferFile'),status=$('transferStatus');
+ const active=()=>mode==='intro'&&!$('dialog').hidden&&input.isConnected;
+ try{
+  const file=new File([JSON.stringify({game:'siege-of-eons',format:1,stats:counters(stats()),battle:loadSave()})],
+      'Siege-of-Eons-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+  $('exportSave').onclick=()=>{
+   const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   status.textContent='Check Files for '+file.name+' before leaving this app.';
+  };
+  if(navigator.share&&navigator.canShare?.({files:[file]})){
+   $('shareSave').hidden=false;
+   $('shareSave').onclick=()=>navigator.share({files:[file]}).catch(err=>{if(err.name!=='AbortError')status.textContent='Sharing is unavailable. Try Export save.';});
+  }
+ }catch{$('exportSave').disabled=true;status.textContent='Could not create a backup here.';}
+ $('importSave').onclick=()=>{input.value='';input.click();};
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  try{
+   if(file.size>2000000)throw Error('File too large');
+   const pending=readTransfer(await file.text());
+   if(!active())return;
+   const {battle,totals}=pending;
+   showDialog('<h2>Import progress?</h2><p id="transferPreview"></p><button id="restoreSave" class="primary">Confirm import</button><button data-dialog="close">Cancel</button>');
+   $('transferPreview').textContent=(battle?
+    E.ERA_NAMES[battle.sides[0].era]+' • '+fmtTime(battle.time)+' • '+battle.difficulty+'. This replaces your saved battle and statistics. ':
+    'Only statistics will be replaced. Your current battle stays on this device. ')+totals.victories+' wins, '+totals.defeats+' losses.';
+   $('restoreSave').onclick=()=>{
+    if(mode!=='intro')return;
+    try{restoreTransfer(pending);refreshTitle();showDialog('<h2>Progress imported</h2><button class="primary" data-dialog="close">Back to title</button>');}
+    catch{$('transferPreview').textContent='Could not save. Check available device storage and retry.';}
+   };
+  }catch{status.textContent='Choose a valid Siege of Eons JSON save. No changes made.';}
+ };
+};
 function newBattle(){if(loadSave())showDialog('<h2>Start a new battle?</h2><p>Your current saved battle will be replaced. Continue only if you are ready to restart.</p><button class="primary" data-dialog="new">START NEW BATTLE</button><button data-dialog="close">KEEP SAVED BATTLE</button>');else startBattle();}
 $('newGame').onclick=newBattle;$('resumeGame').onclick=()=>{let saved=loadSave();if(saved)startBattle(saved);else refreshTitle()};
 $('dialog').addEventListener('click',e=>{let cmd=e.target.closest('[data-dialog]')?.dataset.dialog;if(cmd==='close')closeDialog();else if(cmd==='new')startBattle();else if(cmd==='title')title();else if(cmd?.startsWith('sellTurret:')){const [,slot,id]=cmd.split(':');if(E.sellTurret(s,0,+slot,+id)){save();updateUI();renderPanel();}else showToast('Turret no longer available.');closeDialog();}else if(cmd?.startsWith('sell:')){const [,slot,id]=cmd.split(':');const soldType=s.sides[0].buildings[+slot]?.type;if(E.sellBuilding(s,0,+slot,+id)){buildTier=E.getBuildingTier(soldType);selectedSlot=-1;save();updateUI();renderPanel();}else showToast('Facility no longer available.');closeDialog();}});
@@ -111,7 +195,7 @@ function panelContent(){const p=s.sides[0];let html='',t='';
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Steampunk, Modern and Future will arrive in later versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">V0.6.4 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">Siege of Eons V0.6.5 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  const heading=(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'<h2>'+t+'</h2>');
  return '<div class="panel-header">'+heading+'<button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+html;
 }
@@ -1763,5 +1847,5 @@ function draw(){const cached=paint.environment();if(!cached)background();atmosph
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){previousPositions.clear();for(const u of s.units)previousPositions.set(u.id,u.x);for(const w of s.workers)previousPositions.set(w.id,w.x);E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  updateVisualClock(now,dt);uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}if(mode!=='intro'||!hasBattleFrame){draw();hasBattleFrame=true;}frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=064',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=065',{updateViaCache:'none'}).catch(()=>{});
 })();

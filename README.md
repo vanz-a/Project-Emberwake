@@ -1,10 +1,16 @@
-# Project Emberwake
+# Siege of Eons
 
 Original mobile strategy game by VANZ-A Game Design.
 
-**V0.6.4 — HQ deliveries**
+**V0.6.5 — Siege of Eons**
 
-Play: https://vanz-a.github.io/Project-Emberwake/?v=064
+[Play Siege of Eons](https://vanz-a.github.io/Project-Emberwake/?v=065)
+
+This release updates the game title, battlefield header, Home Screen label and artwork. Existing save, backup, statistics and graphics keys are unchanged. The same URL and app identity preserve the route to previous saves. Reopen the game online to refresh the offline files. On iPhone, keep your existing Home Screen app until you have verified progress in any new installation.
+
+To move progress on iPhone, use **Settings → Save & Return to Title** during a match. On the title screen choose **Save transfer → Export save**. Verify the JSON in Files. Open the new installation and choose **Save transfer → Import save**, review the details, then confirm. The backup contains the current battle and lifetime record. If the file contains only statistics, the current battle remains unchanged.
+
+**V0.6.4 — HQ deliveries**
 
 Player gatherers walk behind the headquarters, unload out of sight and emerge for their next trip. Only rendering changed. Payouts, route lengths, worker speed, combat, and the save format remain unchanged.
 
