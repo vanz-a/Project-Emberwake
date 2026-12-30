@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='emberwake-v065-shell-1';
+const CACHE='emberwake-v066-shell-1';
 const ROOT=new URL('./',self.location.href),SHELL=new URL('index.html',ROOT).href;
-const RELEASE='name="emberwake-release" content="0.6.5"';
+const RELEASE='name="emberwake-release" content="0.6.6"';
 const assets=["siege-of-eons-v065.webmanifest", "siege-of-eons-v065-180.png", "siege-of-eons-v065-192.png", "siege-of-eons-v065-512.png", "cover.webp", "art/clan0.webp", "art/clan1.webp", "art/clan2.webp", "art/clan3.webp", "art/clan4.webp", "art/clan5.webp", "art/items.webp", "art/motion0.webp","art/motion1.webp","art/motion2.webp","art/motion3.webp","art/motion4.webp","art/motion5.webp", "art/paths.webp", "art/sky0.webp", "art/sky1.webp", "art/sky2.webp", "art/sky3.webp", "art/sky4.webp", "art/sky5.webp"];
 const validShell=async r=>{
  if(!r||!r.ok)return false;
@@ -9,7 +9,7 @@ const validShell=async r=>{
  return html.includes('name="emberwake-release"')&&html.includes('id="emberwake-styles"')&&html.includes('id="emberwake-engine"')&&html.includes('id="emberwake-game"')&&html.includes('id="emberwake-startup"')&&/<\/html>\s*$/.test(html);
 };
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const response=await fetch(SHELL+'?v=065',{cache:'reload'});
+ const response=await fetch(SHELL+'?v=066',{cache:'reload'});
  if(!await validShell(response)||!(await response.clone().text()).includes(RELEASE))throw Error('Incomplete or stale Siege of Eons shell');
  const cache=await caches.open(CACHE);await cache.put(SHELL,response);
  // Visuals and manifest are optional for loading the actual game. Never block installation on them.

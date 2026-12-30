@@ -547,6 +547,10 @@ function restore(raw){try{
  if(!s.sides.every((p,i)=>Number.isFinite(p.transition)&&p.buildings.every(b=>!b||(Number.isInteger(b.level)&&b.level>=1&&b.level<=(i===0?BUILDING_MAX_LEVEL:RIVAL_MAX_LEVEL)&&Number.isFinite(b.hp)&&Number.isFinite(b.maxHp)&&(i===1||(validTraining(b.upgrades)&&b.level===trainingLevel(b.upgrades)))))))return null;
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  if(s.units.some(u=>u.side===0&&(!validTraining(u.upgrades)||u.level!==trainingLevel(u.upgrades))))return null;
+ // SOE-001: recent notices are cosmetic. Missing or damaged notices must
+ // never prevent a valid battle from resuming or accepting new events.
+ s.events=Array.isArray(s.events)?s.events.filter(e=>e&&typeof e.message==='string'&&
+  (e.side===0||e.side===1)&&Number.isFinite(e.t)).slice(0,12):[];
  // A receipt is informational; discard a malformed optional receipt rather than a valid battle.
  const receipt=s.sides[0].lastSpecialResult;
  if(receipt&&(!Number.isInteger(receipt.era)||receipt.era<0||receipt.era>=PLAYABLE_ERAS||receipt.name!==TACTICS[receipt.era]?.name||!['time','cost','targets','direct','kills','heal'].every(k=>Number.isFinite(receipt[k])&&receipt[k]>=0)))delete s.sides[0].lastSpecialResult;

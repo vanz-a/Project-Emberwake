@@ -2,9 +2,15 @@
 
 Original mobile strategy game by VANZ-A Game Design.
 
-**V0.6.5 — Siege of Eons**
+**V0.6.6 — Battle briefing**
 
-[Play Siege of Eons](https://vanz-a.github.io/Project-Emberwake/?v=065)
+[Play Siege of Eons](https://vanz-a.github.io/Project-Emberwake/?v=066)
+
+Choose **Battle briefing** below Resume to check both headquarters, see what is missing for the next era and return at HQ or the front. The Evolution panel also tracks those goals during play. Viewing the briefing does not advance time or write a save. The original Resume button still starts immediately.
+
+SOE-001 repairs damaged notification history on load and protects the previous checkpoint during startup. Save keys and battle format are unchanged. Run `node test-recovery.cjs` and `node test-briefing.cjs` for the recovery and progression checks.
+
+**V0.6.5 — Siege of Eons**
 
 This release updates the game title, battlefield header, Home Screen label and artwork. Existing save, backup, statistics and graphics keys are unchanged. The same URL and app identity preserve the route to previous saves. Reopen the game online to refresh the offline files. On iPhone, keep your existing Home Screen app until you have verified progress in any new installation.
 
