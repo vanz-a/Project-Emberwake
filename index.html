@@ -929,6 +929,10 @@ function restore(raw){try{
  if(!s.sides.every((p,i)=>Number.isFinite(p.transition)&&p.buildings.every(b=>!b||(Number.isInteger(b.level)&&b.level>=1&&b.level<=(i===0?BUILDING_MAX_LEVEL:RIVAL_MAX_LEVEL)&&Number.isFinite(b.hp)&&Number.isFinite(b.maxHp)&&(i===1||(validTraining(b.upgrades)&&b.level===trainingLevel(b.upgrades)))))))return null;
  if(!s.sides.every((p,i)=>{const b=turretBounds(i);const ms=p.mounts;return Array.isArray(p.specialCooldowns)&&p.specialCooldowns.length===PLAYABLE_ERAS&&p.specialCooldowns.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(p.signal)&&(p.activeSpecial===null||(Number.isInteger(p.activeSpecial)&&p.activeSpecial>=0&&p.activeSpecial<=p.era))&&Array.isArray(ms)&&ms.length===TURRET_LIMIT&&ms.every((m,j)=>!m||(m.side===i&&Number.isInteger(m.id)&&turretData(m.type,p.era)&&Number.isInteger(m.level)&&m.level>=1&&m.level<=3&&Number.isFinite(m.x)&&m.x>=b.min&&m.x<=b.max&&Number.isFinite(m.hp)&&m.hp>0&&Number.isFinite(m.maxHp)&&m.hp<=m.maxHp&&Number.isFinite(m.invested)&&m.invested>=0&&Number.isFinite(m.shot)&&ms.every((n,k)=>!n||j===k||Math.abs(n.x-m.x)>=TURRET_GAP)));}))return null;
  if(s.units.some(u=>u.side===0&&(!validTraining(u.upgrades)||u.level!==trainingLevel(u.upgrades))))return null;
+ // SOE-001: recent notices are cosmetic. Missing or damaged notices must
+ // never prevent a valid battle from resuming or accepting new events.
+ s.events=Array.isArray(s.events)?s.events.filter(e=>e&&typeof e.message==='string'&&
+  (e.side===0||e.side===1)&&Number.isFinite(e.t)).slice(0,12):[];
  // A receipt is informational; discard a malformed optional receipt rather than a valid battle.
  const receipt=s.sides[0].lastSpecialResult;
  if(receipt&&(!Number.isInteger(receipt.era)||receipt.era<0||receipt.era>=PLAYABLE_ERAS||receipt.name!==TACTICS[receipt.era]?.name||!['time','cost','targets','direct','kills','heal'].every(k=>Number.isFinite(receipt[k])&&receipt[k]>=0)))delete s.sides[0].lastSpecialResult;
@@ -955,11 +959,33 @@ const fmtTime=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.floor(
 const escapeHTML=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(n,max)=>Math.max(0,Math.min(100,100*n/max));
 function loadSave(){try{let raw=localStorage.getItem(KEYS.main),saved=raw&&E.restore(raw);if(saved&&!saved.result)return saved;raw=localStorage.getItem(KEYS.backup);saved=raw&&E.restore(raw);return saved&&!saved.result?saved:null;}catch{return null;}}
-function save(manual=false){if(mode!=='battle'||s.result)return false;try{const raw=E.snapshot(s),old=localStorage.getItem(KEYS.main),previous=old&&E.restore(old);localStorage.setItem(KEYS.main,raw);try{if(previous&&previous.battleId===s.battleId&&old!==raw)localStorage.setItem(KEYS.backup,old);else if(previous&&previous.battleId!==s.battleId)localStorage.removeItem(KEYS.backup);}catch{}if(manual)showToast('Battle saved on this device');return true;}catch{if(manual)showToast('Save unavailable — device storage may be full');return false;}}
+function save(manual=false){
+ if(mode!=='battle'||!running||s.result)return false;
+ try{
+  const raw=E.snapshot(s),old=localStorage.getItem(KEYS.main),previous=old&&E.restore(old);
+  localStorage.setItem(KEYS.main,raw);
+  try{
+   if(previous&&previous.battleId===s.battleId&&!previous.result&&old!==raw){
+    // Never rotate damaged source bytes, or evict a good backup on repair alone.
+    const checkpoint=E.snapshot(previous);
+    if(checkpoint!==raw)localStorage.setItem(KEYS.backup,checkpoint);
+   }else if(previous&&previous.battleId!==s.battleId)localStorage.removeItem(KEYS.backup);
+  }catch{}
+  if(manual)showToast('Battle saved on this device');
+  return true;
+ }catch{if(manual)showToast('Save unavailable — device storage may be full');return false;}
+}
 function stats(){try{return JSON.parse(localStorage.getItem(KEYS.stats)||'{"victories":0,"defeats":0,"played":0}')}catch{return{victories:0,defeats:0,played:0}}}
 function gameEnd(){if(mode!=='battle')return;cancelPlacement(false);mode='ended';running=false;paused=true;openPanel='';renderPanel();let totals=stats();totals.played=(totals.played||0)+1;totals[s.result==='victory'?'victories':'defeats']=(totals[s.result==='victory'?'victories':'defeats']||0)+1;try{localStorage.setItem(KEYS.stats,JSON.stringify(totals));localStorage.removeItem(KEYS.main);localStorage.removeItem(KEYS.backup)}catch{}showDialog('<h2 class="outcome">'+(s.result==='victory'?'VICTORY':'DEFEAT')+'</h2><p>'+(s.result==='victory'?'Your armies destroyed the rival headquarters.':'The Thornveil Colony overtook your settlement.')+'</p><div class="detail"><div class="objective"><span>Battle duration</span><b>'+fmtTime(s.time)+'</b></div><div class="objective"><span>Era reached</span><b>'+E.ERA_NAMES[s.sides[0].era]+'</b></div><div class="objective"><span>Enemy forces defeated</span><b>'+s.sides[0].kills+'</b></div><div class="objective"><span>Structures constructed</span><b>'+s.stats.built+'</b></div></div><button class="primary" data-dialog="title">RETURN TO COMMAND</button>');}
 function refreshTitle(){const saved=loadSave();$('resumeGame').disabled=!saved;$('saveSummary').textContent=saved?E.ERA_NAMES[saved.sides[0].era]+' era • '+fmtTime(saved.time)+' • '+saved.difficulty:'No saved battle yet.';}
-function startBattle(saved){s=saved||E.create($('difficulty').value,Date.now());paint.resetMotion();paint.load(s.sides[0].era);previousPositions.clear();reviewSpecial=-1;lastSpecialResult=s.sides[0].lastSpecialResult||null;lastEra=s.sides[0].era;transitionFrom=-1;transitionElapsed=0;mode='battle';running=true;paused=false;speed=1;acc=0;selectedSlot=-1;selectedMount=0;armyPage='build';cancelPlacement(false);buildTier='tier1';openPanel='';camera=0;zoom=1;recalc();moveCamera(E.baseX(0)-125);tipDismissed=false;lastEvent=s.events.find(e=>e.side===0)?.message||'';toastUntil=0;$('status').classList.remove('show');$('overlay').hidden=true;$('dialog').hidden=true;$('tip').hidden=false;renderPanel();updateUI();save();}
+function startBattle(saved){
+ // Do not simulate or persist a partially initialized battle on page hide.
+ running=false;
+ s=saved||E.create($('difficulty').value,Date.now());paint.resetMotion();paint.load(s.sides[0].era);previousPositions.clear();reviewSpecial=-1;lastSpecialResult=s.sides[0].lastSpecialResult||null;lastEra=s.sides[0].era;transitionFrom=-1;transitionElapsed=0;mode='battle';paused=false;speed=1;acc=0;selectedSlot=-1;selectedMount=0;armyPage='build';cancelPlacement(false);buildTier='tier1';openPanel='';camera=0;zoom=1;recalc();moveCamera(E.baseX(0)-125);tipDismissed=false;lastEvent=s.events.find(e=>e.side===0)?.message||'';toastUntil=0;$('status').classList.remove('show');$('tip').hidden=false;
+ renderPanel();updateUI();
+ $('overlay').hidden=true;$('dialog').hidden=true;
+ running=true;save();
+}
 function title(){cancelPlacement(false);mode='intro';running=false;paused=true;openPanel='';renderPanel();$('overlay').hidden=false;$('dialog').hidden=true;refreshTitle();}
 function showDialog(html){$('dialogBody').innerHTML=html;$('dialog').hidden=false;}
 function closeDialog(){$('dialog').hidden=true;}
