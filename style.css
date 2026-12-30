@@ -319,3 +319,44 @@ button:active:not(:disabled){filter:brightness(1.12);transform:translateY(1px)}
 .intro-heading{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px}
 #transferSave{min-height:42px;padding:5px 11px;border-radius:10px;background:#051329e8;border:1px solid #7ec8e7;color:#d1efff;font-size:12px;white-space:nowrap}
 @media(max-width:740px){.signature .brand-detail{display:none}}
+
+/* Saved battle briefing and the live Evolution panel */
+#saveSummary:not([hidden]){display:grid;gap:3px;justify-items:center;padding:7px 8px;background:#0c2136;border:1px solid #375572;min-height:48px}
+#saveSummary[hidden]{display:none}
+#saveSummary strong{color:#ffca82;font-size:14px}
+#saveSummary strong span{margin-left:4px}
+#savedInfo{font-size:12px;font-weight:500}
+.brief-label,.brief-top span{font-size:11px;font-weight:700;color:#92c7ea;letter-spacing:.08em;text-transform:uppercase}
+.brief-label{margin-bottom:4px}
+.brief-hq,.brief-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.brief-hq{font-size:13px;color:#c4d6e6}
+.brief-hq b{color:#68e9d2;margin-left:4px}
+.brief-hq span+span b{color:#ff9686}
+.brief{margin:12px 0 6px;padding:13px;border:1px solid #385875;border-radius:12px;background:linear-gradient(145deg,#143350,#0a1f34);color:white}
+.brief-top strong{font-size:17px}
+.brief ol{display:flex;list-style:none;gap:4px;margin:10px 0 14px;padding:0}
+.brief li{flex:1;text-align:center;font:bold 12px/24px system-ui;border-radius:5px}
+.brief li.past{color:#82e9f5;background:#194964}
+.brief li.current{color:#241500;background:#ffc271}
+.brief li.future{color:#9dafc1;background:#071a2c}
+.brief h3{font-size:14px;color:#ffcf8a;margin:0 0 7px}
+.brief-row{display:grid;align-items:center;grid-template-columns:60px 1fr minmax(58px,auto);gap:7px;font-size:12px;min-height:23px;color:#dceaf3}
+.brief-row b{text-align:right;font-variant-numeric:tabular-nums}
+.brief-bar{border-radius:5px;background:#061526;overflow:hidden}
+.brief-bar i{height:6px;display:block;background:linear-gradient(90deg,#3cbbe9,#6ae9d5)}
+.brief p{font-size:13px;line-height:1.4;color:#d4e5f7;margin:9px 0 0}
+.brief-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.brief-buttons button{min-height:44px;font-size:13px;padding:8px 4px}
+@media(max-height:430px) and (orientation:landscape){
+ .intro-right:has(#resumeGame:enabled){gap:5px;padding:10px}
+ .intro-right:has(#resumeGame:enabled) .phone-note{display:none}
+}
+@media(min-width:560px) and (max-height:480px){
+ .modal:has(.brief-label){width:min(724px,100%);padding:14px}
+ #dialogBody:has(.brief-label){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);column-gap:16px;align-items:center}
+ #dialogBody>.brief{grid-column:2;grid-row:1/6;margin:0}
+ #dialogBody:has(.brief-label)>:not(.brief){grid-column:1}
+ .brief-buttons button{padding:6px 3px}
+ .brief-label+h2{font-size:21px}
+ .brief-hq{font-size:12px;margin-bottom:4px}
+}

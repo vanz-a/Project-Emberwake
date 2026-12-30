@@ -32,7 +32,64 @@ function save(manual=false){
 }
 function stats(){try{return JSON.parse(localStorage.getItem(KEYS.stats)||'{"victories":0,"defeats":0,"played":0}')}catch{return{victories:0,defeats:0,played:0}}}
 function gameEnd(){if(mode!=='battle')return;cancelPlacement(false);mode='ended';running=false;paused=true;openPanel='';renderPanel();let totals=stats();totals.played=(totals.played||0)+1;totals[s.result==='victory'?'victories':'defeats']=(totals[s.result==='victory'?'victories':'defeats']||0)+1;try{localStorage.setItem(KEYS.stats,JSON.stringify(totals));localStorage.removeItem(KEYS.main);localStorage.removeItem(KEYS.backup)}catch{}showDialog('<h2 class="outcome">'+(s.result==='victory'?'VICTORY':'DEFEAT')+'</h2><p>'+(s.result==='victory'?'Your armies destroyed the rival headquarters.':'The Thornveil Colony overtook your settlement.')+'</p><div class="detail"><div class="objective"><span>Battle duration</span><b>'+fmtTime(s.time)+'</b></div><div class="objective"><span>Era reached</span><b>'+E.ERA_NAMES[s.sides[0].era]+'</b></div><div class="objective"><span>Enemy forces defeated</span><b>'+s.sides[0].kills+'</b></div><div class="objective"><span>Structures constructed</span><b>'+s.stats.built+'</b></div></div><button class="primary" data-dialog="title">RETURN TO COMMAND</button>');}
-function refreshTitle(){const saved=loadSave();$('resumeGame').disabled=!saved;$('saveSummary').textContent=saved?E.ERA_NAMES[saved.sides[0].era]+' era • '+fmtTime(saved.time)+' • '+saved.difficulty:'No saved battle yet.';}
+// A read-only view of a snapshot. Keep requirements in the simulation and
+// derive the same guidance for a saved battle and the live Evolution panel.
+function eraBrief(battle){
+ const p=battle.sides[0],cost=E.eraRequirement(p.era);
+ const goals=cost?[
+  ['supply','Supplies','Send foragers to collect supplies.'],
+  ['research','Research','Save research for evolution before using a special.'],
+  ['kills','Defeats','Train fighters to defeat more rivals.']
+ ].map(([key,label,hint])=>{
+  const need=cost[key],have=Math.floor(p[key]);
+  return {label,hint,need,have,left:Math.max(0,need-have)};
+ }):[];
+ const ready=E.canEvolve(battle,0);
+ const bottleneck=goals.reduce((worst,g)=>!worst||g.left/g.need>worst.left/worst.need?g:worst,null);
+ const goal=cost?'Next · '+E.ERA_NAMES[p.era+1]:'Final objective';
+ let advice='Destroy the Thornveil headquarters.';
+ if(p.transition>0)advice='Retooling for '+Math.ceil(p.transition)+'s. Rebuild your army when it ends.';
+ else if(ready)advice='Ready to advance. Review the army reset in Evolution.';
+ else if(bottleneck)advice=bottleneck.hint;
+ return {goals,goal,ready,advice};
+}
+function briefMarkup(battle){
+ const p=battle.sides[0],info=eraBrief(battle);
+ const path=E.ERA_NAMES.slice(0,E.PLAYABLE_ERAS).map((era,i)=>
+  '<li class="'+(i<p.era?'past':i===p.era?'current':'future')+'" title="'+era+'" aria-label="'+era+'"'+
+  (i===p.era?' aria-current="step"':'')+'>'+rom[i]+'</li>').join('');
+ const bars=info.goals.map(g=>'<div class="brief-row"><span>'+g.label+'</span>'+
+  '<span class="brief-bar"><i style="width:'+pct(g.have,g.need)+'%"></i></span>'+
+  '<b>'+(g.left?g.left.toLocaleString('en-US')+' left':'Met')+'</b></div>').join('');
+ return '<section class="brief"><div class="brief-top"><strong>'+E.ERA_NAMES[p.era]+'</strong><span>Era '+(p.era+1)+' of '+E.PLAYABLE_ERAS+'</span></div>'+
+  '<ol aria-label="Era path">'+path+'</ol><h3>'+info.goal+'</h3>'+bars+'<p>'+info.advice+'</p></section>';
+}
+function showBriefing(){
+ if(mode!=='intro')return;
+ const battle=loadSave();
+ if(!battle){refreshTitle();return;}
+ const hp=i=>Math.ceil(pct(battle.sides[i].hp,E.BASE_HP))+'%';
+ showDialog('<div class="brief-label">'+escapeHTML(battle.difficulty)+' · '+fmtTime(battle.time)+'</div>'+
+  '<h2>Battle briefing</h2><div class="brief-hq"><span>Your HQ <b>'+hp(0)+'</b></span><span>Rival HQ <b>'+hp(1)+'</b></span></div>'+
+  briefMarkup(battle)+'<div class="brief-buttons"><button id="briefHome" class="primary">Resume at HQ</button>'+
+  '<button id="briefFront">Resume at front</button></div><button data-dialog="close">Back to title</button>');
+ $('dialogBody').parentElement.scrollTop=0;
+ function resume(front){
+  // Another tab may have saved a later checkpoint while this card was open.
+  const latest=loadSave();
+  if(!latest||E.snapshot(latest)!==E.snapshot(battle)){
+   closeDialog();refreshTitle();
+   if(latest)showBriefing();
+   return;
+  }
+  startBattle(latest);
+  if(front)document.querySelector('[data-camera="front"]').click();
+ }
+ $('briefHome').onclick=()=>resume(false);
+ $('briefFront').onclick=()=>resume(true);
+}
+$('saveSummary').onclick=showBriefing;
+function refreshTitle(){const saved=loadSave();$('resumeGame').disabled=!saved;$('saveSummary').hidden=!saved;$('savedInfo').textContent=saved?E.ERA_NAMES[saved.sides[0].era]+' era • '+fmtTime(saved.time)+' • '+saved.difficulty:'No saved battle yet.';}
 function startBattle(saved){
  // Do not simulate or persist a partially initialized battle on page hide.
  running=false;
@@ -211,13 +268,13 @@ function panelContent(){const p=s.sides[0];let html='',t='';
  }
  if(openPanel==='gather'){t='Army';const g=E.gatherStats(s,0);html='<p>Foragers carry supplies to your headquarters. Longer routes pay more but expose workers to attack. Upgrade the resource building to improve worker count, health, movement and carry yield. Route payouts include difficulty scaling.</p><div class="detail"><div class="objective"><span>Workers</span><b>'+s.workers.filter(w=>w.side===0).length+' / '+E.workerGoal(s,0)+'</b></div><div class="objective"><span>Supplies delivered</span><b>'+Math.floor(p.gathered)+'</b></div><div class="objective"><span>Gathering level</span><b>'+g.level+' / 5</b></div><div class="objective"><span>Carry yield</span><b>'+Math.round(g.yieldMultiplier*100)+'%</b></div></div><div class="cards">'+E.NODES.map((n,i)=>card(n.name,['Safe route','Exposed route','Contested route'][i],Math.round(n.yield*g.yieldMultiplier*E.playerIncome(s))+' supplies / trip','route:'+i,false,p.target===i)).join('')+'</div>';}
  if(openPanel==='era'){
-  t='Evolution';html=paint.banner(Math.min(p.era+1,E.PLAYABLE_ERAS-1))+'<p>Advance with supplies, research and enemy defeats. All troop-producing buildings are sold and all your troops and foragers leave the field. Field turrets remain active. Rebuild your army for the new era. Thornveil earns 17 progression points for every 20 research you earn and never resets its army. Your troops start 10% stronger than equivalent rival troops; each era compounds health and damage by 20%.</p><div class="detail"><h3>Lifetime progression</h3><div class="objective"><span>Current era troop strength</span><b>'+statText(E.playerStrengthMultiplier(p.era)*100)+'% of rival baseline</b></div><div class="objective"><span>You</span><b>'+E.playerProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Thornveil · 85%</span><b>'+E.rivalProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Rival growth</span><b>'+Math.floor(E.rivalGrowth(s)*100)+'%</b></div>'+progress(E.rivalGrowth(s),1)+'<div class="objective"><span>Permanent rival defenses</span><b>'+E.turretCount(s.sides[1])+' / 3 left</b></div></div><div class="timeline">'+E.ERA_NAMES.map((name,i)=>'<div class="'+(i===p.era?'current':i>=E.PLAYABLE_ERAS?'future':'')+'"><small>'+rom[i]+'</small>'+name+(i>=E.PLAYABLE_ERAS?' · soon':'')+'</div>').join('')+'</div>';
+  t='Evolution';html=paint.banner(Math.min(p.era+1,E.PLAYABLE_ERAS-1))+briefMarkup(s)+'<p>Advance with supplies, research and enemy defeats. All troop-producing buildings are sold and all your troops and foragers leave the field. Field turrets remain active. Rebuild your army for the new era. Thornveil earns 17 progression points for every 20 research you earn and never resets its army. Your troops start 10% stronger than equivalent rival troops; each era compounds health and damage by 20%.</p><div class="detail"><h3>Lifetime progression</h3><div class="objective"><span>Current era troop strength</span><b>'+statText(E.playerStrengthMultiplier(p.era)*100)+'% of rival baseline</b></div><div class="objective"><span>You</span><b>'+E.playerProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Thornveil · 85%</span><b>'+E.rivalProgression(s).toFixed(1)+' pts</b></div><div class="objective"><span>Rival growth</span><b>'+Math.floor(E.rivalGrowth(s)*100)+'%</b></div>'+progress(E.rivalGrowth(s),1)+'<div class="objective"><span>Permanent rival defenses</span><b>'+E.turretCount(s.sides[1])+' / 3 left</b></div></div><div class="timeline">'+E.ERA_NAMES.map((name,i)=>'<div class="'+(i===p.era?'current':i>=E.PLAYABLE_ERAS?'future':'')+'"><small>'+rom[i]+'</small>'+name+(i>=E.PLAYABLE_ERAS?' · soon':'')+'</div>').join('')+'</div>';
   if(p.lastEvolution&&p.lastEvolution.era===p.era){const e=p.lastEvolution;html+='<div class="defense-note"><strong>Last evolution</strong><div>'+e.sold+' buildings sold · +'+e.refund.toLocaleString('en-US')+' supplies credited</div><div>'+e.troops+' troops and '+e.workers+' foragers retired.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s.':'')+'</div></div>';}
   const r=E.eraRequirement(p.era);
   if(r){const next=E.ERA_NAMES[p.era+1],q=E.evolutionPreview(s,0);html+='<div class="detail"><h3>Unlock '+next+'</h3><div class="objective"><span>Troop health &amp; damage</span><b>+20%</b></div><div class="objective"><span>Supplies</span><b>'+Math.floor(p.supply)+' / '+r.supply+'</b></div>'+progress(p.supply,r.supply)+'<div class="objective"><span>Research</span><b>'+Math.floor(p.research)+' / '+r.research+'</b></div>'+progress(p.research,r.research)+'<div class="objective"><span>Rival fighters defeated (total)</span><b>'+p.kills+' / '+r.kills+'</b></div>'+progress(p.kills,r.kills)+'<div class="evolution-preview"><h3>Army reset on advance</h3><div class="objective"><span>Buildings sold</span><b>'+q.sold+'</b></div><div class="objective"><span>Resale credit</span><b class="credit-value">+'+q.refund.toLocaleString('en-US')+' supplies</b></div><div class="objective"><span>Troops and foragers retired</span><b>'+q.troops+' + '+q.workers+'</b></div>'+(p.supply>=r.supply?'<div class="objective"><span>Supplies after advance</span><b>'+q.afterSupply.toLocaleString('en-US')+'</b></div>':'')+'<p>Resale returns 60% of invested supplies, adjusted for damage. The evolution cost must be affordable before the refund. Unlock '+E.TACTICS[p.era+1].name+' and keep prior special attacks.</p></div>'+(p.transition>0?'<p>Retooling: '+Math.ceil(p.transition)+'s remaining.</p>':'')+btn('ADVANCE TO '+next.toUpperCase(),'evolve',!E.canEvolve(s,0),'class="primary"')+'</div>';}
   else html+='<div class="detail"><h3>'+E.ERA_NAMES[p.era]+' era unlocked</h3><p>Rebuild your settlement to train '+E.ERA_NAMES[p.era]+' units.'+(p.transition>0?' Retooling: '+Math.ceil(p.transition)+'s remaining.':'')+' Steampunk, Modern and Future will arrive in later versions.</p></div>';
  }
- if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">Siege of Eons V0.6.5 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
+ if(openPanel==='menu'){t='Settings';let total=stats();html='<div class="detail"><div class="objective"><span>Difficulty</span><b>'+s.difficulty+'</b></div><div class="objective"><span>Target battle length ('+E.PLAYABLE_ERAS+' eras)</span><b>'+E.DIFFICULTY[s.difficulty].target.join('–')+' min</b></div><div class="objective"><span>Skirmishes won</span><b>'+(total.victories||0)+'</b></div><div class="objective"><span>Battle time</span><b>'+fmtTime(s.time)+'</b></div></div><div class="detail graphics-options"><h3>Graphics quality</h3><p>Auto targets 60 FPS and lowers detail when the device is under load.</p><div class="quality-buttons">'+['Auto','High','Battery saver'].map(g=>btn(g,'graphics:'+g,false,'aria-pressed="'+(graphics===g)+'" class="'+(graphics===g?'selected':'')+'"')).join('')+'</div><p class="graphics-status">Current detail: '+['Battery saver','Balanced','High'][quality]+'</p></div>'+btn('SAVE BATTLE','save',false,'class="wide primary"')+btn(paused?'RESUME BATTLE':'PAUSE BATTLE','pause',false,'class="wide"')+btn('SAVE & RETURN TO TITLE','title',false,'class="wide"')+'<p class="credits">Siege of Eons V0.6.6 · Original code and artwork by VANZ-A Game Design. Skirmish prototype. Mid-battle autosave every 15 seconds.</p>';}
  const heading=(['build','gather'].includes(openPanel)?'<div class="tier-tabs army-tabs">'+[['build','Buildings'],['gather','Gathering']].map(([id,label])=>'<button class="'+(id===openPanel?'selected':'')+'" data-action="armyPage:'+id+'" aria-pressed="'+(id===openPanel)+'">'+label+'</button>').join('')+'</div>':'<h2>'+t+'</h2>');
  return '<div class="panel-header">'+heading+'<button class="close" data-action="close" aria-label="Close command panel">×</button></div>'+html;
 }
@@ -1869,5 +1926,5 @@ function draw(){const cached=paint.environment();if(!cached)background();atmosph
 function loop(now){const dt=Math.min(.10,(now-lastTime)/1000);lastTime=now;if(running&&!paused&&!s.result){acc+=dt*speed;while(acc>=.05){previousPositions.clear();for(const u of s.units)previousPositions.set(u.id,u.x);for(const w of s.workers)previousPositions.set(w.id,w.x);E.step(s,.05);acc-=.05;}autosave+=dt;if(autosave>=15){autosave=0;save();}if(s.result)gameEnd();}
  updateVisualClock(now,dt);uiTimer+=dt;if(uiTimer>=.65){uiTimer=0;updateUI();if(openPanel&&!panelHold)renderPanel();}if(toastUntil&&now>toastUntil){$('status').classList.remove('show');toastUntil=0;}if(mode!=='intro'||!hasBattleFrame){draw();hasBattleFrame=true;}frame++;requestAnimationFrame(loop);}
 refreshTitle();updateUI();draw();window.__emberwakeReady=true;requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=065',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js?v=066',{updateViaCache:'none'}).catch(()=>{});
 })();
